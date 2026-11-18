@@ -31,7 +31,7 @@ import { STATIC_ASSET_HASH_LENGTH } from './staticAssetHash';
 type CompilationStats = {
   errors?: unknown[];
   warnings?: unknown[];
-  modules?: Array<Pick<webpack.StatsModule, 'name' | 'chunks'>>;
+  modules?: Array<Pick<webpack.StatsModule, 'name' | 'chunks' | 'moduleType'>>;
   chunks?: Array<{ id?: string | number; files?: string[] }>;
   namedChunkGroups?: Record<
     string,
@@ -144,7 +144,6 @@ export default { heavy, shared };`,
             ]
           : []),
       ],
-      experiments: { css: false },
       performance: { hints: false },
     };
     const compiler = webpackImpl
@@ -231,6 +230,16 @@ describe.each([
       );
       expect(shared?.chunks).toHaveLength(1);
       expect(featureChunks).toContain(shared?.chunks?.[0]);
+      // Stylesheets stay in the chunks of the modules that import them. In
+      // WebPack development builds, style-loader turns them into JavaScript
+      // modules instead.
+      const stylesheets = stats.modules?.filter(module =>
+        module.moduleType?.startsWith('css'),
+      );
+      expect(stylesheets).toHaveLength(webpackImpl && isDev ? 0 : 2);
+      for (const stylesheet of stylesheets ?? []) {
+        expect(stylesheet.chunks).not.toContain(shared?.chunks?.[0]);
+      }
       expect(
         stats.namedChunkGroups?.__federation_expose_other.chunks,
       ).toContain(shared?.chunks?.[0]);
