@@ -14,9 +14,10 @@
  * limitations under the License.
  */
 
-import useAsyncFn from 'react-use/esm/useAsyncFn';
+import { useQuery } from '@tanstack/react-query';
 import { catalogApiRef } from '../../api';
-import { PropsWithChildren, useEffect, useMemo, useState } from 'react';
+import { catalogQueryKeys, useCatalogQueryClient } from '../../queries';
+import { PropsWithChildren, useMemo, useState } from 'react';
 import HoverPopover from 'material-ui-popup-state/HoverPopover';
 import {
   bindHover,
@@ -91,28 +92,35 @@ export const EntityPeekAheadPopover = (props: EntityPeekAheadPopoverProps) => {
     [delayTime],
   );
 
-  const [{ loading, error, value: entity }, load] = useAsyncFn(async () => {
-    const catalogApi = apiHolder.get(catalogApiRef);
-    if (catalogApi) {
-      const retrievedEntity = await catalogApi.getEntityByRef(entityRef);
-      if (!retrievedEntity) {
-        throw new Error(`${entityRef} not found`);
-      }
-      return retrievedEntity;
-    }
-    return undefined;
-  }, [apiHolder, entityRef]);
+  const catalogApi = apiHolder.get(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
+  const {
+    data: retrievedEntity,
+    isLoading: loading,
+    error: queryError,
+  } = useQuery(
+    {
+      queryKey: catalogQueryKeys.getEntityByRef(entityRef),
+      queryFn: async () =>
+        (await catalogApi!.getEntityByRef(entityRef)) ?? null,
+      enabled: popupState.isOpen && Boolean(catalogApi),
+    },
+    queryClient,
+  );
+  const entity = retrievedEntity ?? undefined;
+  const error = useMemo(
+    () =>
+      queryError ??
+      (retrievedEntity === null
+        ? new Error(`${entityRef} not found`)
+        : undefined),
+    [queryError, retrievedEntity, entityRef],
+  );
 
   const handleOnMouseLeave = () => {
     setIsHovered(false);
     debouncedHandleMouseEnter.cancel();
   };
-
-  useEffect(() => {
-    if (popupState.isOpen && !entity && !error && !loading) {
-      load();
-    }
-  }, [popupState.isOpen, load, entity, error, loading]);
 
   return (
     <>

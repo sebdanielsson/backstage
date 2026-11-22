@@ -15,23 +15,25 @@
  */
 
 import { identityApiRef, useApi } from '@backstage/core-plugin-api';
+import { QueryEntitiesResponse } from '@backstage/catalog-client';
 import { compact, intersection } from 'lodash';
 import { useMemo } from 'react';
 import useAsync from 'react-use/esm/useAsync';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { catalogApiRef } from '../../api';
+import { catalogQueryKeys, useCatalogQueryClient } from '../../queries';
 import { EntityOwnerFilter, EntityUserFilter } from '../../filters';
 import { useEntityList } from '../../hooks';
-import {
-  CatalogFilters,
-  combinePredicates,
-  reduceCatalogFilters,
-} from '../../utils/filters';
-import useAsyncFn from 'react-use/esm/useAsyncFn';
-import useDeepCompareEffect from 'react-use/esm/useDeepCompareEffect';
+import { combinePredicates, reduceCatalogFilters } from '../../utils/filters';
+
+function selectTotalItems(response: QueryEntitiesResponse) {
+  return response.totalItems;
+}
 
 export function useOwnedEntitiesCount() {
   const identityApi = useApi(identityApiRef);
   const catalogApi = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
 
   const { filters } = useEntityList();
 
@@ -46,53 +48,40 @@ export function useOwnedEntitiesCount() {
     compact(Object.values(allFilters)),
   );
 
-  const [{ value: count, loading: loadingEntityOwnership }, fetchEntities] =
-    useAsyncFn(
-      async (req: {
-        ownershipEntityRefs: string[];
-        owners: EntityOwnerFilter | undefined;
-        filter: CatalogFilters;
-      }) => {
-        const ownedClaims = getOwnedCountClaims(
-          req.owners,
-          req.ownershipEntityRefs,
-        );
-        if (ownedClaims === undefined) {
-          // this implicitly means that there aren't claims in common with
-          // the logged in users, so avoid invoking the queryEntities endpoint
-          // which will implicitly returns 0
-          return 0;
-        }
+  // Wait until the context contains a filter and the ownership refs are loaded
+  const ready =
+    Boolean(catalogFilters.filter || catalogFilters.query) &&
+    ownershipEntityRefs !== undefined;
+  const ownedClaims = getOwnedCountClaims(owners, ownershipEntityRefs);
+  const request = {
+    ...catalogFilters,
+    query: combinePredicates([
+      catalogFilters.query,
+      EntityUserFilter.owned(ownedClaims ?? []).getCatalogQuery(),
+    ]),
+    limit: 0,
+  };
+  const { data, isLoading, isPlaceholderData } = useQuery(
+    {
+      queryKey: catalogQueryKeys.queryEntities(request),
+      queryFn: () => catalogApi.queryEntities(request),
+      select: selectTotalItems,
+      // Keep showing the previous count while the filters change.
+      placeholderData: keepPreviousData,
+      // When there are no claims in common with the signed-in user, the count
+      // is 0 and there's no need to ask the catalog.
+      enabled: ready && ownedClaims !== undefined,
+    },
+    queryClient,
+  );
 
-        const { totalItems } = await catalogApi.queryEntities({
-          ...req.filter,
-          query: combinePredicates([
-            req.filter.query,
-            EntityUserFilter.owned(ownedClaims).getCatalogQuery(),
-          ]),
-          limit: 0,
-        });
-        return totalItems;
-      },
-      [],
-      { loading: true },
-    );
-
-  useDeepCompareEffect(() => {
-    // context contains no filter, wait
-    if (!catalogFilters.filter && !catalogFilters.query) {
-      return;
-    }
-    // ownershipEntityRefs is loading, wait
-    if (ownershipEntityRefs === undefined) {
-      return;
-    }
-    fetchEntities({
-      ownershipEntityRefs,
-      owners,
-      filter: catalogFilters,
-    });
-  }, [ownershipEntityRefs, owners, catalogFilters]);
+  let count: number | undefined;
+  let loadingEntityOwnership = true;
+  if (ready) {
+    count = ownedClaims === undefined ? 0 : data;
+    loadingEntityOwnership =
+      ownedClaims !== undefined && (isLoading || isPlaceholderData);
+  }
 
   const loading = loadingEntityRefs || loadingEntityOwnership;
 

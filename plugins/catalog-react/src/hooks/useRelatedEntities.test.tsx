@@ -82,4 +82,31 @@ describe('useRelatedEntities', () => {
       entities: [entity], // filtered out the null
     });
   });
+
+  it('shares one request between components and skips entities without relations', async () => {
+    catalogApi.getEntitiesByRefs.mockResolvedValue({ items: [entity] });
+
+    const rendered = renderHook(
+      () => [
+        useRelatedEntities(entity, { type: 'partOf' }),
+        useRelatedEntities(entity, { kind: 'component' }),
+        useRelatedEntities({ ...entity, relations: [] }, {}),
+      ],
+      { wrapper },
+    );
+
+    expect(rendered.result.current[2]).toEqual({
+      entities: [],
+      loading: false,
+    });
+    await waitFor(() => {
+      expect(rendered.result.current[0].loading).toBe(false);
+    });
+    expect(rendered.result.current[0].entities).toEqual([entity]);
+    expect(rendered.result.current[1].entities).toEqual([entity]);
+    expect(catalogApi.getEntitiesByRefs).toHaveBeenCalledTimes(1);
+    expect(catalogApi.getEntitiesByRefs).toHaveBeenCalledWith({
+      entityRefs: ['component:default/larger-thing'],
+    });
+  });
 });

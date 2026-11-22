@@ -17,10 +17,12 @@
 import Box from '@material-ui/core/Box';
 import { TextFieldProps } from '@material-ui/core/TextField';
 import { makeStyles } from '@material-ui/core/styles';
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useApi } from '@backstage/core-plugin-api';
-import useAsync from 'react-use/esm/useAsync';
+import { GetEntityFacetsResponse } from '@backstage/catalog-client';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { catalogApiRef } from '../../api';
+import { catalogQueryKeys, useCatalogQueryClient } from '../../queries';
 import { EntityAutocompletePickerOption } from './EntityAutocompletePickerOption';
 import {
   DefaultEntityFilters,
@@ -103,22 +105,34 @@ export function EntityAutocompletePicker<
   } = useEntityList<T>();
 
   const catalogApi = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
   const availableValuesFilters = filtersForAvailableValues.map(
     f => filters[f] as EntityFilter | undefined,
   );
-  const { value: availableValues } = useAsync(async () => {
-    const facet = path;
-    const { facets } = await catalogApi.getEntityFacets({
-      facets: [facet],
-      ...reduceBackendCatalogFilters(
-        availableValuesFilters.filter(Boolean) as EntityFilter[],
+  const facetsRequest = {
+    facets: [path],
+    ...reduceBackendCatalogFilters(
+      availableValuesFilters.filter(Boolean) as EntityFilter[],
+    ),
+  };
+  const selectAvailableValues = useCallback(
+    (response: GetEntityFacetsResponse) =>
+      Object.fromEntries(
+        response.facets[path].map(({ value, count }) => [value, count]),
       ),
-    });
-
-    return Object.fromEntries(
-      facets[facet].map(({ value, count }) => [value, count]),
-    );
-  }, [...availableValuesFilters]);
+    [path],
+  );
+  const { data: availableValues } = useQuery(
+    {
+      queryKey: catalogQueryKeys.getEntityFacets(facetsRequest),
+      queryFn: () => catalogApi.getEntityFacets(facetsRequest),
+      select: selectAvailableValues,
+      // Keep the previous options while the filters change, so that the
+      // picker and its selection don't flicker.
+      placeholderData: keepPreviousData,
+    },
+    queryClient,
+  );
 
   const queryParameters = useMemo(
     () => [queryParameter].flat().filter(Boolean) as string[],

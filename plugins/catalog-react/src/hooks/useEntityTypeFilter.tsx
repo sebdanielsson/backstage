@@ -15,13 +15,19 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import useAsync from 'react-use/esm/useAsync';
+import { useQuery } from '@tanstack/react-query';
 import isEqual from 'lodash/isEqual';
 import sortBy from 'lodash/sortBy';
+import { GetEntityFacetsResponse } from '@backstage/catalog-client';
 import { useApi } from '@backstage/core-plugin-api';
 import { catalogApiRef } from '../api';
+import { catalogQueryKeys, useCatalogQueryClient } from '../queries';
 import { useEntityList } from './useEntityListProvider';
 import { EntityTypeFilter } from '../filters';
+
+function selectTypeFacets(response: GetEntityFacetsResponse) {
+  return response.facets['spec.type'] || [];
+}
 
 /**
  * A hook built on top of `useEntityList` for enabling selection of valid `spec.type` values
@@ -36,6 +42,7 @@ export function useEntityTypeFilter(): {
   setSelectedTypes: (types: string[]) => void;
 } {
   const catalogApi = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
   const {
     filters: { kind: kindFilter, type: typeFilter },
     queryParameters: { type: typeParameter },
@@ -66,22 +73,21 @@ export function useEntityTypeFilter(): {
 
   // Load all valid spec.type values straight from the catalogApi, paying attention to only the
   // kind filter for a complete list.
+  const facetsRequest = { filter: { kind: kind! }, facets: ['spec.type'] };
   const {
-    error,
-    loading,
-    value: facets,
-  } = useAsync(async () => {
-    if (kind) {
-      const items = await catalogApi
-        .getEntityFacets({
-          filter: { kind },
-          facets: ['spec.type'],
-        })
-        .then(response => response.facets['spec.type'] || []);
-      return items;
-    }
-    return undefined;
-  }, [kind, catalogApi]);
+    error: queryError,
+    isLoading: loading,
+    data: facets,
+  } = useQuery(
+    {
+      queryKey: catalogQueryKeys.getEntityFacets(facetsRequest),
+      queryFn: () => catalogApi.getEntityFacets(facetsRequest),
+      select: selectTypeFacets,
+      enabled: Boolean(kind),
+    },
+    queryClient,
+  );
+  const error = queryError ?? undefined;
 
   const facetsRef = useRef(facets);
   useEffect(() => {

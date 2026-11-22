@@ -14,10 +14,16 @@
  * limitations under the License.
  */
 
+import { GetEntitiesByRefsResponse } from '@backstage/catalog-client';
 import { Entity, parseEntityRef } from '@backstage/catalog-model';
 import { useApi } from '@backstage/core-plugin-api';
-import useAsync from 'react-use/esm/useAsync';
+import { useQuery } from '@tanstack/react-query';
 import { catalogApiRef } from '../api';
+import { catalogQueryKeys, useCatalogQueryClient } from '../queries';
+
+function selectEntities(response: GetEntitiesByRefsResponse): Entity[] {
+  return response.items.filter((x): x is Entity => Boolean(x));
+}
 
 /**
  * Fetches all entities that appear in the entity's relations, optionally
@@ -36,33 +42,35 @@ export function useRelatedEntities(
   const filterByTypeLower = relationFilter?.type?.toLowerCase();
   const filterByKindLower = relationFilter?.kind?.toLowerCase();
   const catalogApi = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
 
-  const {
-    loading,
-    value: entities,
-    error,
-  } = useAsync(async () => {
-    const relations = entity.relations?.filter(
-      r =>
-        (!filterByTypeLower || r.type.toLowerCase() === filterByTypeLower) &&
-        (!filterByKindLower ||
-          parseEntityRef(r.targetRef).kind === filterByKindLower),
-    );
+  const entityRefs =
+    entity.relations
+      ?.filter(
+        r =>
+          (!filterByTypeLower || r.type.toLowerCase() === filterByTypeLower) &&
+          (!filterByKindLower ||
+            parseEntityRef(r.targetRef).kind === filterByKindLower),
+      )
+      .map(r => r.targetRef) ?? [];
 
-    if (!relations?.length) {
-      return [];
-    }
+  const { data, isLoading, error } = useQuery(
+    {
+      queryKey: catalogQueryKeys.getEntitiesByRefs({ entityRefs }),
+      queryFn: () => catalogApi.getEntitiesByRefs({ entityRefs }),
+      select: selectEntities,
+      enabled: entityRefs.length > 0,
+    },
+    queryClient,
+  );
 
-    const { items } = await catalogApi.getEntitiesByRefs({
-      entityRefs: relations.map(r => r.targetRef),
-    });
-
-    return items.filter((x): x is Entity => Boolean(x));
-  }, [entity, filterByTypeLower, filterByKindLower]);
+  if (entityRefs.length === 0) {
+    return { entities: [], loading: false, error: undefined };
+  }
 
   return {
-    entities,
-    loading,
-    error,
+    entities: data,
+    loading: isLoading,
+    error: error ?? undefined,
   };
 }

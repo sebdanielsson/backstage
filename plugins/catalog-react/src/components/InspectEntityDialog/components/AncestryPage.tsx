@@ -32,8 +32,10 @@ import { makeStyles } from '@material-ui/core/styles';
 import classNames from 'classnames';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import useAsync from 'react-use/esm/useAsync';
+import { GetEntityAncestorsResponse } from '@backstage/catalog-client';
+import { useQuery } from '@tanstack/react-query';
 import { catalogApiRef } from '../../../api';
+import { catalogQueryKeys, useCatalogQueryClient } from '../../../queries';
 import { entityRouteRef } from '../../../routes';
 import { useEntityPresentation } from '../../../apis';
 import { EntityKindIcon } from './EntityKindIcon';
@@ -72,6 +74,20 @@ const useStyles = makeStyles(theme => ({
 
 type NodeType = Entity & { root: boolean };
 
+function selectGraph(response: GetEntityAncestorsResponse) {
+  const nodes = new Array<DependencyGraphTypes.DependencyNode<NodeType>>();
+  const edges = new Array<DependencyGraphTypes.DependencyEdge>();
+  for (const current of response.items) {
+    const currentRef = stringifyEntityRef(current.entity);
+    const isRootNode = currentRef === response.rootEntityRef;
+    nodes.push({ id: currentRef, root: isRootNode, ...current.entity });
+    for (const parentRef of current.parentEntityRefs) {
+      edges.push({ from: currentRef, to: parentRef });
+    }
+  }
+  return { nodes, edges };
+}
+
 function useAncestry(root: Entity): {
   loading: boolean;
   error?: Error;
@@ -79,28 +95,23 @@ function useAncestry(root: Entity): {
   edges: DependencyGraphTypes.DependencyEdge[];
 } {
   const catalogClient = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
   const entityRef = stringifyEntityRef(root);
 
-  const { loading, error, value } = useAsync(async () => {
-    const response = await catalogClient.getEntityAncestors({ entityRef });
-    const nodes = new Array<DependencyGraphTypes.DependencyNode<NodeType>>();
-    const edges = new Array<DependencyGraphTypes.DependencyEdge>();
-    for (const current of response.items) {
-      const currentRef = stringifyEntityRef(current.entity);
-      const isRootNode = currentRef === response.rootEntityRef;
-      nodes.push({ id: currentRef, root: isRootNode, ...current.entity });
-      for (const parentRef of current.parentEntityRefs) {
-        edges.push({ from: currentRef, to: parentRef });
-      }
-    }
-    return { nodes, edges };
-  }, [entityRef]);
+  const { isLoading, error, data } = useQuery(
+    {
+      queryKey: catalogQueryKeys.getEntityAncestors(entityRef),
+      queryFn: () => catalogClient.getEntityAncestors({ entityRef }),
+      select: selectGraph,
+    },
+    queryClient,
+  );
 
   return {
-    loading,
-    error,
-    nodes: value?.nodes || [],
-    edges: value?.edges || [],
+    loading: isLoading,
+    error: error ?? undefined,
+    nodes: data?.nodes || [],
+    edges: data?.edges || [],
   };
 }
 

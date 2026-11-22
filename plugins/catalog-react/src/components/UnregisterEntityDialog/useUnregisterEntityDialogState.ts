@@ -21,8 +21,8 @@ import {
   ANNOTATION_ORIGIN_LOCATION,
 } from '@backstage/catalog-model';
 import { catalogApiRef } from '../../api';
-import { useCallback } from 'react';
-import useAsync from 'react-use/esm/useAsync';
+import { catalogQueryKeys, useCatalogQueryClient } from '../../queries';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useApi } from '@backstage/core-plugin-api';
 
 /**
@@ -60,58 +60,66 @@ export function useUnregisterEntityDialogState(
   entity: Entity,
 ): UseUnregisterEntityDialogState {
   const catalogApi = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
   const locationRef = entity.metadata.annotations?.[ANNOTATION_ORIGIN_LOCATION];
   const uid = entity.metadata.uid;
   const isBootstrap = locationRef === 'bootstrap:bootstrap';
 
   // Load the prerequisite data: what entities that are colocated with us, and
   // what location that spawned us
-  const prerequisites = useAsync(async () => {
-    const locationPromise = catalogApi.getLocationByRef(locationRef!);
+  const colocatedEntitiesRequest = {
+    filter: {
+      [`metadata.annotations.${ANNOTATION_ORIGIN_LOCATION}`]: locationRef!,
+    },
+    fields: ['kind', 'metadata.uid', 'metadata.name', 'metadata.namespace'],
+  };
+  const locationQuery = useQuery(
+    {
+      queryKey: catalogQueryKeys.getLocationByRef(locationRef!),
+      queryFn: async () =>
+        (await catalogApi.getLocationByRef(locationRef!)) ?? null,
+      enabled: Boolean(locationRef) && !isBootstrap,
+    },
+    queryClient,
+  );
+  const colocatedEntitiesQuery = useQuery(
+    {
+      queryKey: catalogQueryKeys.getEntities(colocatedEntitiesRequest),
+      queryFn: () => catalogApi.getEntities(colocatedEntitiesRequest),
+      enabled: Boolean(locationRef) && !isBootstrap,
+    },
+    queryClient,
+  );
 
-    let colocatedEntitiesPromise: Promise<Entity[]>;
-    if (!locationRef) {
-      colocatedEntitiesPromise = Promise.resolve([]);
-    } else {
-      const locationAnnotationFilter = `metadata.annotations.${ANNOTATION_ORIGIN_LOCATION}`;
-      colocatedEntitiesPromise = catalogApi
-        .getEntities({
-          filter: { [locationAnnotationFilter]: locationRef },
-          fields: [
-            'kind',
-            'metadata.uid',
-            'metadata.name',
-            'metadata.namespace',
-          ],
-        })
-        .then(response => response.items);
-    }
-
-    return Promise.all([locationPromise, colocatedEntitiesPromise]).then(
-      ([location, colocatedEntities]) => ({
-        location,
-        colocatedEntities,
-      }),
-    );
-  }, [catalogApi, entity]);
+  // Changes to the catalog make all cached catalog data potentially outdated.
+  // Don't wait for the catalog queries in use to be fetched again, which
+  // would keep the dialog busy until all of them have finished.
+  const onSuccess = () => {
+    void queryClient.invalidateQueries({ queryKey: catalogQueryKeys.all });
+  };
 
   // Unregisters the underlying location which will remove all of the entities that are spawned from
   // it. Can only ever be called when the prerequisites have finished loading successfully, and if
   // there was a matching location.
-  const unregisterLocation = useCallback(
-    async function unregisterLocationFn() {
-      const { location } = prerequisites.value!;
-      await catalogApi.removeLocationById(location!.id);
+  const { mutateAsync: unregisterLocation } = useMutation(
+    {
+      mutationFn: async () => {
+        await catalogApi.removeLocationById(locationQuery.data!.id);
+      },
+      onSuccess,
     },
-    [catalogApi, prerequisites],
+    queryClient,
   );
 
   // Just removes the entity, without affecting locations in any way.
-  const deleteEntity = useCallback(
-    async function deleteEntityFn() {
-      await catalogApi.removeEntityByUid(uid!);
+  const { mutateAsync: deleteEntity } = useMutation(
+    {
+      mutationFn: async () => {
+        await catalogApi.removeEntityByUid(uid!);
+      },
+      onSuccess,
     },
-    [catalogApi, uid],
+    queryClient,
   );
 
   // If this is a bootstrap location entity, don't even block on loading
@@ -122,20 +130,25 @@ export function useUnregisterEntityDialogState(
   }
 
   // Return early if prerequisites still loading or failing
-  const { loading, error, value } = prerequisites;
-  if (loading) {
+  if (!locationRef) {
+    return { type: 'only-delete', deleteEntity };
+  }
+  if (locationQuery.isLoading || colocatedEntitiesQuery.isLoading) {
     return { type: 'loading' };
-  } else if (error) {
+  }
+  const error = locationQuery.error ?? colocatedEntitiesQuery.error;
+  if (error) {
     return { type: 'error', error };
   }
 
-  const { location, colocatedEntities } = value!;
+  const location = locationQuery.data;
+  const colocatedEntities = colocatedEntitiesQuery.data?.items ?? [];
   if (!location) {
     return { type: 'only-delete', deleteEntity };
   }
   return {
     type: 'unregister',
-    location: locationRef!,
+    location: locationRef,
     colocatedEntities: colocatedEntities.map(getCompoundEntityRef),
     unregisterLocation,
     deleteEntity,

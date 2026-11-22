@@ -20,7 +20,8 @@ import { catalogApiRef } from '../../api';
 import { renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
 import { useUnregisterEntityDialogState } from './useUnregisterEntityDialogState';
-import { TestApiProvider } from '@backstage/test-utils';
+import { mockApis, TestApiProvider } from '@backstage/test-utils';
+import { queryClientApiRef } from '@backstage/core-plugin-api';
 import { catalogApiMock } from '@backstage/plugin-catalog-react/testUtils';
 import { createDeferred } from '@backstage/types';
 
@@ -148,5 +149,60 @@ describe('useUnregisterEntityDialogState', () => {
         deleteEntity: expect.any(Function),
       });
     });
+  });
+
+  it('invalidates cached catalog data without waiting for refetches', async () => {
+    const queryClient = mockApis.queryClient();
+    queryClient.setQueryData(['catalog', 'getEntityByRef', 'x'], null);
+    queryClient.setQueryData(['other', 'value'], 1);
+    entity.metadata.uid = 'uid-1';
+
+    const rendered = renderHook(() => useUnregisterEntityDialogState(entity), {
+      wrapper: (props: { children?: ReactNode }) => (
+        <TestApiProvider
+          apis={[
+            [catalogApiRef, catalogApi],
+            [queryClientApiRef, queryClient],
+          ]}
+        >
+          {props.children}
+        </TestApiProvider>
+      ),
+    });
+
+    resolveLocation({
+      type: 'url',
+      target: 'https://example.com',
+      id: 'location-1',
+      entityRef: 'location:default/generated-x',
+    });
+    resolveColocatedEntities([entity]);
+    await waitFor(() => {
+      expect(rendered.result.current.type).toBe('unregister');
+    });
+
+    const state = rendered.result.current as Extract<
+      ReturnType<typeof useUnregisterEntityDialogState>,
+      { type: 'unregister' }
+    >;
+    // Refetches of the queries in use never finish, which must not keep the
+    // changes from completing.
+    catalogApi.getLocationByRef.mockReturnValue(new Promise(() => {}));
+    catalogApi.getEntities.mockReturnValue(new Promise(() => {}));
+
+    await state.deleteEntity();
+    expect(catalogApi.removeEntityByUid).toHaveBeenCalledWith('uid-1');
+    expect(catalogApi.getLocationByRef).toHaveBeenCalledTimes(2);
+    expect(catalogApi.getEntities).toHaveBeenCalledTimes(2);
+    expect(
+      queryClient.getQueryState(['catalog', 'getEntityByRef', 'x'])
+        ?.isInvalidated,
+    ).toBe(true);
+    expect(queryClient.getQueryState(['other', 'value'])?.isInvalidated).toBe(
+      false,
+    );
+
+    await state.unregisterLocation();
+    expect(catalogApi.removeLocationById).toHaveBeenCalledWith('location-1');
   });
 });

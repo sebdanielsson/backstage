@@ -81,6 +81,7 @@
     "@mui/material": "^5.12.2",
     "@react-hookz/web": "^24.0.0",
     "@remixicon/react": ">=4.6.0 <4.9.0",
+    "@tanstack/react-query": "^5.108.2",
     "classnames": "^2.2.6",
     "lodash": "^4.17.21",
     "material-ui-popup-state": "^5.3.6",

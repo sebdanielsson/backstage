@@ -27,8 +27,13 @@ import {
 import { Progress, ResponseErrorPanel } from '@backstage/core-components';
 import { useApi } from '@backstage/core-plugin-api';
 import { Text, Alert } from '@backstage/ui';
-import useAsync from 'react-use/esm/useAsync';
+import {
+  GetEntitiesRequest,
+  GetEntitiesResponse,
+} from '@backstage/catalog-client';
+import { useQuery } from '@tanstack/react-query';
 import { catalogApiRef } from '../../../api';
+import { catalogQueryKeys, useCatalogQueryClient } from '../../../queries';
 import { EntityRefLink } from '../../EntityRefLink';
 import { makeStyles } from '@material-ui/core/styles';
 import { ListSection, ListItemRow } from './common';
@@ -63,6 +68,10 @@ const useStyles = makeStyles({
   },
 });
 
+function selectItems(response: GetEntitiesResponse): Entity[] {
+  return response.items;
+}
+
 function useColocated(entity: Entity): {
   loading: boolean;
   error?: Error;
@@ -71,34 +80,35 @@ function useColocated(entity: Entity): {
   colocatedEntities?: Entity[];
 } {
   const catalogApi = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
   const currentEntityRef = stringifyEntityRef(entity);
   const location = entity.metadata.annotations?.[ANNOTATION_LOCATION];
   const origin = entity.metadata.annotations?.[ANNOTATION_ORIGIN_LOCATION];
 
-  const { loading, error, value } = useAsync(async () => {
-    if (!location && !origin) {
-      return [];
-    }
-    const response = await catalogApi.getEntities({
-      filter: [
-        ...(location
-          ? [{ [`metadata.annotations.${ANNOTATION_LOCATION}`]: location }]
-          : []),
-        ...(origin
-          ? [
-              {
-                [`metadata.annotations.${ANNOTATION_ORIGIN_LOCATION}`]: origin,
-              },
-            ]
-          : []),
-      ],
-    });
-    return response.items;
-  }, [location, origin]);
+  const request: GetEntitiesRequest = {
+    filter: [
+      ...(location
+        ? [{ [`metadata.annotations.${ANNOTATION_LOCATION}`]: location }]
+        : []),
+      ...(origin
+        ? [{ [`metadata.annotations.${ANNOTATION_ORIGIN_LOCATION}`]: origin }]
+        : []),
+    ],
+  };
+  const { isLoading, error, data } = useQuery(
+    {
+      queryKey: catalogQueryKeys.getEntities(request),
+      queryFn: () => catalogApi.getEntities(request),
+      select: selectItems,
+      enabled: Boolean(location || origin),
+    },
+    queryClient,
+  );
+  const value = location || origin ? data : [];
 
   return {
-    loading,
-    error,
+    loading: isLoading,
+    error: error ?? undefined,
     location,
     originLocation: origin,
     colocatedEntities: value?.filter(

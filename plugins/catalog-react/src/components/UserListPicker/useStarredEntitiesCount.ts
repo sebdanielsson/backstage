@@ -14,18 +14,27 @@
  * limitations under the License.
  */
 
-import { QueryEntitiesInitialRequest } from '@backstage/catalog-client';
+import {
+  QueryEntitiesInitialRequest,
+  QueryEntitiesResponse,
+} from '@backstage/catalog-client';
 import { useApi } from '@backstage/core-plugin-api';
 import { compact, isEqual } from 'lodash';
 import { useMemo, useRef } from 'react';
-import useAsync from 'react-use/esm/useAsync';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { catalogApiRef } from '../../api';
+import { catalogQueryKeys, useCatalogQueryClient } from '../../queries';
 import { EntityUserFilter } from '../../filters';
 import { useEntityList, useStarredEntities } from '../../hooks';
 import { combinePredicates, reduceCatalogFilters } from '../../utils/filters';
 
+function selectTotalItems(response: QueryEntitiesResponse) {
+  return response.totalItems;
+}
+
 export function useStarredEntitiesCount() {
   const catalogApi = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
   const { filters } = useEntityList();
   const { starredEntities } = useStarredEntities();
 
@@ -51,14 +60,19 @@ export function useStarredEntitiesCount() {
     return newRequest;
   }, [filters, starredEntities]);
 
-  const { value: count, loading } = useAsync(async () => {
-    if (!starredEntities.size) {
-      return 0;
-    }
-
-    const { totalItems } = await catalogApi.queryEntities(request);
-    return totalItems;
-  }, [request, starredEntities]);
+  const { data, isLoading, isPlaceholderData } = useQuery(
+    {
+      queryKey: catalogQueryKeys.queryEntities(request),
+      queryFn: () => catalogApi.queryEntities(request),
+      select: selectTotalItems,
+      // Keep showing the previous count while the filters change.
+      placeholderData: keepPreviousData,
+      enabled: starredEntities.size > 0,
+    },
+    queryClient,
+  );
+  const count = starredEntities.size > 0 ? data : 0;
+  const loading = starredEntities.size > 0 && (isLoading || isPlaceholderData);
 
   const filter = useMemo(
     () => EntityUserFilter.starred(Array.from(starredEntities)),

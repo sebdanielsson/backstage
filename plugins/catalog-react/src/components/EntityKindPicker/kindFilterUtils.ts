@@ -14,9 +14,18 @@
  * limitations under the License.
  */
 
+import { GetEntityFacetsResponse } from '@backstage/catalog-client';
 import { useApi } from '@backstage/core-plugin-api';
-import useAsync from 'react-use/esm/useAsync';
+import { useQuery } from '@tanstack/react-query';
 import { catalogApiRef } from '../../api';
+import { catalogQueryKeys, useCatalogQueryClient } from '../../queries';
+
+const allKindsRequest = { facets: ['kind'] };
+
+function selectAllKinds(response: GetEntityFacetsResponse) {
+  const kindFacets = (response.facets.kind ?? []).map(f => f.value);
+  return new Map(kindFacets.map(kind => [kind.toLowerCase(), kind]));
+}
 
 /**
  * Fetch and return all available kinds.
@@ -27,18 +36,26 @@ export function useAllKinds(): {
   allKinds: Map<string, string>;
 } {
   const catalogApi = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
 
   const {
     error,
-    loading,
-    value: allKinds,
-  } = useAsync(async () => {
-    const { facets } = await catalogApi.getEntityFacets({ facets: ['kind'] });
-    const kindFacets = (facets.kind ?? []).map(f => f.value);
-    return new Map(kindFacets.map(kind => [kind.toLowerCase(), kind]));
-  }, [catalogApi]);
+    isLoading: loading,
+    data: allKinds,
+  } = useQuery(
+    {
+      queryKey: catalogQueryKeys.getEntityFacets(allKindsRequest),
+      queryFn: () => catalogApi.getEntityFacets(allKindsRequest),
+      select: selectAllKinds,
+    },
+    queryClient,
+  );
 
-  return { loading, error, allKinds: allKinds ?? new Map() };
+  return {
+    loading,
+    error: error ?? undefined,
+    allKinds: allKinds ?? new Map(),
+  };
 }
 
 /**

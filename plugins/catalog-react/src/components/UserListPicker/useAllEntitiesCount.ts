@@ -13,17 +13,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { QueryEntitiesInitialRequest } from '@backstage/catalog-client';
+import {
+  QueryEntitiesInitialRequest,
+  QueryEntitiesResponse,
+} from '@backstage/catalog-client';
 import { useApi } from '@backstage/core-plugin-api';
 import { compact, isEqual } from 'lodash';
 import { useMemo, useRef } from 'react';
-import useAsync from 'react-use/esm/useAsync';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { catalogApiRef } from '../../api';
+import { catalogQueryKeys, useCatalogQueryClient } from '../../queries';
 import { useEntityList } from '../../hooks';
 import { reduceCatalogFilters } from '../../utils/filters';
 
+function selectTotalItems(response: QueryEntitiesResponse) {
+  return response.totalItems;
+}
+
 export function useAllEntitiesCount() {
   const catalogApi = useApi(catalogApiRef);
+  const queryClient = useCatalogQueryClient();
   const { filters } = useEntityList();
 
   const prevRequest = useRef<QueryEntitiesInitialRequest>();
@@ -48,14 +57,20 @@ export function useAllEntitiesCount() {
     return newRequest;
   }, [filters]);
 
-  const { value: count, loading } = useAsync(async () => {
-    if (request === undefined) {
-      return 0;
-    }
-    const { totalItems } = await catalogApi.queryEntities(request);
+  const { data, isLoading, isPlaceholderData } = useQuery(
+    {
+      queryKey: catalogQueryKeys.queryEntities(request!),
+      queryFn: () => catalogApi.queryEntities(request!),
+      select: selectTotalItems,
+      // Keep showing the previous count while the filters change.
+      placeholderData: keepPreviousData,
+      enabled: request !== undefined,
+    },
+    queryClient,
+  );
 
-    return totalItems;
-  }, [request]);
-
-  return { count, loading };
+  if (request === undefined) {
+    return { count: 0, loading: false };
+  }
+  return { count: data, loading: isLoading || isPlaceholderData };
 }
