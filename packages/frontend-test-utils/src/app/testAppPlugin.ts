@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { ApiBlueprint } from '@backstage/frontend-plugin-api';
+import { ApiBlueprint, coreApis } from '@backstage/frontend-plugin-api';
 import appPlugin from '@backstage/plugin-app';
 import { mockApis } from '../apis/mockApis';
 import { getMockApiFactory } from '../apis/MockWithApiFactory';
@@ -42,6 +42,16 @@ export function createTestAppPlugin(
             defineParams(getMockApiFactory(createFake())!),
         }),
       ),
+      // Creates a new client for each test app, so tests don't share cached data.
+      ApiBlueprint.make({
+        name: 'query-client',
+        params: defineParams =>
+          defineParams({
+            api: coreApis.queryClient,
+            deps: {},
+            factory: () => mockApis.queryClient(),
+          }),
+      }),
     ],
   });
 }

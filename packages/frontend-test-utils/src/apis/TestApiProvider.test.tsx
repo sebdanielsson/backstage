@@ -15,7 +15,9 @@
  */
 
 import {
+  coreApis,
   createApiRef,
+  type QueryClientApi,
   useApi,
   useApiHolder,
 } from '@backstage/frontend-plugin-api';
@@ -172,5 +174,51 @@ describe('TestApiProvider', () => {
     );
 
     expect(await screen.findByText('rendered')).toBeInTheDocument();
+  });
+
+  it('should provide a query client unless one is already available', () => {
+    const observed = new Array<QueryClientApi>();
+    function Consumer() {
+      observed.push(useApi(coreApis.queryClient));
+      return null;
+    }
+
+    const first = render(
+      <TestApiProvider apis={[]}>
+        <Consumer />
+      </TestApiProvider>,
+    );
+    first.rerender(
+      <TestApiProvider apis={[]}>
+        <Consumer />
+      </TestApiProvider>,
+    );
+    first.unmount();
+    render(
+      <TestApiProvider apis={[]}>
+        <Consumer />
+      </TestApiProvider>,
+    );
+    const [firstClient, rerenderedClient, secondClient] = observed;
+    expect(rerenderedClient).toBe(firstClient);
+    expect(secondClient).not.toBe(firstClient);
+    expect(firstClient.getDefaultOptions().queries).toMatchObject({
+      retry: false,
+      gcTime: Infinity,
+    });
+
+    observed.length = 0;
+    const queryClient = mockApis.queryClient();
+    render(
+      <TestApiProvider apis={[queryClient]}>
+        <Consumer />
+        <TestApiProvider apis={[[xApiRef, { a: 'nested' }]]}>
+          <Consumer />
+        </TestApiProvider>
+      </TestApiProvider>,
+    );
+    expect(observed).toHaveLength(2);
+    expect(observed[0]).toBe(queryClient);
+    expect(observed[1]).toBe(queryClient);
   });
 });

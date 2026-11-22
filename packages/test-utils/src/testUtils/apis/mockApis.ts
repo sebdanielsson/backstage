@@ -22,12 +22,14 @@ import {
   ConfigApi,
   DiscoveryApi,
   IdentityApi,
+  QueryClientApi,
   StorageApi,
   analyticsApiRef,
   configApiRef,
   createApiFactory,
   discoveryApiRef,
   identityApiRef,
+  queryClientApiRef,
   storageApiRef,
 } from '@backstage/core-plugin-api';
 import {
@@ -43,6 +45,7 @@ import {
   permissionApiRef,
 } from '@backstage/plugin-permission-react';
 import { JsonObject } from '@backstage/types';
+import { QueryClient } from '@tanstack/query-core';
 import { ApiMock } from './ApiMock';
 import { MockPermissionApi } from './PermissionApi';
 import { MockStorageApi } from './StorageApi';
@@ -85,6 +88,16 @@ function simpleMock<TApi>(
       }),
     }) as ApiMock<TApi>;
   };
+}
+
+/** @internal */
+function spyOnQueryClient(client: QueryClientApi): jest.Mocked<QueryClientApi> {
+  for (const name of Object.getOwnPropertyNames(QueryClient.prototype)) {
+    if (name !== 'constructor') {
+      jest.spyOn(client, name as jest.FunctionPropertyNames<QueryClientApi>);
+    }
+  }
+  return client as jest.Mocked<QueryClientApi>;
 }
 
 /**
@@ -330,6 +343,62 @@ export namespace mockApis {
     export const mock = simpleMock(permissionApiRef, () => ({
       authorize: jest.fn(),
     }));
+  }
+
+  /**
+   * Creates a new TanStack Query client for
+   * {@link @backstage/core-plugin-api#queryClientApiRef}, with settings
+   * suitable for tests.
+   *
+   * @remarks
+   *
+   * Failed queries aren't retried, so errors show up right away, and cached
+   * data is never garbage collected, which avoids timers that keep Jest
+   * running. Use a new client for each test, so that tests don't share cached
+   * data.
+   *
+   * @public
+   */
+  export function queryClient(): QueryClientApi {
+    return new QueryClient({
+      defaultOptions: {
+        queries: {
+          retry: false,
+          gcTime: Infinity,
+          networkMode: 'always',
+        },
+        mutations: {
+          retry: false,
+          networkMode: 'always',
+        },
+      },
+    });
+  }
+  /**
+   * Mock helpers for {@link @backstage/core-plugin-api#QueryClientApi}.
+   *
+   * @public
+   */
+  export namespace queryClient {
+    /**
+     * Creates a factory for a new test TanStack Query client.
+     *
+     * @public
+     */
+    export const factory: () => ApiFactory<QueryClientApi, QueryClientApi, {}> =
+      simpleFactory(queryClientApiRef, queryClient);
+    /**
+     * Creates a working test client whose methods are Jest spies that call
+     * through to the real implementation. You can optionally pass in a subset
+     * of methods with an explicit implementation.
+     *
+     * @public
+     */
+    export const mock: (
+      partialImpl?: Partial<QueryClientApi>,
+    ) => ApiMock<QueryClientApi> = simpleMock(queryClientApiRef, () =>
+      spyOnQueryClient(queryClient()),
+    );
   }
 
   /**

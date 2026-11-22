@@ -14,10 +14,16 @@
  * limitations under the License.
  */
 
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 // eslint-disable-next-line @backstage/no-relative-monorepo-imports
 import { ApiProvider } from '../../../core-app-api/src/apis/system';
-import { ApiHolder, ApiRef } from '@backstage/frontend-plugin-api';
+import {
+  ApiHolder,
+  ApiRef,
+  coreApis,
+  useApiHolder,
+} from '@backstage/frontend-plugin-api';
+import { mockApis } from './mockApis';
 import {
   getMockApiFactory,
   type MockWithApiFactory,
@@ -121,15 +127,30 @@ export type TestApiProviderProps<TApiPairs extends any[]> = {
  * );
  * ```
  *
+ * Unless you provide a query client, either directly or through a surrounding
+ * test app or provider, each `TestApiProvider` provides its own TanStack Query
+ * client for tests.
+ *
  * @public
  */
 export function TestApiProvider<const TApiPairs extends any[]>(
   props: TestApiProviderProps<TApiPairs>,
 ): JSX.Element {
-  return (
-    <ApiProvider
-      apis={resolveTestApiEntries(props.apis)}
-      children={props.children}
-    />
-  );
+  const parentApis = useApiHolder();
+  const [queryClient] = useState(() => mockApis.queryClient());
+
+  const resolvedApis = resolveTestApiEntries(props.apis);
+  const hasQueryClient =
+    resolvedApis.get(coreApis.queryClient) !== undefined ||
+    parentApis.get(coreApis.queryClient) !== undefined;
+  const apis: ApiHolder = hasQueryClient
+    ? resolvedApis
+    : {
+        get: <TApi,>(apiRef: ApiRef<TApi>) =>
+          apiRef.id === coreApis.queryClient.id
+            ? (queryClient as TApi)
+            : resolvedApis.get(apiRef),
+      };
+
+  return <ApiProvider apis={apis} children={props.children} />;
 }

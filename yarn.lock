@@ -7507,6 +7507,7 @@ __metadata:
     "@backstage/types": "workspace:^"
     "@material-ui/core": "npm:^4.12.2"
     "@material-ui/icons": "npm:^4.9.1"
+    "@tanstack/query-core": "npm:^5.108.2"
     "@testing-library/jest-dom": "npm:^6.0.0"
     "@types/jest": "npm:*"
     "@types/react": "npm:^18.0.0"

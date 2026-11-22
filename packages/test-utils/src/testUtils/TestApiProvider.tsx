@@ -14,9 +14,15 @@
  * limitations under the License.
  */
 
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { ApiProvider } from '@backstage/core-app-api';
-import { ApiRef, ApiHolder } from '@backstage/core-plugin-api';
+import {
+  ApiRef,
+  ApiHolder,
+  queryClientApiRef,
+  useApiHolder,
+} from '@backstage/core-plugin-api';
+import { mockApis } from './apis';
 
 /** @ignore */
 type TestApiProviderPropsApiPair<TApi> = TApi extends infer TImpl
@@ -122,15 +128,30 @@ export class TestApiRegistry implements ApiHolder {
  * Note that the cast to `IdentityApi` is no longer needed as long as the mock API
  * implements a subset of the `IdentityApi`.
  *
+ * Unless you provide a `queryClientApiRef` implementation, either directly or
+ * through a surrounding test app or provider, each `TestApiProvider` provides
+ * its own TanStack Query client for tests.
+ *
  * @public
  */
 export const TestApiProvider = <T extends any[]>(
   props: TestApiProviderProps<T>,
 ) => {
-  return (
-    <ApiProvider
-      apis={TestApiRegistry.from(...props.apis)}
-      children={props.children}
-    />
-  );
+  const parentApis = useApiHolder();
+  const [queryClient] = useState(() => mockApis.queryClient());
+
+  const registry = TestApiRegistry.from(...props.apis);
+  const hasQueryClient =
+    registry.get(queryClientApiRef) !== undefined ||
+    parentApis.get(queryClientApiRef) !== undefined;
+  const apis: ApiHolder = hasQueryClient
+    ? registry
+    : {
+        get: <TApi,>(apiRef: ApiRef<TApi>) =>
+          apiRef.id === queryClientApiRef.id
+            ? (queryClient as TApi)
+            : registry.get(apiRef),
+      };
+
+  return <ApiProvider apis={apis} children={props.children} />;
 };

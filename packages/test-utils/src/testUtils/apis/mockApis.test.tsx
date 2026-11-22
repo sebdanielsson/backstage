@@ -20,7 +20,10 @@ import {
 } from '@backstage/plugin-permission-common';
 import { mockApis } from './mockApis';
 import { JsonValue } from '@backstage/types';
-import { StorageValueSnapshot } from '@backstage/core-plugin-api';
+import {
+  queryClientApiRef,
+  StorageValueSnapshot,
+} from '@backstage/core-plugin-api';
 import { createTranslationRef } from '@backstage/core-plugin-api/alpha';
 
 describe('mockApis', () => {
@@ -270,6 +273,41 @@ describe('mockApis', () => {
         }),
       ).resolves.toEqual({ result: AuthorizeResult.DENY });
       expect(notEmpty.authorize).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('queryClient', () => {
+    it('can create an instance', async () => {
+      const queryClient = mockApis.queryClient();
+      expect(mockApis.queryClient()).not.toBe(queryClient);
+      expect(mockApis.queryClient.factory().api).toBe(queryClientApiRef);
+
+      const queryFn = jest.fn().mockRejectedValue(new Error('Boom'));
+      await expect(
+        queryClient.fetchQuery({ queryKey: ['test', 'failing'], queryFn }),
+      ).rejects.toThrow('Boom');
+      expect(queryFn).toHaveBeenCalledTimes(1);
+    });
+
+    it('can create a mock and make assertions on it', async () => {
+      const mock = mockApis.queryClient.mock({
+        invalidateQueries: async () => {},
+      });
+      expect(mock.factory.api).toBe(queryClientApiRef);
+      expect(mock.factory.factory({})).toBe(mock);
+
+      mock.setQueryData(['test', 'value'], 'cached');
+      expect(mock.getQueryData(['test', 'value'])).toBe('cached');
+      expect(mock.setQueryData).toHaveBeenCalledWith(
+        ['test', 'value'],
+        'cached',
+      );
+
+      await mock.invalidateQueries({ queryKey: ['test'] });
+      expect(mock.invalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['test'],
+      });
+      expect(mock.getQueryState(['test', 'value'])?.isInvalidated).toBe(false);
     });
   });
 

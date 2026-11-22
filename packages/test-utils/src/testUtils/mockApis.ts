@@ -21,7 +21,12 @@ import {
   storageApiRef,
 } from '@backstage/core-plugin-api';
 import { translationApiRef } from '@backstage/core-plugin-api/alpha';
-import { MockErrorApi, MockFetchApi, MockStorageApi } from './apis';
+import {
+  MockErrorApi,
+  MockFetchApi,
+  MockStorageApi,
+  mockApis as mockApiImplementations,
+} from './apis';
 import { MockTranslationApi } from './apis/TranslationApi';
 
 export const mockApis = [
@@ -29,4 +34,6 @@ export const mockApis = [
   createApiFactory(fetchApiRef, new MockFetchApi()),
   createApiFactory(storageApiRef, MockStorageApi.create()),
   createApiFactory(translationApiRef, MockTranslationApi.create()),
+  // Creates a new client for each test app, so tests don't share cached data.
+  mockApiImplementations.queryClient.factory(),
 ];

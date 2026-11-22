@@ -14,9 +14,17 @@
  * limitations under the License.
  */
 
-import { createApiRef, useApiHolder } from '@backstage/core-plugin-api';
+import {
+  createApiRef,
+  QueryClientApi,
+  queryClientApiRef,
+  useApi,
+  useApiHolder,
+} from '@backstage/core-plugin-api';
 import { TestApiProvider, TestApiRegistry } from './TestApiProvider';
 import { render, screen } from '@testing-library/react';
+import { mockApis } from './apis';
+import { renderInTestApp } from './appWrappers';
 
 const xApiRef = createApiRef<{ a: string; b: number }>({
   id: 'x',
@@ -130,5 +138,61 @@ describe('TestApiRegistry', () => {
     );
 
     expect(registry.get(xApiRef)).toBe(x3);
+  });
+
+  it('should provide a query client unless one is already available', async () => {
+    const observed = new Array<QueryClientApi>();
+    function Consumer() {
+      observed.push(useApi(queryClientApiRef));
+      return null;
+    }
+
+    const first = render(
+      <TestApiProvider apis={[]}>
+        <Consumer />
+      </TestApiProvider>,
+    );
+    first.rerender(
+      <TestApiProvider apis={[]}>
+        <Consumer />
+      </TestApiProvider>,
+    );
+    first.unmount();
+    render(
+      <TestApiProvider apis={[]}>
+        <Consumer />
+      </TestApiProvider>,
+    );
+    const [firstClient, rerenderedClient, secondClient] = observed;
+    expect(rerenderedClient).toBe(firstClient);
+    expect(secondClient).not.toBe(firstClient);
+    expect(firstClient.getDefaultOptions().queries).toMatchObject({
+      retry: false,
+      gcTime: Infinity,
+    });
+
+    observed.length = 0;
+    const queryClient = mockApis.queryClient();
+    render(
+      <TestApiProvider apis={[[queryClientApiRef, queryClient]]}>
+        <Consumer />
+        <TestApiProvider apis={[[xApiRef, { a: 'nested' }]]}>
+          <Consumer />
+        </TestApiProvider>
+      </TestApiProvider>,
+    );
+    expect(observed).toHaveLength(2);
+    expect(observed[0]).toBe(queryClient);
+    expect(observed[1]).toBe(queryClient);
+
+    observed.length = 0;
+    await renderInTestApp(<Consumer />);
+    await renderInTestApp(
+      <TestApiProvider apis={[]}>
+        <Consumer />
+      </TestApiProvider>,
+    );
+    expect(new Set(observed).size).toBe(2);
+    expect(observed).not.toContain(queryClient);
   });
 });

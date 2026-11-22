@@ -32,6 +32,7 @@ import { MatcherFunction } from '@testing-library/react';
 import { Observable } from '@backstage/types';
 import { PermissionApi } from '@backstage/plugin-permission-react';
 import { PropsWithChildren } from 'react';
+import { QueryClientApi } from '@backstage/core-plugin-api';
 import { ReactElement } from 'react';
 import { ReactNode } from 'react';
 import { RenderOptions } from '@testing-library/react';
@@ -178,6 +179,13 @@ export namespace mockApis {
       mock: (
         partialImpl?: Partial<PermissionApi> | undefined,
       ) => ApiMock<PermissionApi>;
+  }
+  export function queryClient(): QueryClientApi;
+  export namespace queryClient {
+    const factory: () => ApiFactory<QueryClientApi, QueryClientApi, {}>;
+    const mock: (
+      partialImpl?: Partial<QueryClientApi>,
+    ) => ApiMock<QueryClientApi>;
   }
   export function storage(options?: { data?: JsonObject }): StorageApi;
   export namespace storage {
