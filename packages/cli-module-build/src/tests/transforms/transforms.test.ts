@@ -124,6 +124,14 @@ describe('node runtime module transforms', () => {
       ]),
     ).toEqual(expected);
   });
+
+  it('should load data: URLs', async () => {
+    const expected = { static: 'static', dynamic: 'dynamic' };
+    expect(loadFixture('data-url/print.mts')).toEqual(expected);
+    expect(
+      loadFixture('data-url/print.mts', ['--no-experimental-require-module']),
+    ).toEqual(expected);
+  });
 });
 
 describe('Jest runtime module transforms', () => {
