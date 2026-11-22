@@ -1,8 +1,15 @@
 ---
-'@backstage/eslint-plugin': patch
+'@backstage/eslint-plugin': minor
 ---
 
-Add experimental support for ESLint flat-config format to `@backstage/eslint-plugin` and declare support for ESLint v9/v10. Minimum ESLint version is now 8.57.1.
+**BREAKING**: The plugin now requires ESLint 8.57.1 or later.
 
-This is only a prerequisite to an ESLint version or config format migration.
-This does **NOT** mean that the `@backstage/cli` is compatible with ESLint flat-config format nor ESLint v9/v10.
+Added support for the ESLint flat config format, which also makes the plugin work with ESLint 9 and 10. Use the new `flat/recommended` config in your `eslint.config.js`:
+
+```js
+const backstage = require('@backstage/eslint-plugin');
+
+module.exports = [backstage.configs['flat/recommended']];
+```
+
+The `recommended` config for the legacy `.eslintrc` format is unchanged.

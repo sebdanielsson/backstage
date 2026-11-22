@@ -1,5 +1,7 @@
 ---
 '@backstage/cli': patch
+'@backstage/cli-module-lint': patch
+'@backstage/cli-module-maintenance': patch
 ---
 
-Require `eslint` ^8.57.1
+Updated dependency `eslint` to `^8.57.1`.
