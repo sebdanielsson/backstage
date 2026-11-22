@@ -29,6 +29,7 @@ import {
 import { targetPaths } from '@backstage/cli-common';
 
 import { createScriptOptionsParser } from '../../lib/optionsParser';
+import type { LoadESLint } from '../../lib/loadESLint';
 import type { CliCommandContext } from '@backstage/cli-node';
 
 function depCount(pkg: BackstagePackageJson) {
@@ -200,7 +201,7 @@ export default async ({ args, info }: CliCommandContext) => {
       rootDir,
       maxWarnings: workerMaxWarnings,
     }) => {
-      const { ESLint } = require('eslint') as typeof import('eslint');
+      const { loadESLint } = require('eslint') as { loadESLint: LoadESLint };
       const crypto = require('node:crypto') as typeof import('crypto');
       const globby = require('globby') as typeof import('globby');
       const { readFile } =
@@ -222,10 +223,14 @@ export default async ({ args, info }: CliCommandContext) => {
         process.cwd = () => fullDir;
 
         const start = Date.now();
+        const ESLint = await loadESLint({ cwd: fullDir });
         const eslint = new ESLint({
           cwd: fullDir,
           fix: workerFix,
-          extensions: ['js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs'],
+          // Flat config selects files through the `files` patterns of the config
+          ...(ESLint.configType === 'eslintrc' && {
+            extensions: ['js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs'],
+          }),
         });
 
         let sha: string | undefined = undefined;
@@ -240,28 +245,54 @@ export default async ({ args, info }: CliCommandContext) => {
           hash.update(parentHash!);
           hash.update('\0');
 
+          // Cleared if the config of a file can't be serialized, in which case
+          // the package is linted without the success cache
+          let cacheable = true;
           for (const path of result.sort()) {
             const absPath = workerPath.resolve(rootDir, path);
             const pathInPackage = workerPath.relative(fullDir, absPath);
 
-            if (await eslint.isPathIgnored(pathInPackage)) {
+            // Flat config also treats files that no config object matches as
+            // ignored, for example package.json, which lint rules still read.
+            // Ignored files are therefore only skipped with .eslintrc.
+            if (
+              ESLint.configType === 'eslintrc' &&
+              (await eslint.isPathIgnored(pathInPackage))
+            ) {
               continue;
+            }
+
+            let config: string | undefined;
+            try {
+              config = JSON.stringify(
+                await eslint.calculateConfigForFile(pathInPackage),
+              );
+            } catch (error) {
+              // Flat config can't serialize a parser or processor object that
+              // has no `meta` object with its name
+              if (
+                error instanceof Error &&
+                error.message.startsWith('Could not serialize ')
+              ) {
+                cacheable = false;
+                break;
+              }
+              throw error;
             }
             hash.update(pathInPackage);
             hash.update('\0');
             hash.update(await readFile(absPath));
             hash.update('\0');
-            hash.update(
-              JSON.stringify(
-                await eslint.calculateConfigForFile(pathInPackage),
-              ).replaceAll(rootDir, ''),
-            );
+            // Flat config has no config for files that it doesn't lint
+            hash.update((config ?? '').replaceAll(rootDir, ''));
             hash.update('\0');
           }
-          sha = await hash.digest('hex');
-          if (successCache?.has(sha)) {
-            console.log(`Skipped ${relativeDir} due to cache hit`);
-            return { relativeDir, sha, failed: false };
+          if (cacheable) {
+            sha = await hash.digest('hex');
+            if (successCache?.has(sha)) {
+              console.log(`Skipped ${relativeDir} due to cache hit`);
+              return { relativeDir, sha, failed: false };
+            }
           }
         }
 
