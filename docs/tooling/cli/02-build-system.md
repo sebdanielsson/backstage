@@ -177,6 +177,49 @@ The configuration factory also provides utilities for extending the configuratio
 | `restrictedSrcSyntax`      | Additional patterns to add to `no-restricted-syntax` in src files  |
 | `restrictedTestSyntax`     | Additional patterns to add to `no-restricted-syntax` in test files |
 
+### Flat Config
+
+The Backstage CLI also includes a configuration factory for the ESLint [flat config](https://eslint.org/docs/latest/use/configure/configuration-files) format, which works with ESLint 8.57.1 and later, including ESLint 9 and 10. Using it is optional, and the `.eslintrc` factory above stays available. The `lint` commands use flat config for a package when they find an `eslint.config.js` file in the package directory or one of its parent directories. See the [lint module](./module-lint.md#package-lint) for details.
+
+To switch a package to flat config, replace its `.eslintrc.js` file with an `eslint.config.js` file. The flat config factory picks the configuration based on the package role and accepts the same options as the `.eslintrc` factory, including the extra keys in the table above:
+
+```js
+const createConfig = require('@backstage/cli/config/eslint-flat-factory');
+
+module.exports = createConfig(__dirname, {
+  ignorePatterns: ['templates/'],
+  restrictedImports: [
+    {
+      name: '@material-ui/core',
+      message: "Please import '@material-ui/core/...' instead.",
+    },
+  ],
+  rules: {
+    'jest/expect-expect': 'off',
+  },
+});
+```
+
+The factory returns an array of flat config objects, which you can extend with your own objects, for example to add rules for specific files:
+
+```js
+const createConfig = require('@backstage/cli/config/eslint-flat-factory');
+
+module.exports = [
+  ...createConfig(__dirname),
+  {
+    files: ['src/generated/**'],
+    rules: {
+      '@typescript-eslint/no-redeclare': 'off',
+    },
+  },
+];
+```
+
+Flat config files are not combined with the configuration in parent directories, so move any rules from your root `.eslintrc.js` file into the configuration of each package. Flat config also doesn't read `.eslintignore` files. Move those patterns into the `ignorePatterns` option, which accepts the same pattern format, or into an `ignores` list of a flat config object. Like with `.eslintrc`, dotfiles, the configuration file itself, and the `dist` and `dist-types` directories are not linted, and unused `eslint-disable` comments are not reported unless you set the `reportUnusedDisableDirectives` option.
+
+The plugins and shareable configs of the base configuration are loaded from the Backstage CLI, so your package doesn't need to depend on them. Plugins and shareable configs in the `extends`, `plugins`, and `overrides` options are loaded from the package directory, like with `.eslintrc`. The `eslint:recommended` and `eslint:all` configs use the rules of the ESLint version installed for the package. ESLint 10 no longer includes the `@eslint/js` package that provides these rules, so they come from `@eslint/js` if it's installed for the package and otherwise from the ESLint version of the Backstage CLI. The `lint` commands of the Backstage CLI always run the CLI's own ESLint version, which is ESLint 8, and it fails on rules that it doesn't have, such as the ones that `@eslint/js` 10 adds to `eslint:recommended` or that ESLint 9 adds to `eslint:all`.
+
 ## Type Checking
 
 Just like formatting, the Backstage CLI does not have its own command for type
