@@ -60,12 +60,14 @@ import {
   atlassianAuthApiRef,
   vmwareCloudAuthApiRef,
   openshiftAuthApiRef,
+  queryClientApiRef,
 } from '@backstage/core-plugin-api';
 import {
   permissionApiRef,
   IdentityPermissionApi,
 } from '@backstage/plugin-permission-react';
 import { ToastApiMessage, toastApiRef } from '@backstage/frontend-plugin-api';
+import { QueryClient } from '@tanstack/query-core';
 import { isValidElement } from 'react';
 
 const reactNodeToString = (
@@ -149,6 +151,30 @@ export const apis = [
           FetchMiddlewares.clarifyFailures(),
         ],
       });
+    },
+  }),
+  createApiFactory({
+    api: queryClientApiRef,
+    deps: {},
+    factory: () => {
+      // Keep in sync with the default in `@backstage/plugin-app`, where the
+      // options are explained.
+      const queryClient = new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: false,
+            refetchOnWindowFocus: false,
+            refetchOnReconnect: false,
+            staleTime: 30_000,
+            networkMode: 'always',
+          },
+          mutations: {
+            networkMode: 'always',
+          },
+        },
+      });
+      queryClient.mount();
+      return queryClient;
     },
   }),
   createApiFactory({

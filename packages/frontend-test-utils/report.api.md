@@ -47,6 +47,7 @@ import { OAuthRequestApi } from '@backstage/frontend-plugin-api';
 import { PermissionApi } from '@backstage/plugin-permission-react';
 import { PluginHeaderActionsApi } from '@backstage/frontend-plugin-api';
 import { PluginWrapperApi } from '@backstage/frontend-plugin-api';
+import { QueryClientApi } from '@backstage/frontend-plugin-api';
 import { ReactNode } from 'react';
 import { registerMswTestHooks } from '@backstage/test-utils';
 import type { RenderResult } from '@testing-library/react';
@@ -349,6 +350,12 @@ export namespace mockApis {
     const mock: (
       partialImpl?: Partial<PluginWrapperApi> | undefined,
     ) => ApiMock<PluginWrapperApi>;
+  }
+  export function queryClient(): MockWithApiFactory<QueryClientApi>;
+  export namespace queryClient {
+    const mock: (
+      partialImpl?: Partial<QueryClientApi>,
+    ) => ApiMock<QueryClientApi>;
   }
   export function routeResolution(options?: {
     routes?:

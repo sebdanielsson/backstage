@@ -44,6 +44,7 @@ import {
   type IconElement,
   type OAuthRequestApi,
   type PluginHeaderActionsApi,
+  type QueryClientApi,
   type ToastApi,
   type ToastApiMessage,
   type AppHistoryApi,
@@ -61,6 +62,7 @@ import { JSX } from 'react';
 import { JsonObject } from '@backstage/types';
 import { OAuthRequestManager } from '@backstage/core-app-api';
 import Observable from 'zen-observable';
+import { QueryClient } from '@tanstack/query-core';
 import {
   AuthorizeResult,
   EvaluatePermissionRequest,
@@ -81,6 +83,31 @@ import {
 import { createApiMock, type ApiMock } from './createApiMock';
 import { createMockAppHistory } from './createMockAppHistory';
 import { createMockRouteResolutionApi } from './createMockRouteResolutionApi';
+
+function createTestQueryClient(): QueryClientApi {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        gcTime: Infinity,
+        networkMode: 'always',
+      },
+      mutations: {
+        retry: false,
+        networkMode: 'always',
+      },
+    },
+  });
+}
+
+function spyOnQueryClient(client: QueryClientApi): jest.Mocked<QueryClientApi> {
+  for (const name of Object.getOwnPropertyNames(QueryClient.prototype)) {
+    if (name !== 'constructor') {
+      jest.spyOn(client, name as jest.FunctionPropertyNames<QueryClientApi>);
+    }
+  }
+  return client as jest.Mocked<QueryClientApi>;
+}
 
 function createObservableState<T>(initialValue: T) {
   let value = initialValue;
@@ -1082,5 +1109,59 @@ export namespace mockApis {
     export const mock = createApiMock(coreApis.toast, () => ({
       post: jest.fn(),
     }));
+  }
+
+  /**
+   * Creates a new TanStack Query client with settings suitable for tests.
+   *
+   * @remarks
+   *
+   * Failed queries aren't retried, so errors show up right away, and cached
+   * data is never garbage collected, which avoids timers that keep Jest
+   * running. The test apps and `TestApiProvider` already provide a new client
+   * for each test, so you only need this to inspect or prefill the cache.
+   *
+   * Cached data is stale right away, so a component that mounts still
+   * requests prefilled data and replaces it with the response, unless you set
+   * a `staleTime` for those queries with `setQueryDefaults`. Provide the APIs
+   * that the component uses as well.
+   *
+   * @public
+   * @example
+   *
+   * ```tsx
+   * const queryClient = mockApis.queryClient();
+   * queryClient.setQueryDefaults(['catalog'], { staleTime: Infinity });
+   * queryClient.setQueryData(
+   *   ['catalog', 'getEntityByRef', 'component:default/foo'],
+   *   entity,
+   * );
+   * await renderInTestApp(<MyComponent />, {
+   *   apis: [queryClient, catalogApiMock({ entities: [entity] })],
+   * });
+   * ```
+   */
+  export function queryClient(): MockWithApiFactory<QueryClientApi> {
+    return attachMockApiFactory(coreApis.queryClient, createTestQueryClient());
+  }
+
+  /**
+   * Mock helpers for {@link @backstage/frontend-plugin-api#QueryClientApi}.
+   *
+   * @public
+   */
+  export namespace queryClient {
+    /**
+     * Creates a working test client whose methods are Jest spies that call
+     * through to the real implementation. Pass partial implementations to
+     * replace methods.
+     *
+     * @public
+     */
+    export const mock: (
+      partialImpl?: Partial<QueryClientApi>,
+    ) => ApiMock<QueryClientApi> = createApiMock(coreApis.queryClient, () =>
+      spyOnQueryClient(createTestQueryClient()),
+    );
   }
 }

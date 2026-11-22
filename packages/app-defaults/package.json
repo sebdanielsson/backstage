@@ -43,7 +43,8 @@
     "@backstage/plugin-permission-react": "workspace:^",
     "@backstage/theme": "workspace:^",
     "@material-ui/core": "^4.12.2",
-    "@material-ui/icons": "^4.9.1"
+    "@material-ui/icons": "^4.9.1",
+    "@tanstack/query-core": "^5.108.2"
   },
   "devDependencies": {
     "@backstage/cli": "workspace:^",

@@ -41,6 +41,7 @@ import {
   type PluginHeaderActionsApi,
 } from './PluginHeaderActionsApi';
 import { pluginWrapperApiRef, type PluginWrapperApi } from './PluginWrapperApi';
+import { queryClientApiRef, type QueryClientApi } from './QueryClientApi';
 import {
   routeResolutionApiRef,
   type RouteResolutionApi,
@@ -74,6 +75,7 @@ export type {
   OAuthRequestApi,
   PluginHeaderActionsApi,
   PluginWrapperApi,
+  QueryClientApi,
   RouteResolutionApi,
   StorageApi,
   SwappableComponentsApi,
@@ -198,6 +200,19 @@ export interface CoreApis {
   readonly identity: typeof identityApiRef;
 
   /**
+   * The {@link ApiRef} of {@link QueryClientApi}.
+   *
+   * @remarks
+   *
+   * The TanStack Query client that is shared by the whole app. Pass it to the
+   * TanStack Query hooks, for example
+   * `useQuery(options, useApi(coreApis.queryClient))`.
+   *
+   * @public
+   */
+  readonly queryClient: ApiRef<QueryClientApi>;
+
+  /**
    * The `ApiRef` of {@link RouteResolutionApi}.
    *
    * @public
@@ -308,6 +323,7 @@ export const coreApis: CoreApis = {
   fetch: fetchApiRef,
   icons: iconsApiRef,
   identity: identityApiRef,
+  queryClient: queryClientApiRef,
   routeResolution: routeResolutionApiRef,
   storage: storageApiRef,
   toast: toastApiRef,

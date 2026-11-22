@@ -22,6 +22,7 @@ import { JsonValue } from '@backstage/types';
 import { JSX as JSX_2 } from 'react';
 import { JSX as JSX_3 } from 'react/jsx-runtime';
 import { Observable } from '@backstage/types';
+import type { QueryClient } from '@tanstack/query-core';
 import { ReactNode } from 'react';
 import { RefAttributes } from 'react';
 import { StandardSchemaV1 } from '@standard-schema/spec';
@@ -475,6 +476,7 @@ export interface CoreApis {
   readonly icons: typeof iconsApiRef;
   readonly identity: typeof identityApiRef;
   readonly internal: InternalCoreApis;
+  readonly queryClient: ApiRef<QueryClientApi>;
   readonly routeResolution: typeof routeResolutionApiRef;
   readonly storage: typeof storageApiRef;
   readonly toast: typeof toastApiRef;
@@ -2074,6 +2076,9 @@ export const Progress: {
   (props: {}): JSX.Element | null;
   ref: SwappableComponentRef_2<{}, {}>;
 };
+
+// @public
+export type QueryClientApi = QueryClient;
 
 // @public
 export type RouteFunc<TParams extends AnyRouteRefParams> = (

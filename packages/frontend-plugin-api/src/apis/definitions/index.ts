@@ -58,5 +58,6 @@ export {
 } from './TranslationApi';
 export * from './PluginHeaderActionsApi';
 export * from './PluginWrapperApi';
+export { type QueryClientApi } from './QueryClientApi';
 
 export { coreApis, type CoreApis, type InternalCoreApis } from './coreApis';

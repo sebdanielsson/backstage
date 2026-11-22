@@ -32,4 +32,5 @@ export * from './FeatureFlagsApi';
 export * from './FetchApi';
 export * from './IdentityApi';
 export * from './OAuthRequestApi';
+export * from './QueryClientApi';
 export * from './StorageApi';

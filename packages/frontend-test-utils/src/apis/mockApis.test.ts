@@ -113,6 +113,10 @@ describe('mockApis', () => {
         // resolvePath supplies an empty match list by default.
         continue;
       }
+      if (name === 'queryClient') {
+        // Methods call through to a working test client.
+        continue;
+      }
       for (const method of Object.values(mock)) {
         expect(jest.isMockFunction(method)).toBe(true);
         expect((method as jest.Mock).getMockImplementation()).toBeUndefined();
@@ -214,6 +218,28 @@ describe('mockApis', () => {
     expect(toast.getToasts()).toEqual([]);
     expect(mockApis.toast().getToasts()).toEqual([]);
     expect(getMockApiFactory(toast)?.api).toBe(coreApis.toast);
+  });
+
+  it('creates query clients that fail fast and can be inspected', async () => {
+    const queryClient = mockApis.queryClient();
+    expect(getMockApiFactory(queryClient)?.api).toBe(coreApis.queryClient);
+    expect(mockApis.queryClient()).not.toBe(queryClient);
+
+    const queryFn = jest.fn().mockRejectedValue(new Error('Boom'));
+    await expect(
+      queryClient.fetchQuery({ queryKey: ['test', 'failing'], queryFn }),
+    ).rejects.toThrow('Boom');
+    expect(queryFn).toHaveBeenCalledTimes(1);
+
+    const mock = mockApis.queryClient.mock({
+      invalidateQueries: async () => {},
+    });
+    mock.setQueryData(['test', 'value'], 'cached');
+    expect(mock.getQueryData(['test', 'value'])).toBe('cached');
+    expect(mock.setQueryData).toHaveBeenCalledWith(['test', 'value'], 'cached');
+    await mock.invalidateQueries({ queryKey: ['test'] });
+    expect(mock.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['test'] });
+    expect(mock.getQueryState(['test', 'value'])?.isInvalidated).toBe(false);
   });
 
   it('coordinates typed OAuth requests until triggered or rejected', async () => {

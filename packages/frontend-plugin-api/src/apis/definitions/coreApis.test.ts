@@ -19,6 +19,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import { ConfigReader } from '@backstage/config';
 import * as apis from '../../index';
 import { appHistoryApiRef } from '../../routing/AppHistoryApi';
+import { queryClientApiRef } from './QueryClientApi';
 
 const { coreApis } = apis;
 
@@ -51,6 +52,7 @@ describe('core API references', () => {
 
   it('preserves core API ref identity and metadata', () => {
     const appHistory: apis.ApiRef<apis.AppHistoryApi> = appHistoryApiRef;
+    const queryClient: apis.ApiRef<apis.QueryClientApi> = queryClientApiRef;
     const refs = {
       appHistory,
       analytics: apis.analyticsApiRef,
@@ -65,6 +67,7 @@ describe('core API references', () => {
       fetch: apis.fetchApiRef,
       icons: apis.iconsApiRef,
       identity: apis.identityApiRef,
+      queryClient,
       routeResolution: apis.routeResolutionApiRef,
       storage: apis.storageApiRef,
       toast: apis.toastApiRef,

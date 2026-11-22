@@ -64,6 +64,7 @@ import { PendingOAuthRequest } from '@backstage/frontend-plugin-api';
 import { ProfileInfo } from '@backstage/frontend-plugin-api';
 import { ProfileInfoApi } from '@backstage/frontend-plugin-api';
 import { PropsWithChildren } from 'react';
+import { QueryClientApi } from '@backstage/frontend-plugin-api';
 import { ReactElement } from 'react';
 import { ReactNode } from 'react';
 import { SessionApi } from '@backstage/frontend-plugin-api';
@@ -506,6 +507,11 @@ export type PluginFeatureFlagConfig = {
 export { ProfileInfo };
 
 export { ProfileInfoApi };
+
+export { QueryClientApi };
+
+// @public
+export const queryClientApiRef: ApiRef<QueryClientApi>;
 
 // @public
 export type RouteFunc<Params extends AnyParams> = (

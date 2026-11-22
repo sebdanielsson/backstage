@@ -62,6 +62,7 @@ import {
 } from '@backstage/core-plugin-api';
 import {
   ApiBlueprint,
+  coreApis,
   dialogApiRef,
   iconsApiRef,
   toastApiRef,
@@ -79,6 +80,7 @@ import { DefaultDialogApi } from './apis/DefaultDialogApi';
 import { legacyDialogApiRef, legacyIconsApiRef } from './apis/legacyApiRefs';
 import { LegacyDialogApi } from './apis/LegacyDialogApi';
 import { DefaultIconsApi } from './apis/DefaultIconsApi';
+import { createDefaultQueryClient } from './apis/createDefaultQueryClient';
 import { analyticsApi } from './extensions/AnalyticsApi';
 
 export const apis = [
@@ -191,6 +193,15 @@ export const apis = [
             ],
           });
         },
+      }),
+  }),
+  ApiBlueprint.make({
+    name: 'query-client',
+    params: defineParams =>
+      defineParams({
+        api: coreApis.queryClient,
+        deps: {},
+        factory: () => createDefaultQueryClient(),
       }),
   }),
   ApiBlueprint.make({
