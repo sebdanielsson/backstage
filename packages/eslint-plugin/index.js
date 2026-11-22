@@ -36,7 +36,7 @@ const plugin = {
     version: pkg.version,
   },
   configs: {
-    // Legacy config format (ESLint v8 and earlier)
+    // Legacy eslintrc config format (ESLint v8.57.1+ and v9)
     recommended: {
       plugins: ['@backstage'],
       rules: recommendedRules,
@@ -62,7 +62,7 @@ Object.assign(
     plugin.configs
   ),
   {
-    // Flat config format (ESLint v8.24+ / v9+)
+    // Flat config format (ESLint v8.57.1+, v9 and v10)
     // When using defineConfig(), this is used as fallback when `recommended` is not in flat config format
     // cf https://eslint.org/docs/latest/extend/plugins#backwards-compatibility-for-legacy-configs
     'flat/recommended': {
