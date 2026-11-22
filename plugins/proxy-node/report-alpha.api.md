@@ -4,18 +4,29 @@
 
 ```ts
 import { ExtensionPoint } from '@backstage/backend-plugin-api';
-import { Options } from 'http-proxy-middleware';
 
 // @alpha
-export interface ProxyConfig extends Options {
-  // (undocumented)
+export interface ProxyConfig {
   allowedHeaders?: string[];
-  // (undocumented)
   allowedMethods?: string[];
-  // (undocumented)
+  autoRewrite?: boolean;
+  changeOrigin?: boolean;
+  cookieDomainRewrite?: string | false | Record<string, string>;
+  cookiePathRewrite?: string | false | Record<string, string>;
   credentials?: 'require' | 'forward' | 'dangerously-allow-unauthenticated';
-  // (undocumented)
+  followRedirects?: boolean;
+  headers?: Record<string, string>;
+  hostRewrite?: string;
+  pathRewrite?: Record<string, string>;
+  protocolRewrite?: string;
+  proxyTimeout?: number;
+  // @deprecated
   reviveRequestBody?: boolean;
+  secure?: boolean;
+  target: string;
+  timeout?: number;
+  ws?: boolean;
+  xfwd?: boolean;
 }
 
 // @alpha

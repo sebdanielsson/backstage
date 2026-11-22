@@ -19,7 +19,7 @@ import type { KubernetesRequestBody } from '@backstage/plugin-kubernetes-common'
 import { LoggerService } from '@backstage/backend-plugin-api';
 import { ObjectToFetch } from '@backstage/plugin-kubernetes-node';
 import { PermissionsService } from '@backstage/backend-plugin-api';
-import { RequestHandler } from 'http-proxy-middleware';
+import type { RequestHandler } from 'express';
 import { TokenCredential } from '@azure/identity';
 
 // @public (undocumented)

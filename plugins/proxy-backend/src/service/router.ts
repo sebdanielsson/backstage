@@ -19,9 +19,10 @@ import Router from 'express-promise-router';
 import {
   createProxyMiddleware,
   fixRequestBody,
-  RequestHandler,
+  Options,
 } from 'http-proxy-middleware';
 import http from 'node:http';
+import { format } from 'node:util';
 import { JsonObject } from '@backstage/types';
 import {
   DiscoveryService,
@@ -62,7 +63,7 @@ export interface RouterOptions {
   discovery: DiscoveryService;
   httpAuthService: HttpAuthService;
   httpRouterService: HttpRouterService;
-  additionalEndpoints?: ProxyConfig;
+  additionalEndpoints?: Record<string, string | ProxyConfig>;
 }
 
 type CredentialsPolicy =
@@ -92,6 +93,21 @@ function readCredentialsPolicy(
   return credentialsPolicy;
 }
 
+// Joins the target path and the request path the way http-proxy-middleware did
+// before version 4: repeated slashes are collapsed, except after the first
+// "http:" and "https:", and a trailing slash of the request path is kept, also
+// when the request path is just "/".
+function joinPaths(targetPath: string, requestPath: string): string {
+  const [path, ...query] = requestPath.split('?');
+  const joinedPath = [targetPath, path]
+    .filter(Boolean)
+    .join('/')
+    .replace(/\/+/g, '/')
+    .replace('http:/', 'http://')
+    .replace('https:/', 'https://');
+  return [joinedPath, ...query].join('?');
+}
+
 // Creates a proxy middleware, possibly with defaults added on top of the
 // given config.
 export function buildMiddleware(
@@ -102,7 +118,7 @@ export function buildMiddleware(
   httpAuthService: HttpAuthService,
   disableDefaultAuthPolicy: boolean,
   reviveConsumedRequestBodies?: boolean,
-): RequestHandler {
+): express.RequestHandler {
   let fullConfig: ProxyConfig;
   if (typeof config === 'string') {
     fullConfig = { target: config };
@@ -160,19 +176,21 @@ export function buildMiddleware(
     fullConfig.changeOrigin = true;
   }
 
-  // Attach the logger to the proxy config
-  fullConfig.logProvider = () => ({
-    log: logger.info.bind(logger),
-    debug: logger.debug.bind(logger),
-    info: logger.info.bind(logger),
-    warn: logger.warn.bind(logger),
-    error: logger.error.bind(logger),
-  });
-  // http-proxy-middleware uses this log level to check if it should log the
-  // requests that it proxies. Setting this to the most verbose log level
-  // ensures that it always logs these requests. Our logger ends up deciding
-  // if the logs are displayed or not.
-  fullConfig.logLevel = 'debug';
+  const pathRewriteRules = Object.entries(fullConfig.pathRewrite).map(
+    ([pattern, replacement]) => ({ regex: new RegExp(pattern), replacement }),
+  );
+
+  // Join the target path and the rewritten request path here rather than in
+  // http-proxy-middleware, to keep sending the same paths to the target as
+  // earlier versions did. Skip this for the options outside of the config
+  // schema that change how the target path is used.
+  const { router, ignorePath, toProxy, prependPath } = fullConfig as Options;
+  const target = new URL(fullConfig.target);
+  let targetPath = '';
+  if (!router && !ignorePath && !toProxy) {
+    targetPath = prependPath === false ? '' : target.pathname;
+    target.pathname = '/';
+  }
 
   // Only return the allowed HTTP headers to not forward unwanted secret headers
   const requestHeaderAllowList = new Set<string>(
@@ -213,8 +231,6 @@ export function buildMiddleware(
 
     return isMethodAllowed(req.method);
   };
-  // Makes http-proxy-middleware logs look nicer and include the mount path
-  filter.toString = () => route;
 
   // Only forward the allowed HTTP headers to not forward unwanted secret headers
   const responseHeaderAllowList = new Set<string>(
@@ -227,9 +243,9 @@ export function buildMiddleware(
     ].map(h => h.toLowerCase()),
   );
 
-  fullConfig.onProxyRes = (
+  const onProxyRes = (
     proxyRes: http.IncomingMessage,
-    _,
+    _: http.IncomingMessage,
     res: express.Response,
   ) => {
     // only forward the allowed headers in backend->client
@@ -250,37 +266,73 @@ export function buildMiddleware(
     });
   };
 
-  if (reviveConsumedRequestBodies) {
-    fullConfig.onProxyReq = fixRequestBody;
-  }
+  const proxyMiddleware = createProxyMiddleware<
+    express.Request,
+    express.Response
+  >({
+    // Do not keep connections to the target alive, like earlier versions of
+    // http-proxy-middleware, unless an agent is passed in.
+    agent: false,
+    ...fullConfig,
+    target: target.toString(),
+    pathFilter: filter,
+    pathRewrite: (path: string) => {
+      const rule = pathRewriteRules.find(r => r.regex.test(path));
+      return joinPaths(
+        targetPath,
+        rule ? path.replace(rule.regex, rule.replacement) : path,
+      );
+    },
+    // http-proxy-middleware logs each proxied request at the info level
+    logger: {
+      info: (...args: unknown[]) => logger.debug(format(...args)),
+      warn: (...args: unknown[]) => logger.warn(format(...args)),
+      error: (...args: unknown[]) => logger.error(format(...args)),
+    },
+    on: {
+      proxyRes: onProxyRes,
+      ...(reviveConsumedRequestBodies ? { proxyReq: fixRequestBody } : {}),
+    },
+  });
 
-  const proxyMiddleware = createProxyMiddleware(filter, fullConfig);
+  // The path rewrites apply to the full request path, so hand the full path to
+  // http-proxy-middleware, and restore the routed path if it passes the request
+  // on.
+  const proxy: express.RequestHandler = (req, res, next) => {
+    const url = req.url;
+    req.url = req.originalUrl;
+    proxyMiddleware(req, res, err => {
+      req.url = url;
+      next(err);
+    });
+  };
+
   if (
     credentialsPolicy === 'dangerously-allow-unauthenticated' ||
     disableDefaultAuthPolicy
   ) {
-    return proxyMiddleware;
+    return proxy;
   }
 
   return (req, res, next) => {
     if (!isMethodAllowed(req.method)) {
-      proxyMiddleware(req, res, next);
+      proxy(req, res, next);
       return;
     }
 
     httpAuthService
       .credentials(req, { allow: ['user', 'service'] })
-      .then(() => proxyMiddleware(req, res, next), next);
+      .then(() => proxy(req, res, next), next);
   };
 }
 
 function readProxyConfig(
   config: RootConfigService,
   logger: LoggerService,
-): JsonObject {
+): Record<string, string | ProxyConfig> {
   const endpoints = config
     .getOptionalConfig('proxy.endpoints')
-    ?.get<JsonObject>();
+    ?.get<Record<string, string | ProxyConfig>>();
   if (endpoints) {
     return endpoints;
   }
@@ -292,7 +344,7 @@ function readProxyConfig(
 
   const rootEndpoints = Object.fromEntries(
     Object.entries(root).filter(([key]) => key.startsWith('/')),
-  );
+  ) as Record<string, string | ProxyConfig>;
   if (Object.keys(rootEndpoints).length === 0) {
     return {};
   }
@@ -328,7 +380,7 @@ export async function createRouter(
 
   const pathPrefix = '/api/proxy';
 
-  const proxyConfig: ProxyConfig = {
+  const proxyConfig: Record<string, string | ProxyConfig> = {
     ...(options.additionalEndpoints ?? {}),
     ...readProxyConfig(options.config, options.logger),
   };
@@ -378,7 +430,7 @@ function configureMiddlewares(
   },
   router: express.Router,
   pathPrefix: string,
-  proxyConfig: ProxyConfig,
+  proxyConfig: Record<string, string | ProxyConfig>,
   httpAuthService: HttpAuthService,
   httpRouterService: HttpRouterService,
 ) {
