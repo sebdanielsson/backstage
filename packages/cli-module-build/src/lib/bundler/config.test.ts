@@ -28,8 +28,6 @@ const paths: BundlingPaths = {
   targetRunFile: undefined,
   targetDist: '/fake/app/dist',
   targetAssets: '/fake/app/assets',
-  targetSrc: '/fake/app/src',
-  targetDev: '/fake/app/dev',
   targetEntry: '/fake/app/src/index.tsx',
   targetTsConfig: '/fake/tsconfig.json',
   targetPackageJson: '/fake/app/package.json',

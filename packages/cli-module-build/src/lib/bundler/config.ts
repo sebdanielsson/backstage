@@ -24,7 +24,6 @@ import browserslist from 'browserslist';
 import ESLintRspackPlugin from 'eslint-rspack-plugin';
 import { TsCheckerRspackPlugin } from 'ts-checker-rspack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
-import ModuleScopePlugin from 'react-dev-utils/ModuleScopePlugin';
 import { ModuleFederationPlugin } from '@module-federation/enhanced/rspack';
 
 import fs from 'fs-extra';
@@ -300,21 +299,6 @@ export async function createConfig(
     );
   }
 
-  // These files are required by the transpiled code when using React Refresh.
-  // They need to be excluded to the module scope plugin which ensures that files
-  // that exist in the package are required.
-  const reactRefreshFiles = webpack
-    ? [
-        require.resolve(
-          '@pmmmwh/react-refresh-webpack-plugin/lib/runtime/RefreshUtils.js',
-        ),
-        require.resolve(
-          '@pmmmwh/react-refresh-webpack-plugin/overlay/index.js',
-        ),
-        require.resolve('react-refresh'),
-      ]
-    : [];
-
   const mode = isDev ? 'development' : 'production';
   const optimization = optimizationConfig(options);
 
@@ -389,15 +373,6 @@ export async function createConfig(
         http: false,
         util: require.resolve('util/'),
       },
-      // FIXME: see also https://github.com/web-infra-dev/rspack/issues/3408
-      ...(webpack && {
-        plugins: [
-          new ModuleScopePlugin(
-            [paths.targetSrc, paths.targetDev],
-            [paths.targetPackageJson, ...reactRefreshFiles],
-          ),
-        ],
-      }),
     },
     module: {
       rules: loaders,
