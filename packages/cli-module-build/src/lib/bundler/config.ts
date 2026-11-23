@@ -16,7 +16,7 @@
 
 import { resolve as resolvePath } from 'node:path';
 import { BundlingOptions, ModuleFederationRemoteOptions } from './types';
-import { rspack, Configuration } from '@rspack/core';
+import { rspack, Configuration, PathData } from '@rspack/core';
 
 import { BundlingPaths } from './paths';
 import { Config } from '@backstage/config';
@@ -312,6 +312,27 @@ export async function createConfig(
       // module federation remote is the host app, so remotes don't use it.
       { lazyCompilation: lazyCompilation && !moduleFederationRemote };
 
+  // WebPack generates each runtime module once for hashing, before any chunk
+  // has a content hash. In that pass the module federation runtime resolves
+  // the filename of its own chunk, which fails the build since WebPack 5.111
+  // when the name contains the hash. It only uses the name to find the output
+  // root, so leave the hash out until it exists. Emitted filenames don't
+  // change. TODO: Remove once the module federation plugin stops doing this,
+  // see https://github.com/module-federation/core/issues/5077
+  const staticFilename = `static/[name].[contenthash:${STATIC_ASSET_HASH_LENGTH}].js`;
+  const outputFilename =
+    webpack && moduleFederationRemote
+      ? ({ chunk, contentHash, contentHashType }: PathData) => {
+          const chunkContentHash = chunk?.contentHash;
+          const hasContentHash =
+            contentHash ||
+            (contentHashType &&
+              typeof chunkContentHash === 'object' &&
+              chunkContentHash[contentHashType]);
+          return hasContentHash ? staticFilename : 'static/[name].js';
+        }
+      : staticFilename;
+
   // Rspack targets the app's browserslist config when there is one, and picks
   // its environment by NODE_ENV, which can change during the process, for
   // example when postcss-load-config sets it in package builds. Name the
@@ -392,9 +413,7 @@ export async function createConfig(
       uniqueName: options.moduleFederationRemote?.name,
       path: paths.targetDist,
       publicPath: options.moduleFederationRemote ? 'auto' : `${publicPath}/`,
-      filename: isDev
-        ? '[name].js'
-        : `static/[name].[contenthash:${STATIC_ASSET_HASH_LENGTH}].js`,
+      filename: isDev ? '[name].js' : outputFilename,
       chunkFilename: isDev
         ? '[name].chunk.js'
         : `static/[name].[contenthash:${STATIC_ASSET_HASH_LENGTH}].chunk.js`,
