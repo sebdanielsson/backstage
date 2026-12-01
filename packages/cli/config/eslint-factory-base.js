@@ -31,8 +31,8 @@ require('@rushstack/eslint-patch/modern-module-resolution');
 
 module.exports = {
   extends: [
-    '@spotify/eslint-config-base',
-    '@spotify/eslint-config-typescript',
+    './eslint-config-base.js',
+    './eslint-config-typescript.js',
     'prettier',
     'plugin:jest/recommended',
     'plugin:@backstage/recommended',
