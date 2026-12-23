@@ -21,8 +21,8 @@ import {
   OutputAsset,
   OutputChunk,
   PluginContext,
-  rollup,
-} from 'rollup';
+  rolldown,
+} from 'rolldown';
 
 import { cssEntryPoints, cssImports } from './plugins';
 import { createMockDirectory } from '@backstage/backend-test-utils';
@@ -191,7 +191,7 @@ describe('cssImports', () => {
 
   async function build(files: Record<string, string>, input = 'index.js') {
     mockDir.setContent(files);
-    const bundle = await rollup({
+    const bundle = await rolldown({
       input: mockDir.resolve(input),
       plugins: [
         cssImports({

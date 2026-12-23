@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { ExternalOption } from 'rollup';
+import { ExternalOption } from 'rolldown';
 import { makeRollupConfigs } from './config';
 import { Output } from './types';
 

@@ -15,9 +15,9 @@
  */
 
 import fs from 'fs-extra';
-import { rollup, RollupOptions } from 'rollup';
+import { rolldown, RolldownOptions } from 'rolldown';
 import chalk from 'chalk';
-import { relative as relativePath, resolve as resolvePath } from 'node:path';
+import { resolve as resolvePath } from 'node:path';
 import { targetPaths } from '@backstage/cli-common';
 
 import { makeRollupConfigs } from './config';
@@ -25,58 +25,33 @@ import { BuildOptions, Output } from './types';
 import { PackageRoles, runConcurrentTasks } from '@backstage/cli-node';
 import { detectPackageManager } from '@backstage/cli-node/alpha';
 
-export function formatErrorMessage(error: any) {
-  let msg = '';
-
-  if (error.code === 'PLUGIN_ERROR') {
-    if (error.plugin === 'esbuild') {
-      msg += `${error.message}`;
-      if (error.errors?.length) {
-        msg += `\n\n`;
-        for (const { text, location } of error.errors) {
-          const { line, column } = location;
-          const path = relativePath(targetPaths.dir, error.id);
-          const loc = chalk.cyan(`${path}:${line}:${column}`);
-
-          if (text === 'Unexpected "<"' && error.id.endsWith('.js')) {
-            msg += `${loc}: ${text}, JavaScript files with JSX should use a .jsx extension`;
-          } else {
-            msg += `${loc}: ${text}`;
-          }
-        }
-      }
-    } else {
-      // Log which plugin is causing errors to make it easier to identity.
-      // If we see these in logs we likely want to provide some custom error
-      // output for those plugins too.
-      msg += `(plugin ${error.plugin}) ${error}\n`;
-    }
-  } else {
-    // Generic rollup errors, log what's available
-    if (error.loc) {
-      const file = `${targetPaths.resolve((error.loc.file || error.id)!)}`;
-      const pos = `${error.loc.line}:${error.loc.column}`;
-      msg += `${file} [${pos}]\n`;
-    } else if (error.id) {
-      msg += `${targetPaths.resolve(error.id)}\n`;
-    }
-
-    msg += `${error}\n`;
-
-    if (error.url) {
-      msg += `${chalk.cyan(error.url)}\n`;
-    }
-
-    if (error.frame) {
-      msg += `${chalk.dim(error.frame)}\n`;
-    }
+function formatErrorMessage(error: any) {
+  if (!error.errors?.length) {
+    return `${error}`;
   }
-  return msg;
+  return error.errors
+    .map(({ code, id, plugin, message, frame }: any) => {
+      if (plugin) {
+        // Log which plugin is causing errors to make it easier to identify.
+        // Some plugins only mention the file and position in the frame.
+        const location = frame ? `\n${frame}` : '';
+        return `(plugin ${plugin}) ${id ? `${id}: ` : ''}${message}${location}`;
+      }
+      if (
+        code === 'PARSE_ERROR' &&
+        id?.endsWith('.js') &&
+        message.includes('Unexpected JSX expression')
+      ) {
+        return `${message}\nJavaScript files with JSX should use a .jsx extension`;
+      }
+      return message;
+    })
+    .join('\n');
 }
 
-async function rollupBuild(config: RollupOptions) {
+async function rollupBuild(config: RolldownOptions) {
   try {
-    const bundle = await rollup(config);
+    const bundle = await rolldown(config);
     try {
       if (config.output) {
         for (const output of [config.output].flat()) {

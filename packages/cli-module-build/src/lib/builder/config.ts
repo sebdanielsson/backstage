@@ -23,20 +23,22 @@ import {
   relative as relativePath,
   resolve as resolvePath,
 } from 'node:path';
-import commonjs from '@rollup/plugin-commonjs';
-import resolve from '@rollup/plugin-node-resolve';
-import esbuild from 'rollup-plugin-esbuild';
-import dts from 'rollup-plugin-dts';
-import json from '@rollup/plugin-json';
+import { dts } from 'rolldown-plugin-dts';
 import yaml from '@rollup/plugin-yaml';
 import {
-  RollupOptions,
+  Plugin,
+  RolldownOptions,
   OutputOptions,
   WarningHandlerWithDefault,
-  OutputPlugin,
-} from 'rollup';
+} from 'rolldown';
 
-import { forwardFileImports, cssEntryPoints, cssImports } from './plugins';
+import {
+  forwardFileImports,
+  cssEntryPoints,
+  cssImports,
+  commonJsInterop,
+  preserveRelativeRequires,
+} from './plugins';
 import { BuildOptions, Output } from './types';
 import { targetPaths } from '@backstage/cli-common';
 
@@ -78,11 +80,12 @@ function buildInternalImportPattern(options: BuildOptions) {
   return new RegExp(`^(?:${names.join('|')})(?:$|/)`);
 }
 
-// This Rollup output plugin enables support for mixed CommonJS and ESM output.
-// It does it be filtering out the unwanted output files that don't match the
-// input file format, allowing the rollup configuration to have overlapping
-// output configurations for different formats.
-function multiOutputFormat(): OutputPlugin {
+// This Rolldown output plugin enables support for mixed CommonJS and ESM output.
+// It does it by filtering out the unwanted output files that don't match the
+// input file format, allowing the Rolldown configuration to have overlapping
+// output configurations for different formats. Helper files that none of the
+// remaining files import are removed as well.
+function multiOutputFormat(): Plugin {
   return {
     name: 'backstage-multi-output-format',
     generateBundle(opts, bundle) {
@@ -96,23 +99,34 @@ function multiOutputFormat(): OutputPlugin {
           delete bundle[name];
         }
       }
-    },
-    renderDynamicImport(opts) {
-      if (opts.format === 'cjs') {
-        return {
-          left: 'import(',
-          right: ')',
-        };
+
+      // Helpers are only needed if the remaining files import them, either
+      // directly or through other helpers
+      const chunks = Object.values(bundle).filter(o => o.type === 'chunk');
+      const used = new Set(
+        chunks
+          .filter(chunk => !chunk.facadeModuleId?.startsWith('\0'))
+          .map(chunk => chunk.fileName),
+      );
+      // Files that are added during the iteration are visited too
+      for (const fileName of used) {
+        const chunk = chunks.find(c => c.fileName === fileName);
+        chunk?.imports.forEach(name => used.add(name));
       }
-      return undefined;
+      for (const { fileName } of chunks) {
+        if (!used.has(fileName)) {
+          delete bundle[fileName];
+          delete bundle[`${fileName}.map`];
+        }
+      }
     },
   };
 }
 
 export async function makeRollupConfigs(
   options: BuildOptions,
-): Promise<RollupOptions[]> {
-  const configs = new Array<RollupOptions>();
+): Promise<RolldownOptions[]> {
+  const configs = new Array<RolldownOptions>();
   const targetDir = options.targetDir ?? targetPaths.dir;
 
   let targetPkg = options.packageJson;
@@ -148,6 +162,10 @@ export async function makeRollupConfigs(
     if (source.startsWith('node:')) {
       return true;
     }
+    // Syntax helpers are bundled, as the built package doesn't depend on them
+    if (source.startsWith('@oxc-project/runtime/')) {
+      return false;
+    }
 
     return Boolean(
       importer &&
@@ -160,6 +178,13 @@ export async function makeRollupConfigs(
   if (options.outputs.has(Output.cjs) || options.outputs.has(Output.esm)) {
     const output = new Array<OutputOptions>();
     const mainFields = ['module', 'main'];
+    const codeStyle = {
+      comments: { legal: true, annotation: true, jsdoc: false },
+      generatedCode: { symbols: false },
+      polyfillRequire: false,
+      // Rolldown removes dead code by default when this is undefined
+      minify: options.minify ?? false,
+    } satisfies OutputOptions;
 
     // Avoid using node_modules as a directory name, since it's trimmed from published packages.
     // This can happen when inlining dependencies.
@@ -172,13 +197,20 @@ export async function makeRollupConfigs(
     // file extensions. That way we are left with a combination of .cjs and .mjs
     // files where the module format in the file matches the file extension.
     if (options.outputs.has(Output.cjs)) {
+      const cjsExt = targetPkg.type === 'module' ? CJS_EXT : CJS_JS_EXT;
       const defaultExt = targetPkg.type === 'module' ? MOD_EXT : CJS_JS_EXT;
-      const outputOpts: OutputOptions = {
+      const makeOutputOpts = (format: 'cjs' | 'module'): OutputOptions => ({
+        format,
         dir: distDir,
         entryFileNames(chunkInfo) {
           const cleanName = rewriteNodeModules(chunkInfo.name);
 
           const inputId = chunkInfo.facadeModuleId;
+          // Each format has its own copy of virtual modules, such as the
+          // runtime and syntax helpers
+          if (inputId?.startsWith('\0')) {
+            return cleanName + (format === 'module' ? MOD_EXT : cjsExt);
+          }
           if (!inputId) {
             return cleanName + defaultExt;
           }
@@ -195,19 +227,20 @@ export async function makeRollupConfigs(
         sourcemap: true,
         preserveModules: true,
         preserveModulesRoot: `${targetDir}/src`,
-        interop: 'compat',
         exports: 'named',
+        strict: true,
+        ...codeStyle,
+        // Compression rewrites `true` to `!0`, and Node.js then doesn't find
+        // all named exports when the output is imported from an ES module
+        minify: Boolean(options.minify) && {
+          compress: false,
+          mangle: true,
+          codegen: true,
+        },
         plugins: [multiOutputFormat()],
-      };
+      });
 
-      output.push({
-        ...outputOpts,
-        format: 'cjs',
-      });
-      output.push({
-        ...outputOpts,
-        format: 'module',
-      });
+      output.push(makeOutputOpts('cjs'), makeOutputOpts('module'));
     }
     if (options.outputs.has(Output.esm)) {
       output.push({
@@ -217,6 +250,7 @@ export async function makeRollupConfigs(
         chunkFileNames: `esm/[name]-[hash].esm.js`,
         format: 'module',
         sourcemap: true,
+        ...codeStyle,
         preserveModules: true,
         preserveModulesRoot: `${targetDir}/src`,
       });
@@ -234,15 +268,22 @@ export async function makeRollupConfigs(
       preserveEntrySignatures: 'strict',
       // All module imports are always marked as external
       external,
+      resolve: {
+        mainFields,
+        extensions: SCRIPT_EXTS,
+        // The node platform doesn't apply file mappings in the `browser` field
+        aliasFields: options.outputs.has(Output.esm) ? [['browser']] : [],
+      },
+      moduleTypes: { '.yaml': 'js', '.yml': 'js' },
+      // Leaves `require` and `process.env.NODE_ENV` as they are in ESM output,
+      // together with `polyfillRequire`. It's up to the app to handle them.
+      platform: 'node',
+      transform: { target: 'es2024' },
+      experimental: { attachDebugInfo: 'none' },
+      optimization: { inlineConst: false },
       plugins: [
-        resolve({
-          mainFields,
-          extensions: SCRIPT_EXTS,
-        }),
-        commonjs({
-          include: /node_modules/,
-          exclude: [/\/[^/]+\.(?:stories|test)\.[^/]+$/],
-        }),
+        preserveRelativeRequires(),
+        options.outputs.has(Output.cjs) && commonJsInterop(),
         cssImports({
           generateScopedName(name: string, filename: string, css: string) {
             const hash = createHash('md5')
@@ -270,13 +311,7 @@ export async function makeRollupConfigs(
             /\.md$/,
           ],
         }),
-        json(),
         yaml(),
-        esbuild({
-          target: 'ES2024',
-          minify: options.minify,
-          loaders: { '.mts': 'ts', '.cts': 'ts' },
-        }),
         cssEntryPoints({ entryPoints, targetDir }),
       ],
     });
@@ -319,7 +354,7 @@ export async function makeRollupConfigs(
         /\.css|scss|sass|svg|eot|woff|woff2|ttf$/.test(source) ||
         external(source, importer, isResolved),
       onwarn,
-      plugins: [dts({ respectExternal: true })],
+      plugins: [dts({ dtsOnly: true, generator: 'oxc' })],
     });
   }
 

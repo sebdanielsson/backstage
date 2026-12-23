@@ -23,7 +23,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readdirSync } from 'node:fs';
 import { getPortPromise } from 'portfinder';
-import { OutputOptions, rollup } from 'rollup';
+import { OutputOptions, rolldown } from 'rolldown';
 import { makeRollupConfigs } from '../builder/config';
 import { Output } from '../builder/types';
 
@@ -43,7 +43,7 @@ describeNonRoot('embeddedPostgresProcess', () => {
       },
       workspacePackages: await PackageGraph.listTargetPackages(),
     });
-    const bundle = await rollup(config);
+    const bundle = await rolldown(config);
     let source: string;
     try {
       const { output } = await bundle.generate({
@@ -60,7 +60,7 @@ describeNonRoot('embeddedPostgresProcess', () => {
         process.execPath,
         [
           '--eval',
-          `${entry.code};process.stdout.write(module.exports.embeddedPostgresProcess.toString());`,
+          `${entry.code}\nprocess.stdout.write(module.exports.embeddedPostgresProcess.toString());`,
         ],
         { encoding: 'utf8', timeout: 10_000 },
       );

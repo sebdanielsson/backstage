@@ -29,7 +29,7 @@ import {
   relative as relativePath,
 } from 'node:path';
 import { createFilter } from 'rollup-pluginutils';
-import { Plugin } from 'rollup';
+import { Plugin } from 'rolldown';
 import { EntryPoint } from '../entryPoints';
 
 type ForwardFileImportsOptions = {
@@ -332,6 +332,85 @@ export function cssImports(options: CssImportsOptions): Plugin {
           '',
         ].join('\n'),
         map: { mappings: '' },
+        moduleType: 'js',
+      };
+    },
+  };
+}
+
+/**
+ * Leaves `require` calls for relative paths in source files as they are. Only
+ * CommonJS dependencies are bundled, as Rolldown can't combine `require` and
+ * `module.exports` with the ES module syntax that source files are written in.
+ */
+export function preserveRelativeRequires(): Plugin {
+  return {
+    name: 'backstage-preserve-relative-requires',
+    resolveId(source, importer, { kind }) {
+      if (
+        kind === 'require-call' &&
+        source.startsWith('.') &&
+        importer &&
+        !/[\\/]node_modules[\\/]/.test(importer)
+      ) {
+        return { id: source, external: true };
+      }
+      return null;
+    },
+  };
+}
+
+// How Rolldown writes a dynamic import of a bundled module in CommonJS output.
+const REQUIRED_IMPORT_PATTERN =
+  /Promise\.resolve\(\)\.then\(\(\) => require\(("\.[^"]+")\)\)/g;
+
+// How Rolldown marks entry points, not other uses of the name in the source
+const ES_MODULE_MARKER_PATTERN =
+  /Object\.defineProperty\(exports, ["']__esModule["']/;
+
+/**
+ * Makes the CommonJS output behave as the ES modules it's written as, in two
+ * cases that Rolldown has no options for:
+ *
+ * - Dynamic imports of bundled modules are kept as `import()`. Rolldown turns
+ *   them into `require` calls, which changes the shape of the loaded namespace.
+ * - Files with a default export have the `__esModule` marker, which Rolldown
+ *   only adds to entry points. Other bundlers and Jest rely on it.
+ */
+export function commonJsInterop(): Plugin {
+  return {
+    name: 'backstage-commonjs-interop',
+    renderChunk(code, chunk, options) {
+      if (options.format !== 'cjs' || chunk.facadeModuleId?.startsWith('\0')) {
+        return null;
+      }
+      const result = new MagicString(code);
+      result.replaceAll(REQUIRED_IMPORT_PATTERN, (match, path) => {
+        // Handwritten calls can look the same, but don't point to output files
+        const fileName = posix.join(
+          posix.dirname(chunk.fileName),
+          JSON.parse(path),
+        );
+        return fileName === chunk.fileName ||
+          chunk.dynamicImports.includes(fileName)
+          ? `import(${path})`
+          : match;
+      });
+      if (
+        chunk.exports.includes('default') &&
+        !ES_MODULE_MARKER_PATTERN.test(code)
+      ) {
+        result.replace(
+          /^(["'])use strict\1;\n/m,
+          `$&Object.defineProperty(exports, "__esModule", { value: true });\n`,
+        );
+      }
+      if (!result.hasChanged()) {
+        return null;
+      }
+      return {
+        code: result.toString(),
+        map: result.generateMap({ hires: 'boundary' }),
       };
     },
   };
