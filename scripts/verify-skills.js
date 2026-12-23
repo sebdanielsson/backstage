@@ -16,8 +16,9 @@
  */
 
 const fs = require('fs-extra');
-const prettier = require('prettier');
+const { format } = require('oxfmt');
 const { parse: parseYaml } = require('yaml');
+const formatOptions = require('../.oxfmtrc.json');
 const {
   resolve: resolvePath,
   join: joinPath,
@@ -42,7 +43,7 @@ const docsPath = resolvePath(__dirname, '../docs/ai/well-known-skills.md');
 function readFrontMatter(skillFile) {
   const content = fs.readFileSync(skillFile, 'utf8');
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  return match ? parseYaml(match[1]) ?? {} : {};
+  return match ? (parseYaml(match[1]) ?? {}) : {};
 }
 
 async function main(args) {
@@ -136,12 +137,12 @@ async function main(args) {
   }
 
   if (shouldFix && fixable.length) {
-    await fs.writeFile(
+    const { code } = await format(
       indexPath,
-      await prettier.format(JSON.stringify(index, null, 2), {
-        filepath: indexPath,
-      }),
+      JSON.stringify(index, null, 2),
+      formatOptions,
     );
+    await fs.writeFile(indexPath, code);
   }
 
   const reported = shouldFix ? errors : [...errors, ...fixable];

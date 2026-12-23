@@ -21,7 +21,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { promisify } = require('node:util');
 const { getPackages } = require('@manypkg/get-packages');
-const prettier = require('prettier');
+const { format } = require('oxfmt');
+const formatOptions = require('../.oxfmtrc.json');
 
 const execFile = promisify(execFileCallback);
 const bumpLevels = { patch: 1, minor: 2, major: 3 };
@@ -128,11 +129,16 @@ async function createReleaseChangelog(rootDir = process.cwd()) {
   const markdown = `# Release v${releaseVersion}\n\nUpgrade Helper: [${upgradeHelper}](${upgradeHelper})\n\n${entries
     .map(entry => entry.content)
     .join('\n\n')}\n`;
-  const prettierConfig = await prettier.resolveConfig(rootDir);
-  const formatted = prettier.format(markdown, {
-    ...prettierConfig,
-    parser: 'markdown',
-  });
+  const { code: formatted, errors } = await format(
+    changelogPath,
+    markdown,
+    formatOptions,
+  );
+  if (errors.length > 0) {
+    throw new Error(
+      `Could not format the release changelog: ${errors[0].message}`,
+    );
+  }
 
   await fs.mkdir(path.dirname(changelogPath), { recursive: true });
   await fs.writeFile(changelogPath, formatted);

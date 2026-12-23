@@ -35,6 +35,8 @@
     "dev": "echo \"use 'yarn start' instead\"",
     "docker-build": "yarn tsc && yarn workspace example-backend build && yarn workspace example-backend build-image",
     "fix": "backstage-cli repo fix --publish",
+    "format:check": "oxfmt --check .",
+    "format:fix": "oxfmt .",
     "postinstall": "husky || true",
     "lint": "backstage-cli repo run lint --since origin/master",
     "lint:all": "backstage-cli repo run lint",
@@ -46,9 +48,7 @@
     "new": "backstage-cli new",
     "patch-pr": "node .patches/create-pr-patch.js",
     "prepare": "husky",
-    "prettier:check": "prettier --check .",
-    "prettier:fix": "prettier --write .",
-    "release": "node scripts/prepare-release.js && changeset version && yarn prettier --write '{packages,plugins}/*/{package.json,CHANGELOG.md}' '.changeset/*.json' && node scripts/create-release-changelog.js && yarn install --no-immutable",
+    "release": "node scripts/prepare-release.js && changeset version && yarn oxfmt '{packages,plugins}/*/{package.json,CHANGELOG.md}' '.changeset/*.json' && node scripts/create-release-changelog.js && yarn install --no-immutable",
     "snyk:test": "npx snyk test --yarn-workspaces --strict-out-of-sync=false",
     "snyk:test:package": "yarn snyk:test --include",
     "start": "backstage-cli repo start",
@@ -69,13 +69,13 @@
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs}": [
       "node ./scripts/lint-staged-fix.js",
-      "prettier --write"
+      "oxfmt --no-error-on-unmatched-pattern"
     ],
     "*.json": [
-      "prettier --write"
+      "oxfmt --no-error-on-unmatched-pattern"
     ],
     "*.md": [
-      "prettier --write",
+      "oxfmt --no-error-on-unmatched-pattern",
       "node ./scripts/check-docs-quality --lint-staged"
     ],
     "{plugins,packages}/*/catalog-info.yaml": [
@@ -164,6 +164,7 @@
     "lint-staged": "^16.0.0",
     "minimist": "^1.2.5",
     "node-gyp": "^12.0.0",
+    "oxfmt": "0.84.0",
     "prettier": "^2.2.1",
     "semver": "^7.5.3",
     "shx": "^0.4.0",

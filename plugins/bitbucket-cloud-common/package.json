@@ -36,7 +36,7 @@
     "prepack": "backstage-cli package prepack",
     "postpack": "backstage-cli package postpack",
     "reduce-models": "scripts/reduce-models.js",
-    "refresh-schema": "scripts/prepare-schema.js && yarn run -T prettier --check bitbucket-cloud.oas.json -w",
+    "refresh-schema": "scripts/prepare-schema.js && yarn run -T oxfmt bitbucket-cloud.oas.json",
     "test": "backstage-cli package test",
     "update-models": "yarn refresh-schema && yarn generate-models && yarn reduce-models"
   },

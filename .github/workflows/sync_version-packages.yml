@@ -44,7 +44,7 @@ jobs:
         uses: changesets/action@v1.9.0
         with:
           github-token: ${{ secrets.GH_SERVICE_ACCOUNT_TOKEN }}
-          # Calls out to `changeset version`, but also runs prettier
+          # Calls out to `changeset version`, but also runs oxfmt
           version: yarn release
           commit: |-
             Version Packages

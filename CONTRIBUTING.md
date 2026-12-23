@@ -129,7 +129,7 @@ yarn start:docker
 
 ## Coding Guidelines
 
-All code is formatted with `prettier` using the configuration in the repo. If possible, we recommend configuring your editor to format automatically, but you can also use the `yarn prettier --write <file>` command to format files.
+Code is formatted with [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) using the configuration in the repo. If possible, we recommend configuring your editor to format automatically, but you can also use the `yarn oxfmt <file>` command to format files. The `microsite` and `workspaces/ui` folders are separate projects that still use Prettier.
 
 A consistent coding style is included via [EditorConfig](https://editorconfig.org/) with the file [`.editorconfig`](.editorconfig) at the root of the repo. Depending on your editor of choice, it will either support it out of the box or you can [download a plugin](https://editorconfig.org/#download) for the config to be applied.
 

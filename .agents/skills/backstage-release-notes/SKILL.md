@@ -163,12 +163,12 @@ Save to `docs/releases/v<version>.md`.
 Before reporting to the user, run these checks:
 
 ```shell
-yarn prettier --write docs/releases/v<version>.md
+yarn oxfmt docs/releases/v<version>.md
 node scripts/verify-links.js
 ```
 
 If `verify-links.js` reports broken links other than the matching generated
-changelog link, fix them before proceeding. If `prettier` is not available,
+changelog link, fix them before proceeding. If `oxfmt` is not available,
 run `yarn install` first.
 
 Check the vale vocabulary at `.github/vale/config/vocabularies/Backstage/accept.txt`. If the release notes use technical terms not in the vocabulary, add them and include the vocabulary file in the commit.

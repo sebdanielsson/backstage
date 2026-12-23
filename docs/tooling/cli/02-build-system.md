@@ -287,7 +287,7 @@ Oxlint configuration through the CLI's per-package toggle, not from a
 package-to-engine list in lint-staged.
 
 Only the selected files are passed to the linter; other package files are not
-autofixed. Prettier runs after lint fixes, and lint-staged handles partially
+autofixed. Oxfmt runs after lint fixes, and lint-staged handles partially
 staged files.
 
 ## Type Checking

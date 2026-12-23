@@ -658,6 +658,8 @@ zoomable
 zsh
 Zensical
 zensical
+Oxc
+Oxfmt
 oxlint
 ALB
 ARN

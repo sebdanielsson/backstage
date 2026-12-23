@@ -117,7 +117,7 @@ endif
 		-w /app \
 		--entrypoint "" \
 		$(docker_tag) \
-		yarn prettier --write $(path)
+		yarn oxfmt $(path)
 
 # verify document formatting
 .PHONY: check-docs
@@ -165,7 +165,7 @@ check-styles: install
 		-w /app \
 		--entrypoint "" \
 		$(docker_tag) \
-		yarn run prettier:check
+		yarn run format:check
 
 # execute all tests
 # BUG: failing tests

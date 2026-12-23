@@ -29,7 +29,7 @@ PR is merged. This is typically done every Tuesday around noon CET.
   - Check generated `changelog` in the changed files of the pull request under `docs/releases` to see if there are any unexpected major bumps e.g. by searching the file
   - Review & approve changes
   - Reach out to core maintainer to merge the pull request
-  - Heads-up: The microsite building step can be skipped as long as the `prettier` task passes & everything else looks green
+  - Heads-up: The microsite building step can be skipped as long as the `check formatting` task passes & everything else looks green
 
 Merging the `Version Packages (next)` Pull Request will trigger the deployment workflows. Follow along the [deployment workflow](https://github.com/backstage/backstage/actions/workflows/deploy_packages.yml). If you notice flakiness (e.g. if the build is flaky or if the release step runs into an error with releasing to npm) just restart the workflow.
 

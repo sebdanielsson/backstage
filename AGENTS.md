@@ -40,7 +40,7 @@ Before any of these commands can be run, you need to run `yarn install` in the p
 - Build: There is no need to build the project during development, and it is verified automatically in the CI pipeline.
 - Test: Use `CI=1 yarn test <path>` in the project root to run tests. The path can be either a single file or a directory. Always provide a path, avoid running all tests.
 - Type checking: Use `yarn tsc` in the project root to run the type checker. Do not try to run it somewhere else than the project root and do not supply any options.
-- Code formatting: Use `yarn prettier --write <...paths>` to format code. Run it explicitly for file paths that you know are changed, not for entire folders - otherwise it may change formatting of unrelated files.
+- Code formatting: Use `yarn oxfmt <...paths>` to format code. Run it explicitly for file paths that you know are changed, not for entire folders - otherwise it may change formatting of unrelated files.
 - Lint: Use `yarn lint --fix` in the project root to run the linter.
 - API reports: Before submitting a pull request with changes to any package in the workspace, run `yarn build:api-reports` in the project root to generate API reports for all packages.
 - Dev server: Use `yarn start` to run the example app locally (frontend on :3000, backend on :7007).

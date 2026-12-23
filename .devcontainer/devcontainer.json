@@ -38,13 +38,13 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "esbenp.prettier-vscode",
+        "oxc.oxc-vscode",
         "dbaeumer.vscode-eslint",
         "Intility.vscode-backstage"
       ],
       "settings": {
         "editor.formatOnSave": true,
-        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.defaultFormatter": "oxc.oxc-vscode",
         "eslint.validate": [
           "javascript",
           "javascriptreact",
@@ -52,7 +52,6 @@
           "typescriptreact"
         ],
         "files.eol": "\n",
-        "prettier.endOfLine": "lf",
         "editor.codeActionsOnSave": {
           "source.fixAll": "explicit",
           "source.sortMembers": "explicit"

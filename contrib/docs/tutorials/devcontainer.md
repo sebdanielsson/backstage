@@ -111,7 +111,7 @@ The dev container comes pre-configured with:
 
 The following extensions are automatically installed:
 
-- **Prettier**: Code formatter (format on save enabled)
+- **Oxc**: Code formatter (format on save enabled)
 - **ESLint**: JavaScript/TypeScript linter
 - **Backstage**: Official Backstage extension for syntax highlighting and snippets
 
