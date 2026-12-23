@@ -46,5 +46,6 @@ export type NumberFieldOwnProps = {
 
 /** @public */
 export interface NumberFieldProps
-  extends Omit<AriaNumberFieldProps, 'className' | 'description'>,
+  extends
+    Omit<AriaNumberFieldProps, 'className' | 'description'>,
     NumberFieldOwnProps {}

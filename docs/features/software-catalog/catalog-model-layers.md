@@ -224,9 +224,7 @@ export const mcpServerApiEntityModel = createCatalogModelLayer({
           name: ['v1alpha1', 'v1beta1'],
           specType: 'mcp-server',
           description: 'An MCP server exposed as an API entity.',
-          relationFields: [
-            /* ... */
-          ],
+          relationFields: [/* ... */],
           schema: { jsonSchema: mcpServerSchema },
         },
       ],

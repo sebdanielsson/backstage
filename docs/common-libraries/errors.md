@@ -125,7 +125,10 @@ import { CustomErrorBase, isErrorWithName } from '@backstage/errors';
 class ResourceError extends CustomErrorBase {
   name = 'ResourceError' as const;
 
-  constructor(readonly resourceId: string, cause?: unknown) {
+  constructor(
+    readonly resourceId: string,
+    cause?: unknown,
+  ) {
     super(`Failed to load resource '${resourceId}'`, cause);
   }
 

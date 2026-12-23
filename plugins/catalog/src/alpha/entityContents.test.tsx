@@ -130,26 +130,25 @@ describe('Overview content', () => {
     params: {
       loader:
         async () =>
-        ({ cards }) =>
-          (
-            <div>
-              <h3>Custom layout</h3>
-              <div id="info">
-                {cards
-                  .filter(card => card.type === 'info')
-                  .map((card, index) => (
-                    <Fragment key={index}>{card.element}</Fragment>
-                  ))}
-              </div>
-              <div id="other">
-                {cards
-                  .filter(card => card.type !== 'info')
-                  .map((card, index) => (
-                    <Fragment key={index}>{card.element}</Fragment>
-                  ))}
-              </div>
+        ({ cards }) => (
+          <div>
+            <h3>Custom layout</h3>
+            <div id="info">
+              {cards
+                .filter(card => card.type === 'info')
+                .map((card, index) => (
+                  <Fragment key={index}>{card.element}</Fragment>
+                ))}
             </div>
-          ),
+            <div id="other">
+              {cards
+                .filter(card => card.type !== 'info')
+                .map((card, index) => (
+                  <Fragment key={index}>{card.element}</Fragment>
+                ))}
+            </div>
+          </div>
+        ),
     },
   });
 

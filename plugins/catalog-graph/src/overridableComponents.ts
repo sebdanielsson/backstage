@@ -50,6 +50,5 @@ export type BackstageOverrides = Overrides & {
 };
 
 declare module '@backstage/theme' {
-  interface OverrideComponentNameToClassKeys
-    extends PluginCatalogGraphComponentsNameToClassKey {}
+  interface OverrideComponentNameToClassKeys extends PluginCatalogGraphComponentsNameToClassKey {}
 }

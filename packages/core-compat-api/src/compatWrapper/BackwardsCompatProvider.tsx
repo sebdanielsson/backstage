@@ -175,7 +175,7 @@ function LegacyRoutingProvider(props: { children: ReactNode }) {
       1: {
         resolve(anyRouteRef, location) {
           const sourcePath =
-            typeof location === 'string' ? location : location.pathname ?? '';
+            typeof location === 'string' ? location : (location.pathname ?? '');
 
           return routeResolutionApi.resolve(
             // This removes the requirement to use convertLegacyRouteRef inside plugins, but

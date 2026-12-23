@@ -54,9 +54,8 @@ describe.each(databases.eachSupportedId())(
       const manager = new IncrementalIngestionDatabaseManager({
         client: knex,
       });
-      const { ingestionId } = (await manager.createProviderIngestionRecord(
-        'myProvider',
-      ))!;
+      const { ingestionId } =
+        (await manager.createProviderIngestionRecord('myProvider'))!;
 
       const cursorId = uuid();
 
@@ -103,9 +102,8 @@ describe.each(databases.eachSupportedId())(
       const manager = new IncrementalIngestionDatabaseManager({
         client: knex,
       });
-      const { ingestionId } = (await manager.createProviderIngestionRecord(
-        'testProvider',
-      ))!;
+      const { ingestionId } =
+        (await manager.createProviderIngestionRecord('testProvider'))!;
 
       const markId = uuid();
       await manager.createMark({
@@ -144,9 +142,8 @@ describe.each(databases.eachSupportedId())(
       await knex.migrate.latest({ directory: migrationsDir });
 
       const manager = new IncrementalIngestionDatabaseManager({ client: knex });
-      const { ingestionId } = (await manager.createProviderIngestionRecord(
-        'testProvider',
-      ))!;
+      const { ingestionId } =
+        (await manager.createProviderIngestionRecord('testProvider'))!;
 
       const markId1 = uuid();
       await manager.createMark({
@@ -242,9 +239,8 @@ describe.each(databases.eachSupportedId())(
       await knex.migrate.latest({ directory: migrationsDir });
 
       const manager = new IncrementalIngestionDatabaseManager({ client: knex });
-      const { ingestionId } = (await manager.createProviderIngestionRecord(
-        'testProvider',
-      ))!;
+      const { ingestionId } =
+        (await manager.createProviderIngestionRecord('testProvider'))!;
       const { ingestionId: otherIngestionId } =
         (await manager.createProviderIngestionRecord('otherProvider'))!;
 

@@ -26,9 +26,7 @@ import { isVisualStudioDomain } from './isVisualStudioDomain';
  * Default implementation of AzureDevOpsCredentialsProvider.
  * @public
  */
-export class DefaultAzureDevOpsCredentialsProvider
-  implements AzureDevOpsCredentialsProvider
-{
+export class DefaultAzureDevOpsCredentialsProvider implements AzureDevOpsCredentialsProvider {
   static fromIntegrations(
     integrations: ScmIntegrationRegistry,
   ): DefaultAzureDevOpsCredentialsProvider {

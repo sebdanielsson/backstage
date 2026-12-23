@@ -24,13 +24,11 @@ import { BUIRoutingProvider } from './BUIRoutingProvider';
 
 describe('BUIRoutingProvider', () => {
   it('does not bind a host at the outer BUIProvider', () => {
-    const useHostRouter = jest.fn(
-      (): BUINavigation => ({
-        navigate: jest.fn(),
-        createHref: href => `/root/${href}`,
-        pathname: '/root',
-      }),
-    );
+    const useHostRouter = jest.fn((): BUINavigation => ({
+      navigate: jest.fn(),
+      createHref: href => `/root/${href}`,
+      pathname: '/root',
+    }));
     render(
       <BUIProvider useNavigation={useHostRouter}>
         <Link href="details">Direct Aria link</Link>

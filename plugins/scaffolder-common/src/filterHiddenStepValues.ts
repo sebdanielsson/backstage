@@ -131,7 +131,7 @@ function collectPaths(
     if (Array.isArray(value) && part.items !== undefined) {
       for (const [index, item] of value.entries()) {
         const itemSchema = Array.isArray(part.items)
-          ? part.items[index] ?? part.additionalItems
+          ? (part.items[index] ?? part.additionalItems)
           : part.items;
         const child = collectPaths(itemSchema, item, root);
         const key = String(index);

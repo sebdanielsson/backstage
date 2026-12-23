@@ -40,8 +40,8 @@ export type ParamKeys<Params extends AnyParams> = [AnyRouteRefParams] extends [
 ]
   ? string[]
   : keyof Params extends never
-  ? []
-  : Array<keyof Params>;
+    ? []
+    : Array<keyof Params>;
 
 /**
  * Optional route params.

@@ -33,7 +33,8 @@ export type FlexOwnProps = {
 
 /** @public */
 export interface FlexProps
-  extends SpaceProps,
+  extends
+    SpaceProps,
     FlexItemProps,
     FlexOwnProps,
     Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {

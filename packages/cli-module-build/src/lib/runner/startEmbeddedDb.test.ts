@@ -322,9 +322,9 @@ describe('embedded Postgres process lifecycle', () => {
       const closed = once(parent, 'close');
       const eventsPath = resolvePath(dir, 'events');
       await waitFor(async () =>
-        (
-          await fs.readFile(eventsPath, 'utf8').catch(() => '')
-        ).includes('ready:'),
+        (await fs.readFile(eventsPath, 'utf8').catch(() => '')).includes(
+          'ready:',
+        ),
       );
       const databaseDir = (await fs.readFile(eventsPath, 'utf8')).match(
         /database:(.+)/,
@@ -357,9 +357,9 @@ describe('embedded Postgres process lifecycle', () => {
       const { exit } = await start(true, '', { TEST_BLOCK_STARTUP: '1' });
       const eventsPath = resolvePath(dir, 'events');
       await waitFor(async () =>
-        (
-          await fs.readFile(eventsPath, 'utf8').catch(() => '')
-        ).includes('booting'),
+        (await fs.readFile(eventsPath, 'utf8').catch(() => '')).includes(
+          'booting',
+        ),
       );
       process.kill(parent.pid!, 'SIGINT');
       expect(
@@ -367,9 +367,9 @@ describe('embedded Postgres process lifecycle', () => {
       ).toEqual([0, null]);
       await waitFor(
         async () =>
-          !(
-            await fs.readdir(dir)
-          ).some(name => name.startsWith('backstage-embedded-db-')),
+          !(await fs.readdir(dir)).some(name =>
+            name.startsWith('backstage-embedded-db-'),
+          ),
       );
       expect(await fs.readFile(eventsPath, 'utf8')).toBe('booting\n');
     }, 30_000);
@@ -377,17 +377,17 @@ describe('embedded Postgres process lifecycle', () => {
     it('cancels database initialization without starting a backend', async () => {
       const { exit } = await start(true);
       await waitFor(async () =>
-        (
-          await fs.readdir(dir)
-        ).some(name => name.startsWith('backstage-embedded-db-')),
+        (await fs.readdir(dir)).some(name =>
+          name.startsWith('backstage-embedded-db-'),
+        ),
       );
       process.kill(parent.pid!, 'SIGINT');
       expect(await exit).toEqual([0, null]);
       await waitFor(
         async () =>
-          !(
-            await fs.readdir(dir)
-          ).some(name => name.startsWith('backstage-embedded-db-')),
+          !(await fs.readdir(dir)).some(name =>
+            name.startsWith('backstage-embedded-db-'),
+          ),
       );
       expect(await fs.pathExists(resolvePath(dir, 'events'))).toBe(false);
       expect(await isAvailable()).toBe(false);

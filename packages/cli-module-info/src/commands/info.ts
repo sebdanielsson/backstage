@@ -40,9 +40,11 @@ function tryReadPackageJson(
   targetPath: string,
 ): BackstagePackageJson | undefined {
   try {
-    return require(require.resolve(`${packageName}/package.json`, {
-      paths: [targetPath],
-    }));
+    return require(
+      require.resolve(`${packageName}/package.json`, {
+        paths: [targetPath],
+      }),
+    );
   } catch {
     return undefined;
   }
@@ -116,9 +118,11 @@ export default async ({ args, info }: CliCommandContext) => {
     let cliVersion: string | undefined;
     try {
       cliVersion = (
-        require(require.resolve('@backstage/cli/package.json', {
-          paths: [process.cwd()],
-        })) as { version: string }
+        require(
+          require.resolve('@backstage/cli/package.json', {
+            paths: [process.cwd()],
+          }),
+        ) as { version: string }
       ).version;
     } catch {
       /* not available */

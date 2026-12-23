@@ -38,7 +38,7 @@ describe('resolveExtensionDefinition', () => {
     attachTo: { id: '', input: '' },
     inputs: {},
     disabled: false,
-    override: () => ({} as ExtensionDefinition),
+    override: () => ({}) as ExtensionDefinition,
   };
 
   it.each([
@@ -187,7 +187,7 @@ describe('old resolveExtensionDefinition', () => {
     attachTo: { id: '', input: '' },
     inputs: {},
     disabled: false,
-    override: () => ({} as ExtensionDefinition),
+    override: () => ({}) as ExtensionDefinition,
   };
 
   it.each([

@@ -23,6 +23,5 @@ export type StyleClasses = ClassNameMap<
   'code' | 'codeRequired' | 'argRequired' | 'link'
 >;
 
-export type TranslationMessages<R> = R extends TranslationRef<any, infer M>
-  ? TranslationFunction<M>
-  : never;
+export type TranslationMessages<R> =
+  R extends TranslationRef<any, infer M> ? TranslationFunction<M> : never;

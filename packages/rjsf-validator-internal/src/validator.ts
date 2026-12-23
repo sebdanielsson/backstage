@@ -95,8 +95,7 @@ export default class CFWorkerValidator<
   T = any,
   S extends StrictRJSFSchema = RJSFSchema,
   F extends FormContextType = any,
-> implements ValidatorType<T, S, F>
-{
+> implements ValidatorType<T, S, F> {
   /** The resolved options used to configure this validator.
    *
    * @private

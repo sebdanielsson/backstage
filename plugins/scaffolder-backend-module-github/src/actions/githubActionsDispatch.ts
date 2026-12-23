@@ -137,9 +137,8 @@ export function createGithubActionsDispatchAction(options: {
               inputs: workflowInputs,
               ...(returnWorkflowRunDetails ? { return_run_details: true } : {}),
             };
-            const response = await client.rest.actions.createWorkflowDispatch(
-              dispatchParams,
-            );
+            const response =
+              await client.rest.actions.createWorkflowDispatch(dispatchParams);
 
             ctx.logger.info(`Workflow ${workflowId} dispatched successfully`);
 

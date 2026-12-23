@@ -29,9 +29,9 @@ const PARAM_PATTERN = /^\w+$/;
 /**
  * @internal
  */
-export class SubRouteRefImpl<Params extends AnyParams>
-  implements SubRouteRef<Params>
-{
+export class SubRouteRefImpl<
+  Params extends AnyParams,
+> implements SubRouteRef<Params> {
   // The marker is used for type checking while the symbol is used at runtime.
   declare $$routeRefType: 'sub';
   readonly [routeRefType] = 'sub';

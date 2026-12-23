@@ -47,9 +47,8 @@ export const catalogOverviewEntityContent =
         title: 'Overview',
         group: 'overview',
         loader: async () => {
-          const { CatalogOverviewPage } = await import(
-            './components/CatalogOverviewPage'
-          );
+          const { CatalogOverviewPage } =
+            await import('./components/CatalogOverviewPage');
           const layouts = inputs.layouts.map(layout => ({
             filter: buildFilterFn(
               layout.get(EntityContentLayoutBlueprint.dataRefs.filterFunction),

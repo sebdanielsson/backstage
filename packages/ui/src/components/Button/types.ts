@@ -38,5 +38,4 @@ export type ButtonOwnProps = {
  * @public
  */
 export interface ButtonProps
-  extends Omit<RAButtonProps, keyof ButtonOwnProps>,
-    ButtonOwnProps {}
+  extends Omit<RAButtonProps, keyof ButtonOwnProps>, ButtonOwnProps {}

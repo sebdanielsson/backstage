@@ -23,9 +23,8 @@ import type { V1Job } from '@kubernetes/client-node';
 
 describe('JobsAccordions', () => {
   it('should render 2 jobs', async () => {
-    const { ObjectSerializer } = await import(
-      '@kubernetes/client-node/dist/gen/models/ObjectSerializer'
-    );
+    const { ObjectSerializer } =
+      await import('@kubernetes/client-node/dist/gen/models/ObjectSerializer');
 
     const wrapper = kubernetesProviders(oneCronJobsFixture, new Set<string>());
 

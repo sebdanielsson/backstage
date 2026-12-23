@@ -136,9 +136,8 @@ describe.each(databases.eachSupportedId())(
         });
         await db.transaction(tx => db.updateProcessedEntity(tx, options));
 
-        const entities = await knex<DbRefreshStateRow>(
-          'refresh_state',
-        ).select();
+        const entities =
+          await knex<DbRefreshStateRow>('refresh_state').select();
         expect(entities.length).toBe(1);
 
         await db.transaction(tx =>
@@ -180,9 +179,8 @@ describe.each(databases.eachSupportedId())(
           }),
         );
 
-        const entities = await knex<DbRefreshStateRow>(
-          'refresh_state',
-        ).select();
+        const entities =
+          await knex<DbRefreshStateRow>('refresh_state').select();
         expect(entities.length).toBe(1);
         expect(entities[0].processed_entity).toEqual(
           JSON.stringify(processedEntity),
@@ -505,9 +503,10 @@ describe.each(databases.eachSupportedId())(
             { status: 'fulfilled', value: undefined },
           ]);
           expect(Object.values(attempts).sort()).toEqual([1, 2]);
-          const rows = await knex<DbRefreshStateRow>('refresh_state').orderBy(
-            'entity_ref',
-          );
+          const rows =
+            await knex<DbRefreshStateRow>('refresh_state').orderBy(
+              'entity_ref',
+            );
           expect(rows.map(row => row.entity_ref)).toEqual([
             'component:default/b',
             'component:default/c',
@@ -531,9 +530,8 @@ describe.each(databases.eachSupportedId())(
               type: 'dependsOn',
             },
           ]);
-          const queued = await knex<DbStitchQueueRow>('stitch_queue').orderBy(
-            'entity_ref',
-          );
+          const queued =
+            await knex<DbStitchQueueRow>('stitch_queue').orderBy('entity_ref');
           // The removed entity is queued too, so that the stitcher can turn
           // its final row into a tombstone.
           expect(queued.map(row => row.entity_ref)).toEqual([
@@ -869,9 +867,8 @@ describe.each(databases.eachSupportedId())(
               expect(mockLogger.warn).not.toHaveBeenCalled();
             }
 
-            const states = await knexTx<DbRefreshStateRow>(
-              'refresh_state',
-            ).select();
+            const states =
+              await knexTx<DbRefreshStateRow>('refresh_state').select();
             expect(states).toEqual(
               expect.arrayContaining([
                 expect.objectContaining({
@@ -1045,9 +1042,8 @@ describe.each(databases.eachSupportedId())(
           }),
         );
 
-        const entities = await knex<DbRefreshStateRow>(
-          'refresh_state',
-        ).select();
+        const entities =
+          await knex<DbRefreshStateRow>('refresh_state').select();
         expect(entities.length).toBe(1);
         expect(entities[0].cache).toEqual(JSON.stringify(state));
 
@@ -1058,9 +1054,8 @@ describe.each(databases.eachSupportedId())(
           }),
         );
 
-        const entities2 = await knex<DbRefreshStateRow>(
-          'refresh_state',
-        ).select();
+        const entities2 =
+          await knex<DbRefreshStateRow>('refresh_state').select();
         expect(entities2.length).toBe(1);
         expect(entities2[0].cache).toEqual('{}');
       });

@@ -41,9 +41,9 @@ export function resolveWorkspaceProvider(
   const providerName =
     config?.getOptionalString('scaffolder.taskRecovery.workspaceProvider') ??
     (legacySerializationEnabled
-      ? config?.getOptionalString(
+      ? (config?.getOptionalString(
           'scaffolder.EXPERIMENTAL_workspaceSerializationProvider',
-        ) ?? 'database'
+        ) ?? 'database')
       : undefined);
 
   if (!providerName) {

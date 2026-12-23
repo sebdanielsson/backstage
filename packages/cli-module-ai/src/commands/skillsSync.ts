@@ -140,7 +140,7 @@ async function syncSkills(flags: SyncFlags, mode: 'hook' | 'interactive') {
   if (!flags['dry-run']) assertSkillsNodeVersion();
   const cwd = flags.global
     ? undefined
-    : (await getRepoRoot()) ?? (hook ? process.cwd() : undefined);
+    : ((await getRepoRoot()) ?? (hook ? process.cwd() : undefined));
   const root = cwd ?? process.cwd();
   let lock: SkillsLock | undefined;
   if (!flags.global) {

@@ -31,11 +31,11 @@ type CompareChars<A extends string, B extends string> = [A, B] extends [
         ? 'eq'
         : 'gt'
       : IARest extends ''
-      ? 'lt'
-      : CompareChars<IARest, IBRest>
+        ? 'lt'
+        : CompareChars<IARest, IBRest>
     : ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~' extends `${string}${IAHead}${string}${IBHead}${string}`
-    ? 'lt'
-    : 'gt'
+      ? 'lt'
+      : 'gt'
   : 'eq';
 
 type CompareStrings<
@@ -44,10 +44,10 @@ type CompareStrings<
 > = A extends B
   ? 'eq'
   : A extends undefined
-  ? 'lt'
-  : B extends undefined
-  ? 'gt'
-  : CompareChars<A & string, B & string>;
+    ? 'lt'
+    : B extends undefined
+      ? 'gt'
+      : CompareChars<A & string, B & string>;
 
 // The extensions are sorted by these keys rather than by the full extension
 // types, since the full types make the sorting too expensive for plugins with
@@ -75,12 +75,10 @@ type ToSortKey<UExtensions extends ExtensionDefinition> =
       : never
     : never;
 
-type CompareSortKeys<
-  A extends ExtensionSortKey,
-  B extends ExtensionSortKey,
-> = CompareStrings<A['kind'], B['kind']> extends 'eq'
-  ? CompareStrings<A['name'], B['name']>
-  : CompareStrings<A['kind'], B['kind']>;
+type CompareSortKeys<A extends ExtensionSortKey, B extends ExtensionSortKey> =
+  CompareStrings<A['kind'], B['kind']> extends 'eq'
+    ? CompareStrings<A['name'], B['name']>
+    : CompareStrings<A['kind'], B['kind']>;
 
 // Insertion sort, with both types tail recursive. A quicksort of the keys hits
 // the instantiation depth limit when many extensions are already in order or
@@ -117,18 +115,15 @@ type UnionToIntersection<U> = (U extends any ? (k: U) => void : never) extends (
 // Only removes R and types equivalent to R from U, since Exclude also removes
 // subtypes of R, such as a key with a literal name when R has a template
 // literal name
-type PopUnion<U> = UnionToIntersection<
-  U extends any ? () => U : never
-> extends () => infer R
-  ? [next: R, rest: U extends R ? (R extends U ? never : U) : U]
-  : undefined;
+type PopUnion<U> =
+  UnionToIntersection<U extends any ? () => U : never> extends () => infer R
+    ? [next: R, rest: U extends R ? (R extends U ? never : U) : U]
+    : undefined;
 
-type UnionToArray<U, T = U, TResult extends T[] = []> = PopUnion<U> extends [
-  next: infer INext extends T,
-  rest: infer IRest extends T,
-]
-  ? UnionToArray<IRest, T, [INext, ...TResult]>
-  : TResult;
+type UnionToArray<U, T = U, TResult extends T[] = []> =
+  PopUnion<U> extends [next: infer INext extends T, rest: infer IRest extends T]
+    ? UnionToArray<IRest, T, [INext, ...TResult]>
+    : TResult;
 
 type ExtensionsByKey<UExtensions extends ExtensionDefinition> = {
   [KExtension in UExtensions as ResolveExtensionId<KExtension, ''>]: KExtension;
@@ -177,8 +172,8 @@ type SortKeysToMap<
       TOut & ExtensionsToMap<TExtensionsByKey[IHead['key']], TId>
     >
   : TOut extends infer O
-  ? { [K in keyof O]: O[K] }
-  : never;
+    ? { [K in keyof O]: O[K] }
+    : never;
 
 // This was added to stability API reports. Before this was added the extensions
 // listed in API reports would be reordered fairly arbitrarily on changes in

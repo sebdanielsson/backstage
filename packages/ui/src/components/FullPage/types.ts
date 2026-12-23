@@ -27,5 +27,6 @@ export type FullPageOwnProps = {
  * @public
  */
 export interface FullPageProps
-  extends Omit<ComponentPropsWithoutRef<'main'>, 'className'>,
+  extends
+    Omit<ComponentPropsWithoutRef<'main'>, 'className'>,
     FullPageOwnProps {}

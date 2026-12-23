@@ -76,16 +76,13 @@ export type DocParameters<
   Path extends Extract<keyof Doc['paths'], string>,
   Method extends keyof Doc['paths'][Path],
 > = {
-  [Index in keyof DocOperation<
-    Doc,
-    Path,
-    Method
-  >['parameters'] as FromNumberStringToNumber<Index>]: DocParameter<
-    Doc,
-    Path,
-    Method,
-    Index
-  >;
+  [
+    Index in keyof DocOperation<
+      Doc,
+      Path,
+      Method
+    >['parameters'] as FromNumberStringToNumber<Index>
+  ]: DocParameter<Doc, Path, Method, Index>;
 };
 
 /**
@@ -94,13 +91,14 @@ export type DocParameters<
 export type ParameterSchema<
   Doc extends RequiredDoc,
   Schema extends ImmutableParameterObject['schema'],
-> = SchemaRef<Doc, Schema> extends infer R
-  ? R extends ImmutableSchemaObject
-    ? R extends JSONSchema
-      ? FromSchema<R>
+> =
+  SchemaRef<Doc, Schema> extends infer R
+    ? R extends ImmutableSchemaObject
+      ? R extends JSONSchema
+        ? FromSchema<R>
+        : never
       : never
-    : never
-  : never;
+    : never;
 
 /**
  * @public

@@ -92,7 +92,7 @@ export async function discoverFrontendPackages(
   ) {
     const deps: Record<string, string> = {
       ...packageJson.dependencies,
-      ...(includeDevDeps ? packageJson.devDependencies ?? {} : {}),
+      ...(includeDevDeps ? (packageJson.devDependencies ?? {}) : {}),
     };
 
     for (const depName of Object.keys(deps)) {
@@ -188,8 +188,8 @@ function resolveEntryPoints(
   } else {
     // Fallback: prefer types for npm, source for workspace
     const main = isWorkspace
-      ? packageJson.main ?? packageJson.types
-      : packageJson.types ?? packageJson.main;
+      ? (packageJson.main ?? packageJson.types)
+      : (packageJson.types ?? packageJson.main);
     if (main) {
       entryPoints.set('.', resolvePath(packageDir, main));
     }

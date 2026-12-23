@@ -37,5 +37,6 @@ export type CheckboxGroupOwnProps = {
  * @public
  */
 export interface CheckboxGroupProps
-  extends Omit<RACheckboxGroupProps, keyof CheckboxGroupOwnProps>,
+  extends
+    Omit<RACheckboxGroupProps, keyof CheckboxGroupOwnProps>,
     CheckboxGroupOwnProps {}

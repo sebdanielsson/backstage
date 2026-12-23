@@ -27,9 +27,10 @@ export type DeferredPromise<
   reject(reason?: TRejected): void;
 };
 
-class Deferred<TResolved, TRejected>
-  implements DeferredPromise<TResolved, TRejected>
-{
+class Deferred<TResolved, TRejected> implements DeferredPromise<
+  TResolved,
+  TRejected
+> {
   #resolve?: (value: TResolved | PromiseLike<TResolved>) => void;
   #reject?: (reason?: TRejected) => void;
 

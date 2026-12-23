@@ -37,20 +37,26 @@ export function buildHeaderTabs(
     },
     {} as Record<string, string>,
   );
-  const groups = routes.reduce((result, route) => {
-    const groupId =
-      route.group &&
-      (groupDefinitions[route.group] ? route.group : aliases[route.group]);
-    const group = groupId ? groupDefinitions[groupId] : undefined;
-    const key = groupId && group ? groupId : route.path;
-    result[key] ??= { group, items: [] };
-    result[key].items.push({
-      id: route.path,
-      label: route.title,
-      href: tabHrefFromPath(route.path, baseHref),
-    });
-    return result;
-  }, {} as Record<string, { group?: EntityContentGroupDefinitions[string]; items: HeaderNavTab[] }>);
+  const groups = routes.reduce(
+    (result, route) => {
+      const groupId =
+        route.group &&
+        (groupDefinitions[route.group] ? route.group : aliases[route.group]);
+      const group = groupId ? groupDefinitions[groupId] : undefined;
+      const key = groupId && group ? groupId : route.path;
+      result[key] ??= { group, items: [] };
+      result[key].items.push({
+        id: route.path,
+        label: route.title,
+        href: tabHrefFromPath(route.path, baseHref),
+      });
+      return result;
+    },
+    {} as Record<
+      string,
+      { group?: EntityContentGroupDefinitions[string]; items: HeaderNavTab[] }
+    >,
+  );
   const order = Object.keys(groupDefinitions);
   const entries = Object.entries(groups).sort(([a], [b]) => {
     const ai = order.indexOf(a);

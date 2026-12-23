@@ -29,8 +29,7 @@ import { BackstageCredentials } from './AuthService';
  *
  * @public
  */
-export interface PermissionsServiceRequestOptions
-  extends EvaluatorRequestOptions {
+export interface PermissionsServiceRequestOptions extends EvaluatorRequestOptions {
   credentials: BackstageCredentials;
 }
 

@@ -97,7 +97,9 @@
     margin-left: calc(-1 * var(--bui-space-1));
     overflow: hidden;
     opacity: 0;
-    transition: opacity 0.1s ease-in-out, width 0.1s ease-in-out,
+    transition:
+      opacity 0.1s ease-in-out,
+      width 0.1s ease-in-out,
       margin-left 0.1s ease-in-out;
 
     .bui-TableHead:hover &,

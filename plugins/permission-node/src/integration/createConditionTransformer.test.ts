@@ -326,7 +326,7 @@ describe('createConditionTransformer', () => {
           validate: () =>
             ({
               then: () => undefined,
-            } as unknown as Promise<StandardSchemaV1.Result<{ foo: string }>>),
+            }) as unknown as Promise<StandardSchemaV1.Result<{ foo: string }>>,
           jsonSchema: {
             input: () => ({ type: 'object' }),
             output: () => ({ type: 'object' }),

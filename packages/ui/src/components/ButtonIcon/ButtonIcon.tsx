@@ -37,7 +37,7 @@ export const ButtonIcon = forwardRef(
         isPending:
           props.isPending || props.loading
             ? true
-            : props.isPending ?? props.loading,
+            : (props.isPending ?? props.loading),
       },
     );
     const { classes, icon, isPending } = ownProps;

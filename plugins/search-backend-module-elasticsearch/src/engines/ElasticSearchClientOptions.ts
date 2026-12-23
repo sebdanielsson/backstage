@@ -48,8 +48,7 @@ export type ElasticSearchClientOptions =
  *
  * @public
  */
-export interface OpenSearchElasticSearchClientOptions
-  extends BaseElasticSearchClientOptions {
+export interface OpenSearchElasticSearchClientOptions extends BaseElasticSearchClientOptions {
   provider?: 'aws' | 'opensearch';
   region?: string;
   service?: 'es' | 'aoss';
@@ -67,8 +66,7 @@ export interface OpenSearchElasticSearchClientOptions
  *
  * @public
  */
-export interface ElasticSearchElasticSearchClientOptions
-  extends BaseElasticSearchClientOptions {
+export interface ElasticSearchElasticSearchClientOptions extends BaseElasticSearchClientOptions {
   provider?: 'elastic';
   auth?: ElasticSearchAuth;
   Connection?: ElasticSearchConnectionConstructor;

@@ -52,7 +52,7 @@ const ctx = (args: string[]): CliCommandContext =>
       name: 'template dry-run',
       usage: 'backstage-cli template dry-run',
     },
-  } as unknown as CliCommandContext);
+  }) as unknown as CliCommandContext;
 
 describe('template dry-run', () => {
   let stdoutSpy: jest.SpiedFunction<typeof process.stdout.write>;

@@ -29,9 +29,7 @@ import type { GithubIntegrationConfig } from './config';
  *
  * TODO: Possibly move this to a backend only package so that it's not used in the frontend by mistake
  */
-export class DefaultGithubCredentialsProvider
-  implements GithubCredentialsProvider
-{
+export class DefaultGithubCredentialsProvider implements GithubCredentialsProvider {
   static fromIntegrations(integrations: ScmIntegrationRegistry) {
     const credentialsProviders: Map<string, GithubCredentialsProvider> =
       new Map<string, GithubCredentialsProvider>();

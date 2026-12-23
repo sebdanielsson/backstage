@@ -67,7 +67,7 @@ export async function bundleFileWithRefs(
       const ref = file.reference ?? file.url;
       const parentBaseUrl = file.baseUrl?.split('#')[0];
       const parentUrl = parentBaseUrl
-        ? resolvedUrlMap.get(parentBaseUrl) ?? baseUrl
+        ? (resolvedUrlMap.get(parentBaseUrl) ?? baseUrl)
         : baseUrl;
       const url = resolveUrl(ref, parentUrl);
       resolvedUrlMap.set(file.url, url);
@@ -83,7 +83,7 @@ export async function bundleFileWithRefs(
       const reference = ref.reference ?? ref.url;
       const parentBaseUrl = ref.baseUrl?.split('#')[0];
       const parentUrl = parentBaseUrl
-        ? resolvedUrlMap.get(parentBaseUrl) ?? baseUrl
+        ? (resolvedUrlMap.get(parentBaseUrl) ?? baseUrl)
         : baseUrl;
       const url = resolveUrl(reference, parentUrl);
       resolvedUrlMap.set(ref.url, url);

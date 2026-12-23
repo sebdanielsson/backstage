@@ -931,9 +931,8 @@ describe('MicrosoftGraphIncrementalEntityProvider', () => {
         logger,
         userTransformer: async user => {
           if (!user.userPrincipalName) throw new Error('Missing UPN');
-          const { defaultUserTransformer } = await import(
-            '@backstage/plugin-catalog-backend-module-msgraph'
-          );
+          const { defaultUserTransformer } =
+            await import('@backstage/plugin-catalog-backend-module-msgraph');
           return defaultUserTransformer(user);
         },
       });
@@ -979,9 +978,10 @@ describe('MicrosoftGraphIncrementalEntityProvider', () => {
         provider: baseProviderConfig as any,
         logger,
         groupTransformer: async group => {
-          const base = await import(
-            '@backstage/plugin-catalog-backend-module-msgraph'
-          ).then(m => m.defaultGroupTransformer(group));
+          const base =
+            await import('@backstage/plugin-catalog-backend-module-msgraph').then(
+              m => m.defaultGroupTransformer(group),
+            );
           if (!base) return undefined;
           // Transformer pre-populates an extra member
           base.spec = { ...base.spec, members: ['user:default/extra-user'] };

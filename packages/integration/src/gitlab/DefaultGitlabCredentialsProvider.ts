@@ -23,9 +23,7 @@ import { GitlabCredentials, GitlabCredentialsProvider } from './types';
  *
  * @public
  */
-export class DefaultGitlabCredentialsProvider
-  implements GitlabCredentialsProvider
-{
+export class DefaultGitlabCredentialsProvider implements GitlabCredentialsProvider {
   static fromIntegrations(integrations: ScmIntegrationRegistry) {
     const credentialsProviders: Map<string, GitlabCredentialsProvider> =
       new Map<string, GitlabCredentialsProvider>();

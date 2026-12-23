@@ -289,8 +289,8 @@ type BackstageHttpAccessToPrincipalTypesMapping = {
 export interface HttpAuthService {
   // Implementations should cache resolved credentials on the request object
   credentials<
-    TAllowed extends
-      | keyof BackstageHttpAccessToPrincipalTypesMapping = 'unknown',
+    TAllowed extends keyof BackstageHttpAccessToPrincipalTypesMapping =
+      'unknown',
   >(
     req: Request,
     options?: {

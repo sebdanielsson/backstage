@@ -453,7 +453,7 @@ describe('getFileAction', () => {
   });
 
   const treeEntry = (path: string, id?: string) =>
-    ({ path, id } as RepositoryTreeSchema);
+    ({ path, id }) as RepositoryTreeSchema;
 
   const getFileAction = (
     f: SerializedFile,

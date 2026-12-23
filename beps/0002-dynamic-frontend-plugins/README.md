@@ -591,7 +591,7 @@ Singleton "might have to" list:
 - @material-ui/core/styles
 - @material-ui/styles
 
-**@mui/_ and @material-ui/_ like packages**
+**@mui/\_ and @material-ui/\_ like packages**
 
 > NOTE: Can leverage [Generate module sharing map](#generate-module-sharing-map).
 

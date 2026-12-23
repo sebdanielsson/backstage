@@ -229,9 +229,7 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-search-backend'));
 // Installing the newly created faq snippets collator module
 backend.add(
-  import(
-    '@internal/backstage-plugin-search-backend-module-faq-snippets-collator'
-  ),
+  import('@internal/backstage-plugin-search-backend-module-faq-snippets-collator'),
 );
 //...
 backend.start();

@@ -49,9 +49,7 @@ import { ModelHolder } from '../model/ModelHolder';
 import type { EntityProviderEntry } from '../processing/connectEntityProviders';
 import { CatalogBuilder } from './CatalogBuilder';
 
-class CatalogLocationsExtensionPointImpl
-  implements CatalogLocationsExtensionPoint
-{
+class CatalogLocationsExtensionPointImpl implements CatalogLocationsExtensionPoint {
   #locationTypes: string[] | undefined;
 
   setAllowedLocationTypes(locationTypes: Array<string>) {

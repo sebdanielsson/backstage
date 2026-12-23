@@ -46,5 +46,6 @@ export type PasswordFieldOwnProps = {
 
 /** @public */
 export interface PasswordFieldProps
-  extends Omit<AriaTextFieldProps, 'className' | 'description'>,
+  extends
+    Omit<AriaTextFieldProps, 'className' | 'description'>,
     PasswordFieldOwnProps {}

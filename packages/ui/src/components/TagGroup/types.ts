@@ -39,7 +39,8 @@ export type TagGroupOwnProps<T = object> = {
  * @public
  */
 export interface TagGroupProps<T>
-  extends TagGroupOwnProps<T>,
+  extends
+    TagGroupOwnProps<T>,
     Omit<ReactAriaTagGroupProps, 'children' | keyof TagGroupOwnProps> {}
 
 /**
@@ -68,7 +69,8 @@ export type TagOwnProps = {
  * @public
  */
 export interface TagProps
-  extends TagOwnProps,
+  extends
+    TagOwnProps,
     Omit<ReactAriaTagProps, keyof TagOwnProps | 'routerOptions'> {
   /** Options passed to the router configured on BUIProvider. */
   routerOptions?: BUINavigationOptions;

@@ -43,10 +43,8 @@ export type LinkOwnProps = {
 
 /** @public */
 export interface LinkProps
-  extends Omit<
-      AriaLinkProps,
-      'children' | 'className' | 'render' | 'routerOptions'
-    >,
+  extends
+    Omit<AriaLinkProps, 'children' | 'className' | 'render' | 'routerOptions'>,
     LinkOwnProps {
   /** Options passed to the router configured on BUIProvider. */
   routerOptions?: BUINavigationOptions;

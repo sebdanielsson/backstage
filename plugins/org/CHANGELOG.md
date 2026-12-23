@@ -2283,8 +2283,8 @@
   const groupPage = (
     // ...
     <EntityMembersListCard showAggregateMembersToggle />
-    // ...
   );
+  // ...
   ```
 
 - Updated dependencies
@@ -2307,8 +2307,8 @@
   const groupPage = (
     // ...
     <EntityMembersListCard showAggregateMembersToggle />
-    // ...
   );
+  // ...
   ```
 
 - Updated dependencies

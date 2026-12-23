@@ -57,7 +57,7 @@ const useStyles = makeStyles(
 
 const SupportIcon = ({ icon }: { icon: string | undefined }) => {
   const app = useApp();
-  const Icon = icon ? app.getSystemIcon(icon) ?? HelpIcon : HelpIcon;
+  const Icon = icon ? (app.getSystemIcon(icon) ?? HelpIcon) : HelpIcon;
   return <Icon />;
 };
 

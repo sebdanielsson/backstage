@@ -72,15 +72,13 @@ export function ScaffolderPageContextMenu(
     permission: templateManagementPermission,
   });
 
-  if (
-    !(
-      onEditorClicked ||
-      onActionsClicked ||
-      onTasksClicked ||
-      onCreateClicked ||
-      onTemplatingExtensionsClicked
-    )
-  ) {
+  if (!(
+    onEditorClicked ||
+    onActionsClicked ||
+    onTasksClicked ||
+    onCreateClicked ||
+    onTemplatingExtensionsClicked
+  )) {
     return null;
   }
 

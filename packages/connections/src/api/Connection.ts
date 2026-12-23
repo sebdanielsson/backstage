@@ -25,30 +25,30 @@ import type { ConnectionType, LookupConnectionType } from '../definitions';
 // - With no parameters: a union of all method variants.
 /** @public */
 export type Connection<
-  T extends
-    | ConnectionTypeDefinition
-    | ConnectionType = ConnectionTypeDefinition,
+  T extends ConnectionTypeDefinition | ConnectionType =
+    ConnectionTypeDefinition,
   TAuthMethod extends string = string,
-> = LookupConnectionType<T> extends ConnectionTypeDefinition<infer IDefinition>
-  ? {
-      type: LookupConnectionType<T>['type'];
-      title: string;
-      auth: string extends TAuthMethod
-        ? IDefinition['auth'][number] extends infer A
-          ? A extends { method: string }
-            ? Expand<A & { title: string }>
+> =
+  LookupConnectionType<T> extends ConnectionTypeDefinition<infer IDefinition>
+    ? {
+        type: LookupConnectionType<T>['type'];
+        title: string;
+        auth: string extends TAuthMethod
+          ? IDefinition['auth'][number] extends infer A
+            ? A extends { method: string }
+              ? Expand<A & { title: string }>
+              : never
             : never
-          : never
-        : Extract<
-            IDefinition['auth'][number] extends infer A
-              ? A extends { method: string }
-                ? Expand<A & { title: string }>
-                : never
-              : never,
-            { method: TAuthMethod }
-          >;
-    } & ReturnType<LookupConnectionType<T>['configSchema']['parse']>
-  : never;
+          : Extract<
+              IDefinition['auth'][number] extends infer A
+                ? A extends { method: string }
+                  ? Expand<A & { title: string }>
+                  : never
+                : never,
+              { method: TAuthMethod }
+            >;
+      } & ReturnType<LookupConnectionType<T>['configSchema']['parse']>
+    : never;
 
 /**
  * A resolved auth entry for a connection of a specific type.

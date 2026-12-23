@@ -65,9 +65,7 @@ const DEFAULT_MAX_PAGE = 100;
  *
  * @public
  */
-export class StackOverflowQuestionsCollatorFactory
-  implements DocumentCollatorFactory
-{
+export class StackOverflowQuestionsCollatorFactory implements DocumentCollatorFactory {
   protected requestParams: StackOverflowQuestionsRequestParams;
   private readonly baseUrl: string | undefined;
   private readonly apiKey: string | undefined;

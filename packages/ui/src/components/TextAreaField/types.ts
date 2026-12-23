@@ -46,5 +46,6 @@ export type TextAreaFieldOwnProps = {
 
 /** @public */
 export interface TextAreaFieldProps
-  extends Omit<AriaTextFieldProps, 'className' | 'description'>,
+  extends
+    Omit<AriaTextFieldProps, 'className' | 'description'>,
     TextAreaFieldOwnProps {}

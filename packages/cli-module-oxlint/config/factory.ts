@@ -246,14 +246,12 @@ function createOverrides(
   generatedRules: Record<string, OxlintRuleSetting>,
 ): OxlintOverride[] {
   return [
-    ...extraOverrides.map(
-      (override): OxlintOverride => ({
-        ...override,
-        ...(override.plugins
-          ? { plugins: withPlugins(plugins, override.plugins) }
-          : {}),
-      }),
-    ),
+    ...extraOverrides.map((override): OxlintOverride => ({
+      ...override,
+      ...(override.plugins
+        ? { plugins: withPlugins(plugins, override.plugins) }
+        : {}),
+    })),
     JS_UNUSED_VARS_OVERRIDE,
     // Last, so that package overrides that set these rules for broader
     // globs such as `src/**` don't drop the fixes generators rely on.

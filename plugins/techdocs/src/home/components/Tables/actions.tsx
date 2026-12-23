@@ -54,9 +54,9 @@ export const actionFactories = {
       const entity = row.entity;
       const isStarred = isStarredEntity(entity);
       const tooltip = isStarred
-        ? t?.('table.actions.removeFromFavorites', {}) ??
-          'Remove from favorites'
-        : t?.('table.actions.addToFavorites', {}) ?? 'Add to favorites';
+        ? (t?.('table.actions.removeFromFavorites', {}) ??
+          'Remove from favorites')
+        : (t?.('table.actions.addToFavorites', {}) ?? 'Add to favorites');
       return {
         cellStyle: { paddingLeft: '1em' },
         icon: () => <FavoriteToggleIcon isFavorite={isStarred} />,

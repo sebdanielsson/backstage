@@ -40,7 +40,7 @@ export async function requestOnePage<T>(
   } = {},
 ): Promise<{ items: T[]; nextLink?: string }> {
   const { query, queryMode, nextLink, signal } = options;
-  const appliedQueryMode = query?.search ? 'advanced' : queryMode ?? 'basic';
+  const appliedQueryMode = query?.search ? 'advanced' : (queryMode ?? 'basic');
 
   // Microsoft Graph requires $count=true whenever ConsistencyLevel: eventual is set,
   // including plain listing requests with no $filter or $search.

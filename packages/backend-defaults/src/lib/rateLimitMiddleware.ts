@@ -72,7 +72,7 @@ export const rateLimitMiddleware = (options: {
         Boolean(req.ip && ipAllowList.includes(req.ip)) ||
         Boolean(
           req.socket.remoteAddress &&
-            ipAllowList.includes(req.socket.remoteAddress),
+          ipAllowList.includes(req.socket.remoteAddress),
         )
       );
     },

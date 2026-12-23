@@ -33,11 +33,12 @@ import {
 import { createMockDirectory } from '@backstage/backend-test-utils';
 import { createMockActionContext } from '@backstage/plugin-scaffolder-node-test-utils';
 
-type FetchTemplateInput = ReturnType<
-  typeof createFetchTemplateFileAction
-> extends TemplateAction<infer U>
-  ? U
-  : never;
+type FetchTemplateInput =
+  ReturnType<typeof createFetchTemplateFileAction> extends TemplateAction<
+    infer U
+  >
+    ? U
+    : never;
 
 const mockFetchFile = fetchFile as jest.MockedFunction<typeof fetchFile>;
 

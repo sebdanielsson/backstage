@@ -27,5 +27,4 @@ export type SwitchOwnProps = {
 
 /** @public */
 export interface SwitchProps
-  extends Omit<AriaSwitchProps, 'className'>,
-    SwitchOwnProps {}
+  extends Omit<AriaSwitchProps, 'className'>, SwitchOwnProps {}

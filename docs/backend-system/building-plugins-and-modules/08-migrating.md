@@ -94,9 +94,7 @@ const kubernetesPlugin = createBackendPlugin({
   pluginId: 'kubernetes',
   register(env) {
     env.registerInit({
-      deps: {
-        /* omitted dependencies but they remain the same as above */
-      },
+      deps: {/* omitted dependencies but they remain the same as above */},
       async init({ config, logger, catalogApi, discovery, http }) {
         // Note that in a real implementation this would be done by the `KubernetesBuilder` instead,
         // but here we've extracted it into a separate call to highlight the example.
@@ -164,9 +162,7 @@ export const kubernetesPlugin = createBackendPlugin({
     });
 
     env.registerInit({
-      deps: {
-        /* omitted dependencies but they remain the same as above */
-      },
+      deps: {/* omitted dependencies but they remain the same as above */},
       async init({ config, logger, catalogApi, discovery, http }) {
         const { router } = await KubernetesBuilder.createBuilder({
           config,

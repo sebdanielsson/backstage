@@ -93,8 +93,7 @@ export interface MockedTracingServiceSpan extends TracingServiceSpan {
  *
  * @alpha
  */
-export interface MockedTracingServiceContextAPI
-  extends TracingServiceContextAPI {
+export interface MockedTracingServiceContextAPI extends TracingServiceContextAPI {
   active: jest.MockedFunction<TracingServiceContextAPI['active']>;
   with: jest.MockedFunction<TracingServiceContextAPI['with']>;
 }
@@ -105,8 +104,7 @@ export interface MockedTracingServiceContextAPI
  *
  * @alpha
  */
-export interface MockedTracingServicePropagationAPI
-  extends TracingServicePropagationAPI {
+export interface MockedTracingServicePropagationAPI extends TracingServicePropagationAPI {
   extract: jest.MockedFunction<TracingServicePropagationAPI['extract']>;
   getBaggage: jest.MockedFunction<TracingServicePropagationAPI['getBaggage']>;
   getActiveBaggage: jest.MockedFunction<

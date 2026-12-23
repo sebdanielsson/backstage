@@ -36,5 +36,6 @@ export type DateRangePickerOwnProps = {
 
 /** @public */
 export interface DateRangePickerProps
-  extends Omit<AriaDateRangePickerProps<DateValue>, 'className' | 'children'>,
+  extends
+    Omit<AriaDateRangePickerProps<DateValue>, 'className' | 'children'>,
     DateRangePickerOwnProps {}

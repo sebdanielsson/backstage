@@ -29,7 +29,9 @@
   color: var(--primary);
   outline: none;
   /* max-width: 400px; */
-  transition: transform 200ms, opacity 200ms;
+  transition:
+    transform 200ms,
+    opacity 200ms;
   padding: 1rem;
   margin-top: 6px;
   --origin: translateY(-8px);

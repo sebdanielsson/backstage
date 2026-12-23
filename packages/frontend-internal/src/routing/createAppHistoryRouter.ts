@@ -198,7 +198,7 @@ function toAdapterLocation(
   if (previous?.snapshot === snapshot) return previous.location;
   const keys = previous?.keys ?? new Map<string, string>();
   const entryKey = snapshot.entry?.key;
-  let key = entryKey ? keys.get(entryKey) ?? entryKey : UNKEYED_LOCATION_KEY;
+  let key = entryKey ? (keys.get(entryKey) ?? entryKey) : UNKEYED_LOCATION_KEY;
   if (
     previous &&
     (snapshot.action === 'PUSH' || snapshot.action === 'REPLACE')

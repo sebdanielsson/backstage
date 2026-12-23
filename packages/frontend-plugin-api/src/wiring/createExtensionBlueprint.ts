@@ -228,8 +228,8 @@ export interface ExtensionBlueprint<
     params: TParamsInput extends ExtensionBlueprintDefineParams
       ? TParamsInput
       : T['params'] extends ExtensionBlueprintDefineParams
-      ? 'Error: This blueprint uses advanced parameter types and requires you to pass parameters as using the following callback syntax: `<blueprint>.make({ params: defineParams => defineParams(<params>) })`'
-      : T['params'];
+        ? 'Error: This blueprint uses advanced parameter types and requires you to pass parameters as using the following callback syntax: `<blueprint>.make({ params: defineParams => defineParams(<params>) })`'
+        : T['params'];
   }): OverridableExtensionDefinition<{
     kind: T['kind'];
     name: string | undefined extends TName ? undefined : TName;
@@ -283,8 +283,8 @@ export interface ExtensionBlueprint<
         params: TParamsInput extends ExtensionBlueprintDefineParams
           ? TParamsInput
           : T['params'] extends ExtensionBlueprintDefineParams
-          ? 'Error: This blueprint uses advanced parameter types and requires you to pass parameters as using the following callback syntax: `originalFactory(defineParams => defineParams(<params>))`'
-          : T['params'],
+            ? 'Error: This blueprint uses advanced parameter types and requires you to pass parameters as using the following callback syntax: `originalFactory(defineParams => defineParams(<params>))`'
+            : T['params'],
         context?: {
           config?: T['config'];
           inputs?: ResolvedInputValueOverrides<NonNullable<T['inputs']>>;
@@ -294,9 +294,9 @@ export interface ExtensionBlueprint<
         node: AppNode;
         apis: ApiHolder;
         config: T['config'] & {
-          [key in keyof TNewExtensionConfigSchema]: StandardSchemaV1.InferOutput<
-            TNewExtensionConfigSchema[key]
-          >;
+          [
+            key in keyof TNewExtensionConfigSchema
+          ]: StandardSchemaV1.InferOutput<TNewExtensionConfigSchema[key]>;
         };
         inputs: Expand<ResolvedExtensionInputs<T['inputs'] & TExtraInputs>>;
       },

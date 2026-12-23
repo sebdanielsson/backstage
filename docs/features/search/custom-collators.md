@@ -304,9 +304,8 @@ describe('BlogPostsCollatorFactory', () => {
     );
 
     const collator = await factory.getCollator();
-    const { error, documents } = await TestPipeline.fromCollator(
-      collator,
-    ).execute();
+    const { error, documents } =
+      await TestPipeline.fromCollator(collator).execute();
 
     expect(error).toBeUndefined();
     expect(documents).toHaveLength(2);

@@ -279,8 +279,9 @@ export type TableState = {
   filters?: SelectedFilters;
 };
 
-export interface TableProps<T extends object = {}>
-  extends MaterialTableProps<T> {
+export interface TableProps<
+  T extends object = {},
+> extends MaterialTableProps<T> {
   columns: TableColumn<T>[];
   subtitle?: string;
   filters?: TableFilter[];

@@ -48,7 +48,7 @@ const ctx = (args: string[]): CliCommandContext =>
   ({
     args,
     info: { name: 'catalog validate', usage: 'backstage-cli catalog validate' },
-  } as unknown as CliCommandContext);
+  }) as unknown as CliCommandContext;
 
 const validEntityYaml = [
   'apiVersion: backstage.io/v1alpha1',

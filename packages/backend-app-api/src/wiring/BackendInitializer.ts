@@ -399,8 +399,10 @@ export class BackendInitializer {
   async #doStart(): Promise<{ result: BackendStartupResult }> {
     this.#serviceRegistry.checkForCircularDeps();
 
-    for (const { feature, source: fallbackSource } of this
-      .#registeredFeatures) {
+    for (const {
+      feature,
+      source: fallbackSource,
+    } of this.#registeredFeatures) {
       const resolvedFeature = await feature;
       const source = describeBackendFeature(resolvedFeature) ?? fallbackSource;
       this.#addFeature(validateBackendFeature(resolvedFeature, source), source);

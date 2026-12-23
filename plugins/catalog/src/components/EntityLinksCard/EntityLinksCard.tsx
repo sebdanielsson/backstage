@@ -35,7 +35,7 @@ export const EntityLinksCard = (props: EntityLinksCardProps) => {
   const { t } = useTranslationRef(catalogTranslationRef);
 
   const iconResolver = (key?: string): IconComponent =>
-    key ? app.getSystemIcon(key) ?? LanguageIcon : LanguageIcon;
+    key ? (app.getSystemIcon(key) ?? LanguageIcon) : LanguageIcon;
 
   const links = entity?.metadata?.links;
 

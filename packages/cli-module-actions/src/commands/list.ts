@@ -38,9 +38,8 @@ export default async ({ args, info }: CliCommandContext) => {
     args,
   );
 
-  const { accessToken, pluginSources, baseUrl } = await resolveAuth(
-    instanceFlag,
-  );
+  const { accessToken, pluginSources, baseUrl } =
+    await resolveAuth(instanceFlag);
 
   if (!pluginSources.length) {
     process.stderr.write(

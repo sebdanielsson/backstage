@@ -187,7 +187,7 @@ export const EntityListProvider = <EntityFilters extends DefaultEntityFilters>(
     paginationMode = props.pagination.mode ?? 'cursor';
   }
   const paginationLimit =
-    typeof props.pagination === 'object' ? props.pagination.limit ?? 20 : 20;
+    typeof props.pagination === 'object' ? (props.pagination.limit ?? 20) : 20;
 
   const {
     queryParameters,
@@ -411,15 +411,18 @@ export const EntityListProvider = <EntityFilters extends DefaultEntityFilters>(
     if (!isMounted() || Object.keys(requestedFilters).length === 0) {
       return;
     }
-    const queryParams = Object.keys(requestedFilters).reduce((params, key) => {
-      const filter = requestedFilters[key as keyof EntityFilters] as
-        | EntityFilter
-        | undefined;
-      if (filter?.toQueryValue) {
-        params[key] = filter.toQueryValue();
-      }
-      return params;
-    }, {} as Record<string, string | string[]>);
+    const queryParams = Object.keys(requestedFilters).reduce(
+      (params, key) => {
+        const filter = requestedFilters[key as keyof EntityFilters] as
+          | EntityFilter
+          | undefined;
+        if (filter?.toQueryValue) {
+          params[key] = filter.toQueryValue();
+        }
+        return params;
+      },
+      {} as Record<string, string | string[]>,
+    );
 
     const oldParams = qs.parse(location.search, {
       ignoreQueryPrefix: true,
@@ -511,7 +514,7 @@ export const EntityListProvider = <EntityFilters extends DefaultEntityFilters>(
       totalItems:
         paginationMode === 'none'
           ? entities.length
-          : totalItems ?? backendState.totalItems,
+          : (totalItems ?? backendState.totalItems),
       totalItemsLoading: paginationMode !== 'none' && totalItemsLoading,
       limit,
       offset,

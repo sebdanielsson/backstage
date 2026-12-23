@@ -32,9 +32,7 @@ import { catalogServiceRef } from '@backstage/plugin-catalog-node';
 import { DatabaseNotificationsStore } from './database';
 import { NotificationCleaner } from './service/NotificationCleaner.ts';
 
-class NotificationsProcessingExtensionPointImpl
-  implements NotificationsProcessingExtensionPoint
-{
+class NotificationsProcessingExtensionPointImpl implements NotificationsProcessingExtensionPoint {
   #processors = new Array<NotificationProcessor>();
   #recipientResolver: NotificationRecipientResolver | undefined = undefined;
 

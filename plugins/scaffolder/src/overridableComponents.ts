@@ -35,6 +35,5 @@ export type BackstageOverrides = Overrides & {
 };
 
 declare module '@backstage/theme' {
-  interface OverrideComponentNameToClassKeys
-    extends ScaffolderReactComponentsNameToClassKey {}
+  interface OverrideComponentNameToClassKeys extends ScaffolderReactComponentsNameToClassKey {}
 }

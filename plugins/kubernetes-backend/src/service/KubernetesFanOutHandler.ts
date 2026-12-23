@@ -163,8 +163,7 @@ export const ALL_OBJECTS: ObjectToFetch[] = [
   ...DEFAULT_OBJECTS,
 ];
 
-export interface KubernetesFanOutHandlerOptions
-  extends KubernetesObjectsProviderOptions {
+export interface KubernetesFanOutHandlerOptions extends KubernetesObjectsProviderOptions {
   authStrategy: AuthenticationStrategy;
 }
 
@@ -336,19 +335,16 @@ export class KubernetesFanOutHandler implements KubernetesObjectsProvider {
               result,
             ),
           )
-          .catch(
-            (e): Promise<responseWithMetrics> =>
-              e.name === 'FetchError'
-                ? Promise.resolve([
-                    {
-                      errors: [
-                        { errorType: 'FETCH_ERROR', message: e.message },
-                      ],
-                      responses: [],
-                    },
-                    [],
-                  ])
-                : Promise.reject(e),
+          .catch((e): Promise<responseWithMetrics> =>
+            e.name === 'FetchError'
+              ? Promise.resolve([
+                  {
+                    errors: [{ errorType: 'FETCH_ERROR', message: e.message }],
+                    responses: [],
+                  },
+                  [],
+                ])
+              : Promise.reject(e),
           )
           .then(r => this.toClusterObjects(clusterDetails, r));
       }),

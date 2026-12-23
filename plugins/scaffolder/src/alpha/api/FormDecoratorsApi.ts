@@ -24,9 +24,7 @@ import { formDecoratorsApiRef } from './ref';
 import { FormDecoratorBlueprint } from '@backstage/plugin-scaffolder-react/alpha';
 
 /** @public */
-export class DefaultScaffolderFormDecoratorsApi
-  implements ScaffolderFormDecoratorsApi
-{
+export class DefaultScaffolderFormDecoratorsApi implements ScaffolderFormDecoratorsApi {
   private readonly options: {
     decorators: Array<ScaffolderFormDecorator>;
   };

@@ -24,9 +24,9 @@ import {
 import Ajv from 'ajv';
 import { OperationObject, ResponseObject } from 'openapi3-ts';
 
-class DisabledResponseBodyParser
-  implements ResponseParser<JsonObject | undefined>
-{
+class DisabledResponseBodyParser implements ResponseParser<
+  JsonObject | undefined
+> {
   operation: Operation;
   constructor(operation: Operation) {
     this.operation = operation;
@@ -43,9 +43,9 @@ class DisabledResponseBodyParser
   }
 }
 
-export class ResponseBodyParser
-  implements ResponseParser<JsonObject | undefined>
-{
+export class ResponseBodyParser implements ResponseParser<
+  JsonObject | undefined
+> {
   operation: Operation;
   ajv: Ajv;
 

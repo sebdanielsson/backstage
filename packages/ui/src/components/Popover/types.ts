@@ -41,5 +41,4 @@ export type PopoverOwnProps = {
  * @public
  */
 export interface PopoverProps
-  extends Omit<AriaPopoverProps, 'children' | 'className'>,
-    PopoverOwnProps {}
+  extends Omit<AriaPopoverProps, 'children' | 'className'>, PopoverOwnProps {}

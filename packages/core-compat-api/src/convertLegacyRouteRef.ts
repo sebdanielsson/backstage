@@ -45,13 +45,14 @@ import {
  */
 export type ToNewRouteRef<
   T extends LegacyRouteRef | LegacySubRouteRef | LegacyExternalRouteRef,
-> = T extends LegacyRouteRef<infer IParams>
-  ? RouteRef<IParams>
-  : T extends LegacySubRouteRef<infer IParams>
-  ? SubRouteRef<IParams>
-  : T extends LegacyExternalRouteRef<infer IParams>
-  ? ExternalRouteRef<IParams>
-  : never;
+> =
+  T extends LegacyRouteRef<infer IParams>
+    ? RouteRef<IParams>
+    : T extends LegacySubRouteRef<infer IParams>
+      ? SubRouteRef<IParams>
+      : T extends LegacyExternalRouteRef<infer IParams>
+        ? ExternalRouteRef<IParams>
+        : never;
 
 /**
  * Converts a collection of legacy route refs to the new system.
@@ -187,7 +188,10 @@ function convertNewToOld(
       [routeRefType]: 'absolute',
       params: newRef.getParams(),
       title: newRef.getDescription(),
-    } as Omit<LegacyRouteRef, '$$routeRefType' | keyof RouteRef>) as unknown as LegacyRouteRef;
+    } as Omit<
+      LegacyRouteRef,
+      '$$routeRefType' | keyof RouteRef
+    >) as unknown as LegacyRouteRef;
   }
   if (ref.$$type === '@backstage/SubRouteRef') {
     const newRef = OpaqueSubRouteRef.toInternal(ref);
@@ -195,7 +199,10 @@ function convertNewToOld(
       [routeRefType]: 'sub',
       parent: convertLegacyRouteRef(newRef.getParent()),
       params: newRef.getParams(),
-    } as Omit<LegacySubRouteRef, '$$routeRefType' | keyof SubRouteRef>) as unknown as LegacySubRouteRef;
+    } as Omit<
+      LegacySubRouteRef,
+      '$$routeRefType' | keyof SubRouteRef
+    >) as unknown as LegacySubRouteRef;
   }
   if (ref.$$type === '@backstage/ExternalRouteRef') {
     const newRef = OpaqueExternalRouteRef.toInternal(ref);
@@ -204,7 +211,10 @@ function convertNewToOld(
       optional: true,
       params: newRef.getParams(),
       defaultTarget: newRef.getDefaultTarget(),
-    } as Omit<LegacyExternalRouteRef, '$$routeRefType' | keyof ExternalRouteRef>) as unknown as LegacyExternalRouteRef;
+    } as Omit<
+      LegacyExternalRouteRef,
+      '$$routeRefType' | keyof ExternalRouteRef
+    >) as unknown as LegacyExternalRouteRef;
   }
 
   throw new Error(

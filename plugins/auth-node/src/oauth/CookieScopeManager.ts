@@ -63,7 +63,7 @@ export class CookieScopeManager {
     const configScopes =
       typeof config?.getOptional('additionalScopes') === 'string'
         ? splitScope(config.getString('additionalScopes'))
-        : config?.getOptionalStringArray('additionalScopes') ?? [];
+        : (config?.getOptionalStringArray('additionalScopes') ?? []);
 
     const transform = authenticator?.scopes?.transform ?? defaultTransform;
     const additional = [...configScopes, ...(options.additionalScopes ?? [])];

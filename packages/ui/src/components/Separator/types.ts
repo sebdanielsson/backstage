@@ -40,6 +40,7 @@ export type SeparatorOwnProps = {
  * @public
  */
 export interface SeparatorProps
-  extends SeparatorOwnProps,
+  extends
+    SeparatorOwnProps,
     MarginProps,
     Omit<RASeparatorProps, keyof SeparatorOwnProps | 'elementType'> {}

@@ -31,18 +31,20 @@ export type ResolvedInputValueOverrides<
   },
 > = Expand<
   {
-    [KName in keyof TInputs as TInputs[KName] extends ExtensionInput<
-      any,
-      {
-        optional: infer IOptional extends boolean;
-        singleton: boolean;
-        internal?: boolean;
-      }
-    >
-      ? IOptional extends true
-        ? never
-        : KName
-      : never]: TInputs[KName] extends ExtensionInput<
+    [
+      KName in keyof TInputs as TInputs[KName] extends ExtensionInput<
+        any,
+        {
+          optional: infer IOptional extends boolean;
+          singleton: boolean;
+          internal?: boolean;
+        }
+      >
+        ? IOptional extends true
+          ? never
+          : KName
+        : never
+    ]: TInputs[KName] extends ExtensionInput<
       infer IDataRefs,
       {
         optional: boolean;
@@ -55,18 +57,20 @@ export type ResolvedInputValueOverrides<
         : Array<Iterable<ExtensionDataRefToValue<IDataRefs>>>
       : never;
   } & {
-    [KName in keyof TInputs as TInputs[KName] extends ExtensionInput<
-      any,
-      {
-        optional: infer IOptional extends boolean;
-        singleton: boolean;
-        internal?: boolean;
-      }
-    >
-      ? IOptional extends true
-        ? KName
+    [
+      KName in keyof TInputs as TInputs[KName] extends ExtensionInput<
+        any,
+        {
+          optional: infer IOptional extends boolean;
+          singleton: boolean;
+          internal?: boolean;
+        }
+      >
+        ? IOptional extends true
+          ? KName
+          : never
         : never
-      : never]?: TInputs[KName] extends ExtensionInput<
+    ]?: TInputs[KName] extends ExtensionInput<
       infer IDataRefs,
       {
         optional: boolean;

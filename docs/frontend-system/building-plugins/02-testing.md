@@ -173,9 +173,9 @@ describe('Index page', async () => {
     await expect(screen.findByText('Index page')).toBeInTheDocument();
     await expect(screen.findByText('Index page header')).toBeInTheDocument();
 
-    expect(
-      tester.query(indexPageHeader).get(headerDataRef),
-    ).toMatchObject(/* ... */);
+    expect(tester.query(indexPageHeader).get(headerDataRef)).toMatchObject(
+      /* ... */
+    );
   });
 });
 ```

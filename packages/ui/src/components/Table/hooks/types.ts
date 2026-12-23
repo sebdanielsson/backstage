@@ -45,23 +45,22 @@ export interface QueryOptions<TFilter> {
 }
 
 /** @public */
-export interface PaginationOptions
-  extends Partial<
-    Pick<
-      TablePaginationProps,
-      | 'pageSize'
-      | 'pageSizeOptions'
-      | 'onPageSizeChange'
-      | 'showFirstLastButtons'
-      | 'onFirstPage'
-      | 'onNextPage'
-      | 'onPreviousPage'
-      | 'onLastPage'
-      | 'showPageSizeOptions'
-      | 'getLabel'
-      | 'showPaginationLabel'
-    >
-  > {
+export interface PaginationOptions extends Partial<
+  Pick<
+    TablePaginationProps,
+    | 'pageSize'
+    | 'pageSizeOptions'
+    | 'onPageSizeChange'
+    | 'showFirstLastButtons'
+    | 'onFirstPage'
+    | 'onNextPage'
+    | 'onPreviousPage'
+    | 'onLastPage'
+    | 'showPageSizeOptions'
+    | 'getLabel'
+    | 'showPaginationLabel'
+  >
+> {
   /**
    * The zero-based item offset to use for the initial page.
    *
@@ -149,16 +148,20 @@ export type UseTableCompleteOptions<
   );
 
 /** @public */
-export interface UseTableOffsetOptions<T extends TableItem, TFilter = unknown>
-  extends QueryOptions<TFilter> {
+export interface UseTableOffsetOptions<
+  T extends TableItem,
+  TFilter = unknown,
+> extends QueryOptions<TFilter> {
   mode: 'offset';
   getData: (params: OffsetParams<TFilter>) => Promise<OffsetResponse<T>>;
   paginationOptions?: PaginationOptions;
 }
 
 /** @public */
-export interface UseTableCursorOptions<T extends TableItem, TFilter = unknown>
-  extends QueryOptions<TFilter> {
+export interface UseTableCursorOptions<
+  T extends TableItem,
+  TFilter = unknown,
+> extends QueryOptions<TFilter> {
   mode: 'cursor';
   getData: (params: CursorParams<TFilter>) => Promise<CursorResponse<T>>;
   paginationOptions?: Omit<

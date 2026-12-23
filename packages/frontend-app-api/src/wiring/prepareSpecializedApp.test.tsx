@@ -226,7 +226,7 @@ describe('specialized app', () => {
                       getRegisteredFlags() {
                         return flags;
                       },
-                    } as typeof featureFlagsApiRef.T),
+                    }) as typeof featureFlagsApiRef.T,
                 }),
             }),
           ],

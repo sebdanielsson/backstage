@@ -34,11 +34,12 @@ jest.mock('@backstage/plugin-scaffolder-node', () => ({
   fetchFile: jest.fn(),
 }));
 
-type FetchTemplateInput = ReturnType<
-  typeof createFetchTemplateFileAction
-> extends TemplateAction<infer U>
-  ? U
-  : never;
+type FetchTemplateInput =
+  ReturnType<typeof createFetchTemplateFileAction> extends TemplateAction<
+    infer U
+  >
+    ? U
+    : never;
 
 const mockFetchFile = fetchFile as jest.MockedFunction<typeof fetchFile>;
 

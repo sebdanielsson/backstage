@@ -49,15 +49,15 @@ import { ReactRouterV7PageRouter } from './ReactRouterV7PageRouter';
  * registry. Deriving the directory from the package rather than writing a path
  * through `node_modules` keeps it true whichever copy hoisting puts where.
  */
-const reactRouterV6 = require(require.resolve('react-router-dom', {
-  paths: [
-    path.dirname(
-      require.resolve(
-        '@backstage/frontend-adapter-react-router-v6/package.json',
+const reactRouterV6 = require(
+  require.resolve('react-router-dom', {
+    paths: [
+      path.dirname(
+        require.resolve('@backstage/frontend-adapter-react-router-v6/package.json'),
       ),
-    ),
-  ],
-})) as typeof import('react-router-dom');
+    ],
+  }),
+) as typeof import('react-router-dom');
 
 /**
  * Prove the RR v6 and RR v7 adapters coexist on the wired path (AppRouteSwitch

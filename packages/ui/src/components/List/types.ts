@@ -38,7 +38,8 @@ export type ListOwnProps<T = object> = {
  * @public
  */
 export interface ListProps<T>
-  extends ListOwnProps<T>,
+  extends
+    ListOwnProps<T>,
     Omit<ReactAriaGridListProps<T>, keyof ListOwnProps<T>> {}
 
 /**
@@ -79,7 +80,8 @@ export type ListRowOwnProps = {
  * @public
  */
 export interface ListRowProps
-  extends ListRowOwnProps,
+  extends
+    ListRowOwnProps,
     Omit<ReactAriaGridListItemProps, keyof ListRowOwnProps | 'routerOptions'> {
   /** Options passed to the router configured on BUIProvider. */
   routerOptions?: BUINavigationOptions;

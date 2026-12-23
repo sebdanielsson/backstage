@@ -42,7 +42,7 @@ const WebLink = ({
 export const LinksGroup = ({ links }: { links?: EntityLink[] }) => {
   const app = useApp();
   const iconResolver = (key?: string): IconComponent =>
-    key ? app.getSystemIcon(key) ?? LanguageIcon : LanguageIcon;
+    key ? (app.getSystemIcon(key) ?? LanguageIcon) : LanguageIcon;
 
   if (links === undefined) {
     return null;

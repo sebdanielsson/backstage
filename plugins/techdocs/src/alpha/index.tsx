@@ -116,9 +116,8 @@ export const techDocsSearchResultListItemExtension =
         icon: <DocsIcon />,
         predicate: result => result.type === 'techdocs',
         component: async () => {
-          const { TechDocsSearchResultListItem } = await import(
-            '../search/components/TechDocsSearchResultListItem'
-          );
+          const { TechDocsSearchResultListItem } =
+            await import('../search/components/TechDocsSearchResultListItem');
           return props => (
             <TechDocsSearchResultListItem {...props} {...config} />
           );
@@ -187,9 +186,8 @@ const techDocsReaderPage = PageBlueprint.makeWithOverrides({
           output.get(AddonBlueprint.dataRefs.addon),
         );
         const addonOptions = [...apiAddons, ...directAddons];
-        const { TechDocsReaderPage } = await import(
-          './components/TechDocsReaderPage'
-        );
+        const { TechDocsReaderPage } =
+          await import('./components/TechDocsReaderPage');
         return (
           <TechDocsReaderPage
             addonOptions={addonOptions}

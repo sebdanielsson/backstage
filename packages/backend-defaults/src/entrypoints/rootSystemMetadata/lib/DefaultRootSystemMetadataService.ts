@@ -32,9 +32,7 @@ function getPlugins(config: Config): string[] {
 /**
  * @public
  */
-export class DefaultRootSystemMetadataService
-  implements RootSystemMetadataService
-{
+export class DefaultRootSystemMetadataService implements RootSystemMetadataService {
   #plugins: string[];
   #instanceMetadata: RootInstanceMetadataService;
   constructor(options: {

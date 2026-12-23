@@ -34,7 +34,8 @@ export type GridOwnProps = {
 
 /** @public */
 export interface GridProps
-  extends SpaceProps,
+  extends
+    SpaceProps,
     FlexItemProps,
     GridOwnProps,
     Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -52,8 +53,7 @@ export type GridItemOwnProps = {
 
 /** @public */
 export interface GridItemProps
-  extends GridItemOwnProps,
-    Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  extends GridItemOwnProps, Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   colSpan?: Responsive<Columns>;
   colEnd?: Responsive<Columns>;
   colStart?: Responsive<Columns>;

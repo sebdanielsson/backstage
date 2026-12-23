@@ -192,10 +192,13 @@ export class PermissionClient implements PermissionEvaluator {
       options,
     );
 
-    const responsesById = parsedResponse.items.reduce((acc, r) => {
-      acc[r.id] = r;
-      return acc;
-    }, {} as Record<string, z.infer<typeof itemSchema>>);
+    const responsesById = parsedResponse.items.reduce(
+      (acc, r) => {
+        acc[r.id] = r;
+        return acc;
+      },
+      {} as Record<string, z.infer<typeof itemSchema>>,
+    );
 
     return request.items.map(query => responsesById[query.id]);
   }
@@ -233,10 +236,13 @@ export class PermissionClient implements PermissionEvaluator {
       options,
     );
 
-    const responsesById = parsedResponse.items.reduce((acc, r) => {
-      acc[r.id] = r;
-      return acc;
-    }, {} as Record<string, (typeof parsedResponse)['items'][number]>);
+    const responsesById = parsedResponse.items.reduce(
+      (acc, r) => {
+        acc[r.id] = r;
+        return acc;
+      },
+      {} as Record<string, (typeof parsedResponse)['items'][number]>,
+    );
 
     return queries.map(query => {
       const { id } = request[query.permission.name];

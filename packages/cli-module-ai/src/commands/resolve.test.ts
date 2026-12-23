@@ -33,7 +33,7 @@ const ctx = (args: string[]): CliCommandContext =>
   ({
     args,
     info: { name: 'ai resolve', usage: 'backstage-cli ai resolve' },
-  } as unknown as CliCommandContext);
+  }) as unknown as CliCommandContext;
 
 const result = {
   context: {

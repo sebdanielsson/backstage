@@ -115,16 +115,16 @@ export type AppErrorTypes = {
 /**
  * @public
  */
-export type AppError =
-  keyof AppErrorTypes extends infer ICode extends keyof AppErrorTypes
-    ? ICode extends any
-      ? {
-          code: ICode;
-          message: string;
-          context: AppErrorTypes[ICode]['context'];
-        }
-      : never
-    : never;
+export type AppError = keyof AppErrorTypes extends infer ICode extends
+  keyof AppErrorTypes
+  ? ICode extends any
+    ? {
+        code: ICode;
+        message: string;
+        context: AppErrorTypes[ICode]['context'];
+      }
+    : never
+  : never;
 
 /** @internal */
 export interface ErrorCollector<TContext extends {} = {}> {

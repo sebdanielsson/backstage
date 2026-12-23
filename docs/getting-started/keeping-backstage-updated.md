@@ -31,6 +31,7 @@ The reason for bumping all `@backstage` packages at once is to maintain the
 dependencies that they have between each other.
 
 <a name="plugin"></a>
+
 :::tip
 
 To make the version bump process even easier and more streamlined we highly recommend using the [Backstage yarn plugin](#managing-package-versions-with-the-backstage-yarn-plugin)

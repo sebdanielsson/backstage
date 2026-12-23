@@ -75,7 +75,7 @@ function readCredentialsPolicy(
   config: string | ProxyConfig,
 ): CredentialsPolicy {
   const credentialsPolicy =
-    typeof config === 'string' ? 'require' : config.credentials ?? 'require';
+    typeof config === 'string' ? 'require' : (config.credentials ?? 'require');
   const credentialsPolicyCandidates: CredentialsPolicy[] = [
     'require',
     'forward',

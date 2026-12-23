@@ -760,7 +760,7 @@ describe('mockApis', () => {
           ({
             ready: true,
             t: () => 'b',
-          } as any),
+          }) as any,
       });
       const result = notEmpty.getTranslation(ref);
       if (!result.ready) {

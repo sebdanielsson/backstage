@@ -42,13 +42,13 @@ describe('IncrementalIngestionEngine - Burst Length', () => {
       createMark: jest.fn().mockResolvedValue(undefined),
       createMarkEntities: jest.fn().mockResolvedValue(undefined),
       computeRemoved: jest.fn().mockResolvedValue({ total: 0, removed: [] }),
-    } as any);
+    }) as any;
 
   const createMockConnection = () =>
     ({
       applyMutation: jest.fn().mockResolvedValue(undefined),
       refresh: jest.fn().mockResolvedValue(undefined),
-    } as any);
+    }) as any;
 
   const createMockLogger = () =>
     ({
@@ -57,7 +57,7 @@ describe('IncrementalIngestionEngine - Burst Length', () => {
       error: jest.fn(),
       warn: jest.fn(),
       child: jest.fn().mockReturnThis(),
-    } as any);
+    }) as any;
 
   afterEach(() => {
     jest.restoreAllMocks();

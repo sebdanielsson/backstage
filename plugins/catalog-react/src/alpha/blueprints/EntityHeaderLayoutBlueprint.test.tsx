@@ -27,13 +27,12 @@ describe('EntityHeaderLayoutBlueprint', () => {
     const extension = EntityHeaderLayoutBlueprint.make({
       name: 'test',
       params: {
-        loader: async () => props =>
-          (
-            <div>
-              <span>{props.tabs.map(tab => tab.label).join(',')}</span>
-              <span>{props.activeTabId}</span>
-            </div>
-          ),
+        loader: async () => props => (
+          <div>
+            <span>{props.tabs.map(tab => tab.label).join(',')}</span>
+            <span>{props.activeTabId}</span>
+          </div>
+        ),
       },
     });
     const Component = createExtensionTester(extension).get(

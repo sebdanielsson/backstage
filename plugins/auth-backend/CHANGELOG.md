@@ -1126,9 +1126,8 @@
   Can be replaced with the following:
 
   ```ts
-  const { ownershipEntityRefs: ent } = await ctx.resolveOwnershipEntityRefs(
-    entity,
-  );
+  const { ownershipEntityRefs: ent } =
+    await ctx.resolveOwnershipEntityRefs(entity);
   ```
 
 - Updated dependencies
@@ -1214,9 +1213,8 @@
   Can be replaced with the following:
 
   ```ts
-  const { ownershipEntityRefs: ent } = await ctx.resolveOwnershipEntityRefs(
-    entity,
-  );
+  const { ownershipEntityRefs: ent } =
+    await ctx.resolveOwnershipEntityRefs(entity);
   ```
 
 - Updated dependencies

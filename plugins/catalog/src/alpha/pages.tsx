@@ -77,9 +77,8 @@ export const catalogPage = PageBlueprint.makeWithOverrides({
       icon: <CategoryIcon fontSize="inherit" />,
       title: catalogTranslationRef('page.title'),
       loader: async () => {
-        const { NfsDefaultCatalogPage } = await import(
-          '../components/CatalogPage/DefaultCatalogPage'
-        );
+        const { NfsDefaultCatalogPage } =
+          await import('../components/CatalogPage/DefaultCatalogPage');
         const filters = inputs.filters.map(filter =>
           filter.get(coreExtensionData.reactElement),
         );
@@ -182,9 +181,8 @@ export const catalogEntityPage = PageBlueprint.makeWithOverrides({
       // `core-compat-api` package.
       routeRef: convertLegacyRouteRef(entityRouteRef), // READ THE ABOVE
       loader: async () => {
-        const { CatalogEntityPage } = await import(
-          './components/CatalogEntityPage'
-        );
+        const { CatalogEntityPage } =
+          await import('./components/CatalogEntityPage');
 
         const menuItems = inputs.contextMenuItems.map(item => ({
           data: item.get(EntityContextMenuItemBlueprint.dataRefs.data),

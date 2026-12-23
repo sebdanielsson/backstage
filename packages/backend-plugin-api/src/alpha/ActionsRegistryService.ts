@@ -109,8 +109,8 @@ export type ActionsRegistrySchemas =
 type InferSchemaOutput<T> = T extends StandardSchemaV1
   ? StandardSchemaV1.InferOutput<T>
   : T extends ((zod: typeof z) => infer TSchema extends AnyZodObject)
-  ? z.infer<TSchema>
-  : undefined;
+    ? z.infer<TSchema>
+    : undefined;
 
 /** @ignore */
 type InferSchemaInput<T> = T extends StandardSchemaV1

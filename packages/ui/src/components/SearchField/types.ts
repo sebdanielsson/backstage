@@ -51,5 +51,6 @@ export type SearchFieldOwnProps = {
 
 /** @public */
 export interface SearchFieldProps
-  extends Omit<AriaSearchFieldProps, 'className' | 'description'>,
+  extends
+    Omit<AriaSearchFieldProps, 'className' | 'description'>,
     SearchFieldOwnProps {}

@@ -37,6 +37,7 @@ export const NotFoundErrorPage =
  */
 export const ErrorDisplay = createSwappableComponent<ErrorDisplayProps>({
   id: 'core-error-display',
-  loader: () => props =>
-    <div data-testid="core-error-display">{props.error.message}</div>,
+  loader: () => props => (
+    <div data-testid="core-error-display">{props.error.message}</div>
+  ),
 });

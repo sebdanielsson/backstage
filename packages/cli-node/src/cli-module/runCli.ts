@@ -192,28 +192,26 @@ function createHelpOptions(options: {
             { title: 'Commands:', rows: commandRows },
           ]
             .filter(section => section.rows.length > 0)
-            .map(
-              ({ title, rows }): HelpNode => ({
-                type: 'section',
-                data: {
-                  title,
-                  indentBody: 0,
-                  body: {
-                    type: 'table',
-                    data: {
-                      tableData: rows,
-                      tableOptions: [
-                        {
-                          width: 'content-width',
-                          paddingLeft: 2,
-                          paddingRight: 8,
-                        },
-                      ],
-                    },
+            .map(({ title, rows }): HelpNode => ({
+              type: 'section',
+              data: {
+                title,
+                indentBody: 0,
+                body: {
+                  type: 'table',
+                  data: {
+                    tableData: rows,
+                    tableOptions: [
+                      {
+                        width: 'content-width',
+                        paddingLeft: 2,
+                        paddingRight: 8,
+                      },
+                    ],
                   },
                 },
-              }),
-            );
+              },
+            }));
         }),
       );
     },

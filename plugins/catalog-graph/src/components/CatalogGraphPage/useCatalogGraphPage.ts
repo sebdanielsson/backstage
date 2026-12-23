@@ -94,7 +94,7 @@ export function useCatalogGraphPage({
     () =>
       (Array.isArray(query.rootEntityRefs)
         ? query.rootEntityRefs
-        : initialState?.rootEntityRefs ?? []
+        : (initialState?.rootEntityRefs ?? [])
       ).map(r => parseEntityRef(r)),
     [initialState?.rootEntityRefs, query.rootEntityRefs],
   );
@@ -127,7 +127,7 @@ export function useCatalogGraphPage({
   const [maxDepth, setMaxDepth] = useState<number>(() =>
     typeof query.maxDepth === 'string'
       ? parseMaxDepth(query.maxDepth)
-      : initialState?.maxDepth ?? Number.POSITIVE_INFINITY,
+      : (initialState?.maxDepth ?? Number.POSITIVE_INFINITY),
   );
 
   const [selectedRelations, setSelectedRelations] = useState<
@@ -148,31 +148,31 @@ export function useCatalogGraphPage({
   const [unidirectional, setUnidirectional] = useState<boolean>(() =>
     typeof query.unidirectional === 'string'
       ? query.unidirectional === 'true'
-      : initialState?.unidirectional ?? true,
+      : (initialState?.unidirectional ?? true),
   );
 
   const [mergeRelations, setMergeRelations] = useState<boolean>(() =>
     typeof query.mergeRelations === 'string'
       ? query.mergeRelations === 'true'
-      : initialState?.mergeRelations ?? true,
+      : (initialState?.mergeRelations ?? true),
   );
 
   const [direction, setDirection] = useState<Direction>(() =>
     typeof query.direction === 'string'
       ? query.direction
-      : initialState?.direction ?? Direction.LEFT_RIGHT,
+      : (initialState?.direction ?? Direction.LEFT_RIGHT),
   );
 
   const [curve, setCurve] = useState<'curveStepBefore' | 'curveMonotoneX'>(() =>
     typeof query.curve === 'string'
       ? query.curve
-      : initialState?.curve ?? 'curveMonotoneX',
+      : (initialState?.curve ?? 'curveMonotoneX'),
   );
 
   const [showFilters, setShowFilters] = useState<boolean>(() =>
     typeof query.showFilters === 'string'
       ? query.showFilters === 'true'
-      : initialState?.showFilters ?? true,
+      : (initialState?.showFilters ?? true),
   );
 
   const toggleShowFilters = useCallback(

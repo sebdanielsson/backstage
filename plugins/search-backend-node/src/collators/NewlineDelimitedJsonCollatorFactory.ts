@@ -62,9 +62,7 @@ export type NewlineDelimitedJsonCollatorFactoryOptions = {
  *
  * @public
  */
-export class NewlineDelimitedJsonCollatorFactory
-  implements DocumentCollatorFactory
-{
+export class NewlineDelimitedJsonCollatorFactory implements DocumentCollatorFactory {
   readonly type: string;
 
   public readonly visibilityPermission: Permission | undefined;

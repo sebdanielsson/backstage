@@ -84,9 +84,7 @@ function addProcessorAttributes(
   );
 }
 
-export class DefaultCatalogProcessingOrchestrator
-  implements CatalogProcessingOrchestrator
-{
+export class DefaultCatalogProcessingOrchestrator implements CatalogProcessingOrchestrator {
   private readonly options: {
     processors: CatalogProcessor[];
     integrations: ScmIntegrationRegistry;

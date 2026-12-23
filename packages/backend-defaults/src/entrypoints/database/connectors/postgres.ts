@@ -867,9 +867,8 @@ export function computePgPluginConfig(
     config.getOptional(`${pluginPath(pluginId)}.connection`),
   );
 
-  (
-    baseConnection as Knex.PgConnectionConfig
-  ).application_name ||= `backstage_plugin_${pluginId}`;
+  (baseConnection as Knex.PgConnectionConfig).application_name ||=
+    `backstage_plugin_${pluginId}`;
 
   const connection = {
     // Include base connection if client type has not been overridden

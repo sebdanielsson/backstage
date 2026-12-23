@@ -263,18 +263,16 @@ export async function createConfig(
           ),
           // This allows for conditional imports of react-dom/client, since there's no way
           // to check for presence of it in source code without module resolution errors.
-          'process.env.HAS_REACT_DOM_CLIENT': JSON.stringify(
-            hasReactDomClient(),
-          ),
+          'process.env.HAS_REACT_DOM_CLIENT':
+            JSON.stringify(hasReactDomClient()),
         })
       : new bundler.DefinePlugin({
           'process.env.BUILD_INFO': JSON.stringify(buildInfo),
           'process.env.APP_CONFIG': JSON.stringify([]), // Inject via index.html instead
           // This allows for conditional imports of react-dom/client, since there's no way
           // to check for presence of it in source code without module resolution errors.
-          'process.env.HAS_REACT_DOM_CLIENT': JSON.stringify(
-            hasReactDomClient(),
-          ),
+          'process.env.HAS_REACT_DOM_CLIENT':
+            JSON.stringify(hasReactDomClient()),
         }),
   );
 

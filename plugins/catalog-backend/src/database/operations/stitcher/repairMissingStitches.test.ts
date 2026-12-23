@@ -104,9 +104,8 @@ describe.each(databases.eachSupportedId())(
         failure_count: 3,
       });
       const [existingRequest] = await readQueue(knex);
-      const finalBefore = await knex<DbFinalEntitiesRow>(
-        'final_entities',
-      ).orderBy('entity_ref');
+      const finalBefore =
+        await knex<DbFinalEntitiesRow>('final_entities').orderBy('entity_ref');
       const logger = mockServices.logger.mock();
       const repair = createMissingStitchRepair({
         knex,

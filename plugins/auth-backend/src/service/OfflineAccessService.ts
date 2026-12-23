@@ -298,9 +298,8 @@ export class OfflineAccessService {
       }
 
       try {
-        ({ ownershipEntityRefs } = await this.#resolveOwnershipEntityRefs(
-          entity,
-        ));
+        ({ ownershipEntityRefs } =
+          await this.#resolveOwnershipEntityRefs(entity));
       } catch (error) {
         this.#logger.warn(
           `Failed to resolve ownership for ${session.userEntityRef}, rejecting refresh`,

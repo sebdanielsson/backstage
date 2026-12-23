@@ -47,7 +47,8 @@ export type BoxUtilityProps = {
 
 /** @public */
 export interface BoxProps
-  extends SpaceProps,
+  extends
+    SpaceProps,
     FlexItemProps,
     BoxOwnProps,
     BoxUtilityProps,

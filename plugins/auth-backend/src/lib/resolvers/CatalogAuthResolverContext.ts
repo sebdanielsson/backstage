@@ -204,9 +204,8 @@ export class CatalogAuthResolverContext implements AuthResolverContext {
     try {
       const { entity } = await this.findCatalogUser(query);
 
-      const { ownershipEntityRefs } = await this.resolveOwnershipEntityRefs(
-        entity,
-      );
+      const { ownershipEntityRefs } =
+        await this.resolveOwnershipEntityRefs(entity);
 
       return await this.issueToken({
         claims: {

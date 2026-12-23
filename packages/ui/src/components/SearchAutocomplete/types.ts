@@ -98,7 +98,8 @@ export type SearchAutocompleteItemOwnProps = {
 
 /** @public */
 export interface SearchAutocompleteItemProps
-  extends SearchAutocompleteItemOwnProps,
+  extends
+    SearchAutocompleteItemOwnProps,
     Omit<
       AriaListBoxItemProps,
       keyof SearchAutocompleteItemOwnProps | 'render' | 'routerOptions'

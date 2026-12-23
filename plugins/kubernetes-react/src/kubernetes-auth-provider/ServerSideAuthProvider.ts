@@ -22,9 +22,7 @@ import { KubernetesRequestBody } from '@backstage/plugin-kubernetes-common';
  *
  * @public
  */
-export class ServerSideKubernetesAuthProvider
-  implements KubernetesAuthProvider
-{
+export class ServerSideKubernetesAuthProvider implements KubernetesAuthProvider {
   async decorateRequestBodyForAuth(
     requestBody: KubernetesRequestBody,
   ): Promise<KubernetesRequestBody> {

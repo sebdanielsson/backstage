@@ -31,9 +31,8 @@ import type {
  * @public
  */
 export type ConfiguredConnection<
-  T extends
-    | ConnectionTypeDefinition
-    | ConnectionType = ConnectionTypeDefinition,
+  T extends ConnectionTypeDefinition | ConnectionType =
+    ConnectionTypeDefinition,
 > = ReturnType<LookupConnectionType<T>['configSchema']['parse']> & {
   type: LookupConnectionType<T>['type'];
   title?: string;

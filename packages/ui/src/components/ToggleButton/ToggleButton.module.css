@@ -32,8 +32,11 @@
     line-height: 1.15;
     padding: 0 var(--bui-space-2);
     cursor: pointer;
-    transition: background-color 150ms ease, box-shadow 150ms ease,
-      color 150ms ease, transform 100ms ease;
+    transition:
+      background-color 150ms ease,
+      box-shadow 150ms ease,
+      color 150ms ease,
+      transform 100ms ease;
 
     &[data-selected],
     &[data-pressed] {

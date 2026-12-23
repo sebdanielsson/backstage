@@ -74,7 +74,7 @@ describe('useInitialRedirect', () => {
 describe('getSecondarySidebarRightOffset', () => {
   const createContainer = (right: number) => {
     const container = document.createElement('div');
-    container.getBoundingClientRect = () => ({ right } as DOMRect);
+    container.getBoundingClientRect = () => ({ right }) as DOMRect;
     return container;
   };
 

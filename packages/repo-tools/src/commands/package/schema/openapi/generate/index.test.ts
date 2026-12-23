@@ -23,7 +23,7 @@ jest.mock(
     ({
       ...jest.requireActual('lodash'),
       debounce: (fn: any) => fn,
-    } as any as typeof import('lodash')),
+    }) as any as typeof import('lodash'),
 );
 
 describe('generateOpenApiSchema', () => {

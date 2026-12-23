@@ -50,7 +50,7 @@ export function useEntityTypeFilter(): {
   const [selectedTypes, setSelectedTypes] = useState(
     flattenedQueryTypes.length
       ? flattenedQueryTypes
-      : typeFilter?.getTypes() ?? [],
+      : (typeFilter?.getTypes() ?? []),
   );
 
   // Set selected types on query parameter updates; this happens at initial page load and from

@@ -27,5 +27,6 @@ export type SkeletonOwnProps = {
 
 /** @public */
 export interface SkeletonProps
-  extends Omit<ComponentProps<'div'>, 'children' | 'className' | 'style'>,
+  extends
+    Omit<ComponentProps<'div'>, 'children' | 'className' | 'style'>,
     SkeletonOwnProps {}

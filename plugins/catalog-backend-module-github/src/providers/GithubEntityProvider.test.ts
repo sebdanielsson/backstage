@@ -39,10 +39,10 @@ import {
 type PartialDeep<T> = T extends (...args: unknown[]) => unknown
   ? T
   : T extends Array<infer U>
-  ? Array<PartialDeep<U>>
-  : T extends object
-  ? { [K in keyof T]?: PartialDeep<T[K]> }
-  : T;
+    ? Array<PartialDeep<U>>
+    : T extends object
+      ? { [K in keyof T]?: PartialDeep<T[K]> }
+      : T;
 
 jest.mock('../lib/github', () => {
   return {

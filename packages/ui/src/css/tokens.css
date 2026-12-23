@@ -20,8 +20,9 @@
   [data-theme-mode='light'] {
     /* Font families */
     --bui-font-regular: system-ui;
-    --bui-font-monospace: ui-monospace, 'Menlo', 'Monaco', 'Consolas',
-      'Liberation Mono', 'Courier New', monospace;
+    --bui-font-monospace:
+      ui-monospace, 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono',
+      'Courier New', monospace;
 
     /* Font weights */
     --bui-font-weight-regular: 400;
@@ -203,8 +204,8 @@
     --bui-border-danger: #f87a7a;
     --bui-border-warning: #e36d05;
     --bui-border-success: #53db83;
-    --bui-shadow: 0 10px 15px -3px rgba(0 0 0 / 0.1),
-      0 4px 6px -4px rgba(0 0 0 / 0.1);
+    --bui-shadow:
+      0 10px 15px -3px rgba(0 0 0 / 0.1), 0 4px 6px -4px rgba(0 0 0 / 0.1);
   }
 
   /* Dark theme tokens */

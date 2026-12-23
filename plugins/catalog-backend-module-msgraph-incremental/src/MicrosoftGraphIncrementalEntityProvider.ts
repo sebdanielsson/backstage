@@ -174,9 +174,10 @@ export interface MicrosoftGraphIncrementalEntityProviderOptions {
  *
  * @public
  */
-export class MicrosoftGraphIncrementalEntityProvider
-  implements IncrementalEntityProvider<MSGraphCursor, MSGraphContext>
-{
+export class MicrosoftGraphIncrementalEntityProvider implements IncrementalEntityProvider<
+  MSGraphCursor,
+  MSGraphContext
+> {
   /**
    * Create one provider instance per provider entry in
    * `catalog.providers.microsoftGraphOrg`.

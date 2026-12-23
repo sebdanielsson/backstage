@@ -59,7 +59,7 @@ export const createAzureTransport = async (config: Config) => {
         plainText:
           typeof mail.data.text === 'string'
             ? mail.data.text
-            : mail.data.text?.toString('utf-8') ?? 'No content',
+            : (mail.data.text?.toString('utf-8') ?? 'No content'),
       };
 
       const emailMessage: EmailMessage = {

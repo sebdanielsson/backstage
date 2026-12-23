@@ -30,11 +30,12 @@ import { createMockDirectory } from '@backstage/backend-test-utils';
 import { createMockActionContext } from '@backstage/plugin-scaffolder-node-test-utils';
 import { DELETE_FILE } from 'octokit-plugin-create-pull-request';
 
-type GithubPullRequestActionInput = ReturnType<
-  typeof createPublishGithubPullRequestAction
-> extends TemplateAction<infer U, any, any>
-  ? U
-  : never;
+type GithubPullRequestActionInput =
+  ReturnType<
+    typeof createPublishGithubPullRequestAction
+  > extends TemplateAction<infer U, any, any>
+    ? U
+    : never;
 
 describe('createPublishGithubPullRequestAction', () => {
   let instance: TemplateAction<GithubPullRequestActionInput, any, any>;

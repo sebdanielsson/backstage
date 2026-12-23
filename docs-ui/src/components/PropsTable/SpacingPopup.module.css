@@ -36,7 +36,9 @@
   background: var(--bg);
   color: var(--primary);
   outline: none;
-  transition: transform 200ms, opacity 200ms;
+  transition:
+    transform 200ms,
+    opacity 200ms;
   padding: 1rem;
   margin-top: 6px;
   max-width: 400px;

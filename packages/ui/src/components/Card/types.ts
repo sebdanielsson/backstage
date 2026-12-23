@@ -102,8 +102,7 @@ export type CardHeaderOwnProps = {
  * @public
  */
 export interface CardHeaderProps
-  extends CardHeaderOwnProps,
-    React.HTMLAttributes<HTMLDivElement> {}
+  extends CardHeaderOwnProps, React.HTMLAttributes<HTMLDivElement> {}
 
 /** @public */
 export type CardBodyOwnProps = {
@@ -117,8 +116,7 @@ export type CardBodyOwnProps = {
  * @public
  */
 export interface CardBodyProps
-  extends CardBodyOwnProps,
-    React.HTMLAttributes<HTMLDivElement> {}
+  extends CardBodyOwnProps, React.HTMLAttributes<HTMLDivElement> {}
 
 /** @public */
 export type CardFooterOwnProps = {
@@ -132,5 +130,4 @@ export type CardFooterOwnProps = {
  * @public
  */
 export interface CardFooterProps
-  extends CardFooterOwnProps,
-    React.HTMLAttributes<HTMLDivElement> {}
+  extends CardFooterOwnProps, React.HTMLAttributes<HTMLDivElement> {}

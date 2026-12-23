@@ -20,9 +20,9 @@ import { ValidateFunction } from 'ajv';
 import { OperationError, OperationParsingError } from './errors';
 import { RequestBodyObject, SchemaObject } from 'openapi3-ts';
 
-class DisabledRequestBodyParser
-  implements RequestParser<JsonObject | undefined>
-{
+class DisabledRequestBodyParser implements RequestParser<
+  JsonObject | undefined
+> {
   operation: Operation;
   constructor(operation: Operation) {
     this.operation = operation;
@@ -38,9 +38,9 @@ class DisabledRequestBodyParser
     return undefined;
   }
 }
-export class RequestBodyParser
-  implements RequestParser<JsonObject | undefined>
-{
+export class RequestBodyParser implements RequestParser<
+  JsonObject | undefined
+> {
   operation: Operation;
   disabled: boolean = false;
   validate!: ValidateFunction;

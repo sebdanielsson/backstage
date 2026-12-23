@@ -288,7 +288,7 @@ describe('Header tabs overflow', () => {
     HTMLElement.prototype.scrollBy = scrollBy;
     let reduceMotion = false;
     window.matchMedia = () =>
-      ({ matches: reduceMotion } as unknown as MediaQueryList);
+      ({ matches: reduceMotion }) as unknown as MediaQueryList;
 
     try {
       const { container } = renderHeader({

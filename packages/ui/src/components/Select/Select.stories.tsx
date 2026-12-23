@@ -385,9 +385,8 @@ export const ServerBackedNonSearchableOptions = meta.story({
       { timeout: 5_000 },
     );
 
-    const stabilizedRequestCount = await waitForRequestCountToStabilize(
-      requestCount,
-    );
+    const stabilizedRequestCount =
+      await waitForRequestCountToStabilize(requestCount);
 
     expect(stabilizedRequestCount).toBeLessThan(
       paginatedServerOptions.length / paginationServerPageSize,
@@ -445,9 +444,8 @@ export const ServerBackedOptions = meta.story({
       { timeout: 5_000 },
     );
 
-    const stabilizedRequestCount = await waitForRequestCountToStabilize(
-      requestCount,
-    );
+    const stabilizedRequestCount =
+      await waitForRequestCountToStabilize(requestCount);
 
     expect(stabilizedRequestCount).toBeLessThan(
       paginatedServerOptions.length / paginationServerPageSize,

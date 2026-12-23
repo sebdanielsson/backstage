@@ -30,7 +30,9 @@
     flex-direction: column;
     /* fixes FF gap */
     transform: translate3d(0, 0, 0);
-    transition: transform 200ms, opacity 200ms;
+    transition:
+      transform 200ms,
+      opacity 200ms;
 
     &[data-entering],
     &[data-exiting] {

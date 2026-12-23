@@ -224,7 +224,9 @@
     border-radius: var(--bui-radius-2);
     color: var(--bui-fg-secondary);
     cursor: pointer;
-    transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+    transition:
+      background-color 0.15s ease-in-out,
+      color 0.15s ease-in-out;
 
     &[data-hovered] {
       background-color: var(--bui-bg-neutral-2);

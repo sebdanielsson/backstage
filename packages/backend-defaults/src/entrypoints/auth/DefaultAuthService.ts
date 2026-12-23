@@ -199,9 +199,8 @@ export class DefaultAuthService implements AuthService {
         if (!token) {
           throw new Error('User credentials is unexpectedly missing token');
         }
-        const onBehalfOf = await this.userTokenHandler.createLimitedUserToken(
-          token,
-        );
+        const onBehalfOf =
+          await this.userTokenHandler.createLimitedUserToken(token);
         return this.pluginTokenHandler.issueToken({
           pluginId: this.pluginId,
           targetPluginId,

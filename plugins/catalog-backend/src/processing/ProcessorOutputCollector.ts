@@ -143,7 +143,7 @@ export class ProcessorOutputCollector {
       };
 
       const locationKey =
-        i.locationKey === undefined ? location : i.locationKey ?? undefined;
+        i.locationKey === undefined ? location : (i.locationKey ?? undefined);
       this.deferredEntities.push({ entity, locationKey });
     } else if (i.type === 'location') {
       const entity = locationSpecToLocationEntity({

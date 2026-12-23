@@ -69,8 +69,10 @@ const useStyles = makeStyles((theme: Theme) => ({
  * @remarks
  * `<NodeData>` and `<EdgeData>` are useful when rendering custom or edge labels
  */
-export interface DependencyGraphProps<NodeData, EdgeData>
-  extends SVGProps<SVGSVGElement> {
+export interface DependencyGraphProps<
+  NodeData,
+  EdgeData,
+> extends SVGProps<SVGSVGElement> {
   /**
    * Edges of graph
    */

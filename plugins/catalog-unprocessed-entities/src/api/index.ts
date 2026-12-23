@@ -45,8 +45,7 @@ export type CatalogUnprocessedEntitiesApiResponse =
  * @public
  * @deprecated Use the type imported from `@backstage/plugin-catalog-unprocessed-entities-common` instead.
  */
-export interface CatalogUnprocessedEntitiesApi
-  extends CommonCatalogUnprocessedEntitiesApi {}
+export interface CatalogUnprocessedEntitiesApi extends CommonCatalogUnprocessedEntitiesApi {}
 
 /**
  * Default API implementation for the Catalog Unprocessed Entities plugin

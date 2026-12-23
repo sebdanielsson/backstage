@@ -28,5 +28,4 @@ export interface SliderOwnProps {
 
 /** @public */
 export interface SliderProps<T extends number | number[]>
-  extends Omit<AriaSliderProps<T>, 'children' | 'className'>,
-    SliderOwnProps {}
+  extends Omit<AriaSliderProps<T>, 'children' | 'className'>, SliderOwnProps {}

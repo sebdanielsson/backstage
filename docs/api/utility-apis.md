@@ -176,9 +176,7 @@ Supplying APIs to the app works just like for plugins:
 
 ```ts
 const app = createApp({
-  apis: [
-    /* ApiFactories */
-  ],
+  apis: [/* ApiFactories */],
   // ... other options
 });
 ```

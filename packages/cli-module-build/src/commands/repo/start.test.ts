@@ -29,7 +29,7 @@ jest.mock('@backstage/cli-node/alpha', () => ({
   detectPackageManager: async () =>
     ({
       getCommandHint: (args: string[]) => ['yarn', ...args].join(' '),
-    } as Partial<PackageManager> as PackageManager),
+    }) as Partial<PackageManager> as PackageManager,
 }));
 
 overrideTargetPaths('/root');

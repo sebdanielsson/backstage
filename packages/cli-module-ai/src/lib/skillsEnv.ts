@@ -34,7 +34,7 @@ export const HOST_TOKEN_VARIABLES = [
 export function keepsTokensFromHost(env: Record<string, string>): boolean {
   return Boolean(
     env.GH_HOST &&
-      env.GH_HOST.toLowerCase() !== process.env.GH_HOST?.trim().toLowerCase(),
+    env.GH_HOST.toLowerCase() !== process.env.GH_HOST?.trim().toLowerCase(),
   );
 }
 

@@ -98,9 +98,11 @@ type PluralKeys<TMessages extends { [key in string]: string }> = {
  * @ignore
  */
 type CollapsedMessages<TMessages extends { [key in string]: string }> = {
-  [key in keyof TMessages as key extends `${infer K}_${TranslationPlural}`
-    ? K
-    : key]: TMessages[key];
+  [
+    key in keyof TMessages as key extends `${infer K}_${TranslationPlural}`
+      ? K
+      : key
+  ]: TMessages[key];
 };
 
 /**
@@ -111,8 +113,8 @@ type CollapsedMessages<TMessages extends { [key in string]: string }> = {
 type Trim<T> = T extends ` ${infer U}`
   ? Trim<U>
   : T extends `${infer U} `
-  ? Trim<U>
-  : T;
+    ? Trim<U>
+    : T;
 
 /**
  * Extracts the key and format from a replacement string.
@@ -146,9 +148,9 @@ type ExtractFormat<Replacement extends string> =
  * @ignore
  */
 type ExpandKeys<TMap extends {}> = {
-  [Key in keyof TMap as Key extends `${infer Prefix}.${string}`
-    ? Prefix
-    : Key]: Key extends `${string}.${infer Rest}`
+  [
+    Key in keyof TMap as Key extends `${infer Prefix}.${string}` ? Prefix : Key
+  ]: Key extends `${string}.${infer Rest}`
     ? ExpandKeys<{ [key in Rest]: TMap[Key] }>
     : TMap[Key];
 };
@@ -177,8 +179,8 @@ type ReplaceOptionsFromFormats<TFormats extends {}, TValueType> = {
   [Key in keyof TFormats]: TFormats[Key] extends keyof I18nextFormatMap
     ? I18nextFormatMap[TFormats[Key]]['type']
     : TFormats[Key] extends {}
-    ? Expand<ReplaceOptionsFromFormats<TFormats[Key], TValueType>>
-    : TValueType;
+      ? Expand<ReplaceOptionsFromFormats<TFormats[Key], TValueType>>
+      : TValueType;
 };
 
 /**
@@ -190,8 +192,8 @@ type ReplaceFormatParamsFromFormats<TFormats extends {}> = {
   [Key in keyof TFormats]?: TFormats[Key] extends keyof I18nextFormatMap
     ? I18nextFormatMap[TFormats[Key]]['options']
     : TFormats[Key] extends {}
-    ? Expand<ReplaceFormatParamsFromFormats<TFormats[Key]>>
-    : undefined;
+      ? Expand<ReplaceFormatParamsFromFormats<TFormats[Key]>>
+      : undefined;
 };
 
 /**
@@ -220,13 +222,12 @@ type NestedMessageKeys<
   TSeen = never,
 > = TKey extends TSeen
   ? never
-  :
-      | TKey
-      | NestedMessageKeys<
-          Extract<NestingKeysFromMessage<TMessages[TKey]>, keyof TMessages>,
-          TMessages,
-          TSeen | TKey
-        >;
+  : | TKey
+    | NestedMessageKeys<
+        Extract<NestingKeysFromMessage<TMessages[TKey]>, keyof TMessages>,
+        TMessages,
+        TSeen | TKey
+      >;
 
 /**
  * Converts a union type to an intersection type.
@@ -321,14 +322,14 @@ export type TranslationTupleOptions<
 >]
   ? unknown
   : TranslationMessageOptions<
-      NestedMessageKeys<TKey, CollapsedMessages<TMessages>>,
-      PluralKeys<TMessages>,
-      CollapsedMessages<TMessages>
-    > extends infer TOptions extends {}
-  ? keyof TOptions extends never
-    ? undefined
-    : Expand<BaseOptions & TOptions>
-  : never;
+        NestedMessageKeys<TKey, CollapsedMessages<TMessages>>,
+        PluralKeys<TMessages>,
+        CollapsedMessages<TMessages>
+      > extends infer TOptions extends {}
+    ? keyof TOptions extends never
+      ? undefined
+      : Expand<BaseOptions & TOptions>
+    : never;
 
 /**
  * A translation function with inferred keys, formatting values, and nested message requirements.

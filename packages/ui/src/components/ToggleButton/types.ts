@@ -33,5 +33,6 @@ export type ToggleButtonOwnProps = {
  * @public
  */
 export interface ToggleButtonProps
-  extends Omit<AriaToggleButtonProps, 'children' | 'className'>,
+  extends
+    Omit<AriaToggleButtonProps, 'children' | 'className'>,
     ToggleButtonOwnProps {}

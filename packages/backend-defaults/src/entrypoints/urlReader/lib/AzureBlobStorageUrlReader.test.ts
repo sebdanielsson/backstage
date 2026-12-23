@@ -276,7 +276,7 @@ describe('AzureBlobStorageUrlReader', () => {
                         ),
                       }),
                     }),
-                  } as unknown as ContainerClient),
+                  }) as unknown as ContainerClient,
               },
             ),
           });

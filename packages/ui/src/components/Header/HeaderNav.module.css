@@ -98,8 +98,10 @@
     background-color: var(--bui-fg-primary);
     border-radius: 4px;
     opacity: var(--active-tab-opacity);
-    transition: left var(--active-transition-duration) ease-out,
-      width var(--active-transition-duration) ease-out, opacity 0.15s;
+    transition:
+      left var(--active-transition-duration) ease-out,
+      width var(--active-transition-duration) ease-out,
+      opacity 0.15s;
   }
 
   .bui-HeaderNavHovered {
@@ -112,10 +114,12 @@
     background-color: var(--bui-bg-neutral-2);
     border-radius: 4px;
     opacity: var(--hovered-tab-opacity);
-    transition: left var(--hovered-transition-duration) ease-out,
+    transition:
+      left var(--hovered-transition-duration) ease-out,
       top var(--hovered-transition-duration) ease-out,
       width var(--hovered-transition-duration) ease-out,
-      height var(--hovered-transition-duration) ease-out, opacity 0.15s;
+      height var(--hovered-transition-duration) ease-out,
+      opacity 0.15s;
 
     [data-focus-visible] & {
       outline: 2px solid var(--bui-ring);

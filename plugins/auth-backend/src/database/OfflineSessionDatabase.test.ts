@@ -194,9 +194,8 @@ describe('OfflineSessionDatabase', () => {
           tokenHash: 'hash-3',
         });
 
-        const deletedCount = await db.deleteSessionsByUserEntityRef(
-          'user:default/test',
-        );
+        const deletedCount =
+          await db.deleteSessionsByUserEntityRef('user:default/test');
 
         expect(deletedCount).toBe(2);
 

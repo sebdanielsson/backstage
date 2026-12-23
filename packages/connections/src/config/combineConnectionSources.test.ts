@@ -20,7 +20,7 @@ const githubTokenAuth = (token: string) =>
   ({
     method: 'token',
     token,
-  } as unknown as ConfiguredConnection['auth'][number]);
+  }) as unknown as ConfiguredConnection['auth'][number];
 
 const githubAppAuth = (appId: number) =>
   ({
@@ -29,7 +29,7 @@ const githubAppAuth = (appId: number) =>
     privateKey: `pk-${appId}`,
     clientId: `client-${appId}`,
     clientSecret: `secret-${appId}`,
-  } as unknown as ConfiguredConnection['auth'][number]);
+  }) as unknown as ConfiguredConnection['auth'][number];
 
 const connection = (
   type: string,
@@ -42,7 +42,7 @@ const connection = (
     baseUrl: `https://${host}/`,
     auth,
     ...extras,
-  } as unknown as ConfiguredConnection);
+  }) as unknown as ConfiguredConnection;
 
 describe('combineConnectionSources', () => {
   let logger: { warn: jest.Mock };

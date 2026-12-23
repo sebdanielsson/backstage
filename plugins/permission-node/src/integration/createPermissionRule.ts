@@ -33,34 +33,36 @@ import { assertPermissionRuleParamsSchema } from './permissionRuleParams';
 export type CreatePermissionRuleOptions<
   TRef extends PermissionResourceRef,
   TParams extends PermissionRuleParams,
-> = TRef extends PermissionResourceRef<infer IResource, infer IQuery, any>
-  ? {
-      name: string;
-      description: string;
+> =
+  TRef extends PermissionResourceRef<infer IResource, infer IQuery, any>
+    ? {
+        name: string;
+        description: string;
 
-      resourceRef: TRef;
+        resourceRef: TRef;
 
-      /**
-       * A Standard Schema that reflects the structure of the parameters that are passed to the rule.
-       * The schema must validate synchronously and support JSON Schema conversion.
-       */
-      paramsSchema?: StandardSchemaV1<TParams> & StandardJSONSchemaV1<TParams>;
+        /**
+         * A Standard Schema that reflects the structure of the parameters that are passed to the rule.
+         * The schema must validate synchronously and support JSON Schema conversion.
+         */
+        paramsSchema?: StandardSchemaV1<TParams> &
+          StandardJSONSchemaV1<TParams>;
 
-      /**
-       * Apply this rule to a resource already loaded from a backing data source. The params are
-       * arguments supplied for the rule; for example, a rule could be `isOwner` with entityRefs as the
-       * params.
-       */
-      apply(resource: IResource, params: NoInfer<TParams>): boolean;
+        /**
+         * Apply this rule to a resource already loaded from a backing data source. The params are
+         * arguments supplied for the rule; for example, a rule could be `isOwner` with entityRefs as the
+         * params.
+         */
+        apply(resource: IResource, params: NoInfer<TParams>): boolean;
 
-      /**
-       * Translate this rule to criteria suitable for use in querying a backing data store. The criteria
-       * can be used for loading a collection of resources efficiently with conditional criteria already
-       * applied.
-       */
-      toQuery(params: NoInfer<TParams>): PermissionCriteria<IQuery>;
-    }
-  : never;
+        /**
+         * Translate this rule to criteria suitable for use in querying a backing data store. The criteria
+         * can be used for loading a collection of resources efficiently with conditional criteria already
+         * applied.
+         */
+        toQuery(params: NoInfer<TParams>): PermissionCriteria<IQuery>;
+      }
+    : never;
 
 /**
  * Helper function to create a {@link PermissionRule} for a specific resource type using a {@link PermissionResourceRef}.

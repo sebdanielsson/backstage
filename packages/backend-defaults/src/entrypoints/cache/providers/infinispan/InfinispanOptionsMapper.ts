@@ -53,7 +53,7 @@ export class InfinispanOptionsMapper {
             ({
               host: serverConf.getString('host'),
               port: serverConf.getOptionalNumber('port') ?? 11222,
-            } as InfinispanServerConfig),
+            }) as InfinispanServerConfig,
         );
       } else if (typeof serversConfig === 'object' && serversConfig !== null) {
         const serverConf = infinispanConfig.getConfig('servers');

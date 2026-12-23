@@ -86,24 +86,21 @@ export class KubernetesClientBasedFetcher implements KubernetesFetcher {
           { group, apiVersion, plural },
           params.namespace,
           params.labelSelector,
-        ).then(
-          (r: Response): Promise<FetchResult> =>
-            r.ok
-              ? r.json().then(
-                  ({ kind, items }): FetchResponse => ({
-                    type: objectType,
-                    resources: this.transformResources(
-                      { objectType, group, apiVersion, plural },
-                      kind,
-                      items,
-                    ),
-                  }),
-                )
-              : this.connection.handleUnsuccessfulResponse(
-                  params.clusterDetails.name,
-                  r,
-                  { silentNotFound: true },
+        ).then((r: Response): Promise<FetchResult> =>
+          r.ok
+            ? r.json().then(({ kind, items }): FetchResponse => ({
+                type: objectType,
+                resources: this.transformResources(
+                  { objectType, group, apiVersion, plural },
+                  kind,
+                  items,
                 ),
+              }))
+            : this.connection.handleUnsuccessfulResponse(
+                params.clusterDetails.name,
+                r,
+                { silentNotFound: true },
+              ),
         ),
       );
 
@@ -163,12 +160,10 @@ export class KubernetesClientBasedFetcher implements KubernetesFetcher {
         {
           getPodMetrics: () => podMetrics.json(),
         } as unknown as Metrics,
-      ).then(
-        (resources): PodStatusFetchResponse => ({
-          type: 'podstatus',
-          resources,
-        }),
-      );
+      ).then((resources): PodStatusFetchResponse => ({
+        type: 'podstatus',
+        resources,
+      }));
     } else if (podMetrics.ok) {
       return this.connection.handleUnsuccessfulResponse(
         clusterDetails.name,

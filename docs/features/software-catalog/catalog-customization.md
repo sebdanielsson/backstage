@@ -171,9 +171,8 @@ export const securityTierFilter = CatalogFilterBlueprint.make({
   name: 'security-tier',
   params: {
     loader: async () => {
-      const { EntitySecurityTierPicker } = await import(
-        './EntitySecurityTierPicker'
-      );
+      const { EntitySecurityTierPicker } =
+        await import('./EntitySecurityTierPicker');
       return <EntitySecurityTierPicker />;
     },
   },

@@ -120,7 +120,7 @@ export const EntityContentBlueprint = createExtensionBlueprint({
         ? translationApi!
             .getTranslation<Record<string, string>>(params.title.ref)
             .t(params.title.key)
-        : params.title ?? params.defaultTitle);
+        : (params.title ?? params.defaultTitle));
     const icon = config.icon ?? params.icon;
     const group = config.group ?? params.group ?? params.defaultGroup;
 

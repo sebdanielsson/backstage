@@ -63,11 +63,13 @@ export type ResolvedExtensionInputs<
     [name in string]: ExtensionInput;
   },
 > = {
-  [InputName in keyof TInputs]: false extends TInputs[InputName]['config']['singleton']
+  [
+    InputName in keyof TInputs
+  ]: false extends TInputs[InputName]['config']['singleton']
     ? Array<Expand<ResolvedExtensionInput<TInputs[InputName]>>>
     : false extends TInputs[InputName]['config']['optional']
-    ? Expand<ResolvedExtensionInput<TInputs[InputName]>>
-    : Expand<ResolvedExtensionInput<TInputs[InputName]> | undefined>;
+      ? Expand<ResolvedExtensionInput<TInputs[InputName]>>
+      : Expand<ResolvedExtensionInput<TInputs[InputName]> | undefined>;
 };
 
 type ToIntersection<U> = (U extends any ? (k: U) => void : never) extends (
@@ -76,22 +78,22 @@ type ToIntersection<U> = (U extends any ? (k: U) => void : never) extends (
   ? I
   : never;
 
-type PopUnion<U> = ToIntersection<
-  U extends any ? () => U : never
-> extends () => infer R
-  ? [rest: Exclude<U, R>, next: R]
-  : undefined;
+type PopUnion<U> =
+  ToIntersection<U extends any ? () => U : never> extends () => infer R
+    ? [rest: Exclude<U, R>, next: R]
+    : undefined;
 
 /** @ignore */
 type JoinStringUnion<
   U,
   TDiv extends string = ', ',
   TResult extends string = '',
-> = PopUnion<U> extends [infer IRest extends string, infer INext extends string]
-  ? TResult extends ''
-    ? JoinStringUnion<IRest, TDiv, INext>
-    : JoinStringUnion<IRest, TDiv, `${TResult}${TDiv}${INext}`>
-  : TResult;
+> =
+  PopUnion<U> extends [infer IRest extends string, infer INext extends string]
+    ? TResult extends ''
+      ? JoinStringUnion<IRest, TDiv, INext>
+      : JoinStringUnion<IRest, TDiv, `${TResult}${TDiv}${INext}`>
+    : TResult;
 
 /** @ignore */
 export type RequiredExtensionIds<UExtensionData extends ExtensionDataRef> =
@@ -122,10 +124,13 @@ export type VerifyExtensionAttachTo<
 > = ExtensionDataRef extends UParentInput
   ? {}
   : [RequiredExtensionIds<UParentInput>] extends [RequiredExtensionIds<UOutput>]
-  ? {}
-  : `Error: This parent extension input requires the following extension data, but it is not declared as guaranteed output of this extension: ${JoinStringUnion<
-      Exclude<RequiredExtensionIds<UParentInput>, RequiredExtensionIds<UOutput>>
-    >}`;
+    ? {}
+    : `Error: This parent extension input requires the following extension data, but it is not declared as guaranteed output of this extension: ${JoinStringUnion<
+        Exclude<
+          RequiredExtensionIds<UParentInput>,
+          RequiredExtensionIds<UOutput>
+        >
+      >}`;
 
 /**
  * Specifies where an extension should attach in the extension tree.
@@ -211,11 +216,10 @@ export type ExtensionDefinitionParameters = {
 type AnyParamsInput<TParams extends object | ExtensionBlueprintDefineParams> =
   TParams extends ExtensionBlueprintDefineParams<infer IParams>
     ? IParams | ((define: TParams) => ReturnType<TParams>)
-    :
-        | TParams
-        | ((
-            define: ExtensionBlueprintDefineParams<TParams, TParams>,
-          ) => ReturnType<ExtensionBlueprintDefineParams<TParams, TParams>>);
+    : | TParams
+      | ((
+          define: ExtensionBlueprintDefineParams<TParams, TParams>,
+        ) => ReturnType<ExtensionBlueprintDefineParams<TParams, TParams>>);
 
 /** @public */
 export interface ExtensionDefinition<
@@ -285,8 +289,8 @@ export interface OverridableExtensionDefinition<
                     params?: TFactoryParamsReturn extends ExtensionBlueprintDefineParams
                       ? TFactoryParamsReturn
                       : T['params'] extends ExtensionBlueprintDefineParams
-                      ? 'Error: This blueprint uses advanced parameter types and requires you to pass parameters as using the following callback syntax: `originalFactory(defineParams => defineParams(<params>))`'
-                      : Partial<T['params']>;
+                        ? 'Error: This blueprint uses advanced parameter types and requires you to pass parameters as using the following callback syntax: `originalFactory(defineParams => defineParams(<params>))`'
+                        : Partial<T['params']>;
                   })
             >,
           ) => ExtensionDataContainer<NonNullable<T['output']>>,
@@ -294,9 +298,9 @@ export interface OverridableExtensionDefinition<
             node: AppNode;
             apis: ApiHolder;
             config: T['config'] & {
-              [key in keyof TNewExtensionConfigSchema]: StandardSchemaV1.InferOutput<
-                TNewExtensionConfigSchema[key]
-              >;
+              [
+                key in keyof TNewExtensionConfigSchema
+              ]: StandardSchemaV1.InferOutput<TNewExtensionConfigSchema[key]>;
             };
             inputs: Expand<ResolvedExtensionInputs<T['inputs'] & TExtraInputs>>;
           },
@@ -307,8 +311,8 @@ export interface OverridableExtensionDefinition<
             params?: TParamsInput extends ExtensionBlueprintDefineParams
               ? TParamsInput
               : T['params'] extends ExtensionBlueprintDefineParams
-              ? 'Error: This blueprint uses advanced parameter types and requires you to pass parameters as using the following callback syntax: `originalFactory(defineParams => defineParams(<params>))`'
-              : Partial<T['params']>;
+                ? 'Error: This blueprint uses advanced parameter types and requires you to pass parameters as using the following callback syntax: `originalFactory(defineParams => defineParams(<params>))`'
+                : Partial<T['params']>;
           })
     > &
       VerifyExtensionFactoryOutput<

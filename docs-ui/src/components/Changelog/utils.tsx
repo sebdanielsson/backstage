@@ -58,13 +58,16 @@ export const toTitleCase = (kebabCase: string): string => {
 export const groupByVersion = (
   entries: ChangelogProps[],
 ): Record<string, ChangelogProps[]> => {
-  return entries.reduce((acc, entry) => {
-    if (!acc[entry.version]) {
-      acc[entry.version] = [];
-    }
-    acc[entry.version].push(entry);
-    return acc;
-  }, {} as Record<string, ChangelogProps[]>);
+  return entries.reduce(
+    (acc, entry) => {
+      if (!acc[entry.version]) {
+        acc[entry.version] = [];
+      }
+      acc[entry.version].push(entry);
+      return acc;
+    },
+    {} as Record<string, ChangelogProps[]>,
+  );
 };
 
 export const sortVersions = (versions: string[]): string[] => {

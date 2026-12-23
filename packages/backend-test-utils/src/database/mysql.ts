@@ -166,9 +166,8 @@ export class MysqlEngine implements Engine {
     }
 
     if (dockerImageName) {
-      const { connection, stopContainer } = await startMysqlContainer(
-        dockerImageName,
-      );
+      const { connection, stopContainer } =
+        await startMysqlContainer(dockerImageName);
       return new MysqlEngine(properties, connection, stopContainer);
     }
 

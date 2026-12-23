@@ -166,9 +166,8 @@ export class PostgresEngine implements Engine {
     }
 
     if (dockerImageName) {
-      const { connection, stopContainer } = await startPostgresContainer(
-        dockerImageName,
-      );
+      const { connection, stopContainer } =
+        await startPostgresContainer(dockerImageName);
       return new PostgresEngine(properties, connection, stopContainer);
     }
 

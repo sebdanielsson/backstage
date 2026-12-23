@@ -21,9 +21,7 @@ import {
 import { ClusterLinksFormatter } from '../types';
 
 /** @public */
-export class KubernetesClusterLinkFormatter
-  implements KubernetesClusterLinkFormatterApi
-{
+export class KubernetesClusterLinkFormatter implements KubernetesClusterLinkFormatterApi {
   private readonly formatters: Record<string, ClusterLinksFormatter>;
   private readonly defaultFormatterName: string;
 

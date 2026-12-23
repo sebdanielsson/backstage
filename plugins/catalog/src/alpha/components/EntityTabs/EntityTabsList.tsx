@@ -111,33 +111,39 @@ export function EntityTabsList(props: EntityTabsListProps) {
 
   const aliasToGroup = useMemo(
     () =>
-      Object.entries(groupDefinitions).reduce((map, [groupId, def]) => {
-        for (const alias of def.aliases ?? []) {
-          map[alias] = groupId;
-        }
-        return map;
-      }, {} as Record<string, string>),
+      Object.entries(groupDefinitions).reduce(
+        (map, [groupId, def]) => {
+          for (const alias of def.aliases ?? []) {
+            map[alias] = groupId;
+          }
+          return map;
+        },
+        {} as Record<string, string>,
+      ),
     [groupDefinitions],
   );
 
   const groups = useMemo(() => {
-    const byKey = items.reduce((result, tab) => {
-      const resolvedGroupId = resolveGroupId(
-        tab.group,
-        groupDefinitions,
-        aliasToGroup,
-      );
-      const group = resolvedGroupId
-        ? groupDefinitions[resolvedGroupId]
-        : undefined;
-      const groupOrId = group && resolvedGroupId ? resolvedGroupId : tab.id;
-      result[groupOrId] = result[groupOrId] ?? {
-        group,
-        items: [],
-      };
-      result[groupOrId].items.push(tab);
-      return result;
-    }, {} as Record<string, TabGroup>);
+    const byKey = items.reduce(
+      (result, tab) => {
+        const resolvedGroupId = resolveGroupId(
+          tab.group,
+          groupDefinitions,
+          aliasToGroup,
+        );
+        const group = resolvedGroupId
+          ? groupDefinitions[resolvedGroupId]
+          : undefined;
+        const groupOrId = group && resolvedGroupId ? resolvedGroupId : tab.id;
+        result[groupOrId] = result[groupOrId] ?? {
+          group,
+          items: [],
+        };
+        result[groupOrId].items.push(tab);
+        return result;
+      },
+      {} as Record<string, TabGroup>,
+    );
 
     const groupOrder = Object.keys(groupDefinitions);
     const sorted = Object.entries(byKey).sort(([a], [b]) => {

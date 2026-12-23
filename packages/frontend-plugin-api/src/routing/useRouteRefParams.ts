@@ -146,7 +146,7 @@ export function useRouteRefParams<TParams extends AnyRouteRefParams>(
   return useMemo(() => {
     const resolved = appHistory
       ? resolveParams(routeRef, mountChain, pathname)
-      : legacyParams ?? {};
+      : (legacyParams ?? {});
     // Written by walking the declared names rather than by copying across
     // whatever resolved, so a name the location did not bind still lands as a
     // key — holding `undefined`, which is what React Router reports for one.

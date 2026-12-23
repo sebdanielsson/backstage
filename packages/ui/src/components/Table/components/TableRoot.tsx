@@ -36,7 +36,7 @@ export const TableRoot = (props: TableRootProps) => {
       isPending:
         props.isPending || props.loading
           ? true
-          : props.isPending ?? props.loading,
+          : (props.isPending ?? props.loading),
     },
   );
 

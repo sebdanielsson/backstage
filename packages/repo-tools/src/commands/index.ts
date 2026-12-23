@@ -251,9 +251,9 @@ export function registerCommands(program: Command) {
 
 type ActionFunc = (...args: any[]) => Promise<void>;
 type ActionExports<TModule extends object> = {
-  [KName in keyof TModule as TModule[KName] extends ActionFunc
-    ? KName
-    : never]: TModule[KName];
+  [
+    KName in keyof TModule as TModule[KName] extends ActionFunc ? KName : never
+  ]: TModule[KName];
 };
 
 // Wraps an action function so that it always exits and handles errors

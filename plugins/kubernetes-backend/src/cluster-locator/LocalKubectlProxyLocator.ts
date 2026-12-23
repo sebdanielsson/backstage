@@ -21,9 +21,7 @@ import {
 } from '@backstage/plugin-kubernetes-node';
 import dns from 'node:dns';
 
-export class LocalKubectlProxyClusterLocator
-  implements KubernetesClustersSupplier
-{
+export class LocalKubectlProxyClusterLocator implements KubernetesClustersSupplier {
   private readonly clusterDetails: ClusterDetails[];
   // verbatim: when false, IPv4 addresses are placed before IPv6 addresses, ignoring the order from the DNS resolver
   // By default kubectl proxy listens on 127.0.0.1 instead of [::1]

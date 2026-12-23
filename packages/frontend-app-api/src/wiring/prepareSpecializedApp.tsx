@@ -253,8 +253,7 @@ export type PreparedSpecializedApp = {
 };
 
 // Internal options type, not exported in the public API
-export interface CreateSpecializedAppInternalOptions
-  extends PrepareSpecializedAppOptions {
+export interface CreateSpecializedAppInternalOptions extends PrepareSpecializedAppOptions {
   __internal?: {
     apiFactoryOverrides?: AnyApiFactory[];
 

@@ -141,7 +141,7 @@ export async function createRouter(
       id: topic.topic,
       enabled: existingTopic
         ? existingTopic.enabled
-        : defaultTopicSettings?.enabled ?? channelDefaultEnabled,
+        : (defaultTopicSettings?.enabled ?? channelDefaultEnabled),
     };
   };
 
@@ -163,7 +163,7 @@ export async function createRouter(
 
     const defaultEnabled = existingOrigin
       ? existingOrigin.enabled
-      : defaultOriginSettings?.enabled ?? channelDefaultEnabled;
+      : (defaultOriginSettings?.enabled ?? channelDefaultEnabled);
 
     return {
       id: originId,

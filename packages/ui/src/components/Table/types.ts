@@ -50,7 +50,8 @@ export type TableRootOwnProps = {
 
 /** @public */
 export interface TableRootProps
-  extends TableRootOwnProps,
+  extends
+    TableRootOwnProps,
     Omit<ReactAriaTableProps, keyof TableRootOwnProps> {}
 
 /** @public */
@@ -61,7 +62,8 @@ export type TableHeaderOwnProps<T = object> = {
 
 /** @public */
 export interface TableHeaderProps<T>
-  extends TableHeaderOwnProps<T>,
+  extends
+    TableHeaderOwnProps<T>,
     Omit<ReactAriaTableHeaderProps<T>, keyof TableHeaderOwnProps> {}
 
 /** @public */
@@ -69,7 +71,8 @@ export type TableBodyOwnProps = {};
 
 /** @public */
 export interface TableBodyProps<T extends object>
-  extends TableBodyOwnProps,
+  extends
+    TableBodyOwnProps,
     Omit<ReactAriaTableBodyProps<T>, keyof TableBodyOwnProps> {}
 
 /** @public */
@@ -82,7 +85,8 @@ export type RowOwnProps<T = object> = {
 
 /** @public */
 export interface RowProps<T>
-  extends RowOwnProps<T>,
+  extends
+    RowOwnProps<T>,
     Omit<ReactAriaRowProps<T>, keyof RowOwnProps | 'routerOptions'> {
   /** Options passed to the router configured on BUIProvider. */
   routerOptions?: BUINavigationOptions;
@@ -101,8 +105,7 @@ export type ColumnOwnProps = {
 
 /** @public */
 export interface ColumnProps
-  extends ColumnOwnProps,
-    Omit<ReactAriaColumnProps, keyof ColumnOwnProps> {}
+  extends ColumnOwnProps, Omit<ReactAriaColumnProps, keyof ColumnOwnProps> {}
 
 /**
  * Own props for the {@link Cell} component.
@@ -125,8 +128,7 @@ export type CellOwnProps = {
  * @public
  */
 export interface CellProps
-  extends CellOwnProps,
-    Omit<ReactAriaCellProps, keyof CellOwnProps> {}
+  extends CellOwnProps, Omit<ReactAriaCellProps, keyof CellOwnProps> {}
 
 /**
  * Own props for the {@link CellText} component.
@@ -153,8 +155,7 @@ export type CellTextOwnProps = {
  * @public
  */
 export interface CellTextProps
-  extends CellTextOwnProps,
-    Omit<ReactAriaCellProps, keyof CellTextOwnProps> {}
+  extends CellTextOwnProps, Omit<ReactAriaCellProps, keyof CellTextOwnProps> {}
 
 /**
  * Own props for the {@link CellProfile} component.
@@ -181,7 +182,8 @@ export type CellProfileOwnProps = {
  * @public
  */
 export interface CellProfileProps
-  extends CellProfileOwnProps,
+  extends
+    CellProfileOwnProps,
     Omit<ReactAriaCellProps, keyof CellProfileOwnProps> {}
 
 /** @public */

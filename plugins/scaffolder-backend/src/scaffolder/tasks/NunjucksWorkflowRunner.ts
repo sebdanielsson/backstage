@@ -540,7 +540,7 @@ export class NunjucksWorkflowRunner implements WorkflowRunner {
         ...context,
         environment: {
           parameters: this.environment?.parameters ?? {},
-          secrets: task.isDryRun ? {} : this.environment?.secrets ?? {},
+          secrets: task.isDryRun ? {} : (this.environment?.secrets ?? {}),
         },
         secrets: task.secrets ?? {},
       };

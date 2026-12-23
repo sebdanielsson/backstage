@@ -28,7 +28,8 @@
   left: 0;
   width: 2px;
   background-color: var(--primary);
-  transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+  transition:
+    top 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
   z-index: 1;

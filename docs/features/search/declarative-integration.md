@@ -84,9 +84,8 @@ export const TechDocsSearchResultListItemExtension =
     params: {
       predicate: result => result.type === 'techdocs',
       component: async ({ config }) => {
-        const { TechDocsSearchResultListItem } = await import(
-          './components/TechDocsSearchResultListItem'
-        );
+        const { TechDocsSearchResultListItem } =
+          await import('./components/TechDocsSearchResultListItem');
         return props => <TechDocsSearchResultListItem {...props} {...config} />;
       },
     },
@@ -128,9 +127,8 @@ const TechDocsSearchResultListItemExtension =
     params: {
       predicate: result => result.type === 'techdocs',
       component: async ({ config }) => {
-        const { TechDocsSearchResultListItem } = await import(
-          './components/TechDocsSearchResultListItem'
-        );
+        const { TechDocsSearchResultListItem } =
+          await import('./components/TechDocsSearchResultListItem');
         return props => <TechDocsSearchResultListItem {...props} {...config} />;
       },
     },

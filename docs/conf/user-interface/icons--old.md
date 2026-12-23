@@ -51,9 +51,7 @@ import { ExampleIcon } from './assets/icons/customIcons';
 
 const app = createApp({
   apis,
-  themes: [
-    /* ... */
-  ],
+  themes: [/* ... */],
   icons: {
     github: ExampleIcon,
   },
@@ -77,9 +75,7 @@ const app = createApp({
   icons: {
     alert: AlarmIcon,
   },
-  themes: [
-    /* ... */
-  ],
+  themes: [/* ... */],
 });
 ```
 

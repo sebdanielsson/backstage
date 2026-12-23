@@ -70,8 +70,7 @@ describe('SearchResultListItemBlueprint', () => {
       params: {
         component:
           async ({ config: { noTrack } }) =>
-          () =>
-            <div>noTrack: {String(noTrack)}</div>,
+          () => <div>noTrack: {String(noTrack)}</div>,
       },
     });
 

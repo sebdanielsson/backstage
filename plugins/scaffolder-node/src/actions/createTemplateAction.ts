@@ -85,15 +85,15 @@ export function createTemplateAction<
           [key in keyof TInputSchema]: z.infer<ReturnType<TInputSchema[key]>>;
         }
       : TInputSchema extends (zImpl: typeof z) => z.ZodType
-      ? z.infer<ReturnType<TInputSchema>>
-      : never,
+        ? z.infer<ReturnType<TInputSchema>>
+        : never,
     TOutputSchema extends { [key in string]: (zImpl: typeof z) => z.ZodType }
       ? {
           [key in keyof TOutputSchema]: z.infer<ReturnType<TOutputSchema[key]>>;
         }
       : TOutputSchema extends (zImpl: typeof z) => z.ZodType
-      ? z.infer<ReturnType<TOutputSchema>>
-      : never,
+        ? z.infer<ReturnType<TOutputSchema>>
+        : never,
     TInputSchema,
     TOutputSchema,
     'v2'
@@ -105,8 +105,8 @@ export function createTemplateAction<
           [key in keyof TInputSchema]: z.output<ReturnType<TInputSchema[key]>>;
         }
       : TInputSchema extends (zImpl: typeof z) => z.ZodType
-      ? z.output<ReturnType<TInputSchema>>
-      : never
+        ? z.output<ReturnType<TInputSchema>>
+        : never
   >,
   FlattenOptionalProperties<
     TOutputSchema extends { [key in string]: (zImpl: typeof z) => z.ZodType }
@@ -116,8 +116,8 @@ export function createTemplateAction<
           >;
         }
       : TOutputSchema extends (zImpl: typeof z) => z.ZodType
-      ? z.output<ReturnType<TOutputSchema>>
-      : never
+        ? z.output<ReturnType<TOutputSchema>>
+        : never
   >,
   'v2'
 >;

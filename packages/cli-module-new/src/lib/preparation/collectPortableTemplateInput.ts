@@ -102,9 +102,8 @@ export async function collectPortableTemplateInput(
     }
   }
 
-  const promptAnswers = await inquirer.prompt<PortableTemplateParams>(
-    needsAnswer,
-  );
+  const promptAnswers =
+    await inquirer.prompt<PortableTemplateParams>(needsAnswer);
 
   const answers = {
     ...parameters,

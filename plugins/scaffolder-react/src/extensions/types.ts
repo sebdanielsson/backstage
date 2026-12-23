@@ -47,8 +47,10 @@ export type CustomFieldExtensionSchema = {
  *
  * @public
  */
-export interface FieldExtensionUiSchema<TFieldReturnValue, TUiOptions>
-  extends UiSchema<TFieldReturnValue> {
+export interface FieldExtensionUiSchema<
+  TFieldReturnValue,
+  TUiOptions,
+> extends UiSchema<TFieldReturnValue> {
   'ui:options'?: TUiOptions & UIOptionsType<TFieldReturnValue>;
 }
 

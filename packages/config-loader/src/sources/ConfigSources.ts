@@ -95,8 +95,7 @@ export interface BaseConfigSourcesOptions {
  *
  * @public
  */
-export interface ConfigSourcesDefaultForTargetsOptions
-  extends BaseConfigSourcesOptions {
+export interface ConfigSourcesDefaultForTargetsOptions extends BaseConfigSourcesOptions {
   targets: ConfigSourceTarget[];
 }
 

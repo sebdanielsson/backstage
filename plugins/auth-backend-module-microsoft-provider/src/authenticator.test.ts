@@ -564,8 +564,8 @@ describe('microsoftAuthenticator', () => {
       await refresh();
 
       expect(tokenRequests).toHaveLength(2);
-      const [first, second] = tokenRequests.map(
-        r => r.get('client_assertion')!,
+      const [first, second] = tokenRequests.map(r =>
+        r.get('client_assertion')!,
       );
       expect(first).not.toBe(second);
     });

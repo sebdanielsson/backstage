@@ -1197,9 +1197,8 @@ describe.each(databases.eachSupportedId())('migrations, %p', databaseId => {
     expect(revertedTableExists).toBe(false);
 
     // Verify stitch_ticket column was restored to final_entities
-    const revertedFinalEntitiesColumnInfo = await knex(
-      'final_entities',
-    ).columnInfo();
+    const revertedFinalEntitiesColumnInfo =
+      await knex('final_entities').columnInfo();
     expect(revertedFinalEntitiesColumnInfo.stitch_ticket).not.toBeUndefined();
 
     // Verify next_stitch_at and next_stitch_ticket columns were restored to refresh_state

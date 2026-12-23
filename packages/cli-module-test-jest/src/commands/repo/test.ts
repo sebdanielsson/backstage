@@ -279,9 +279,11 @@ export default async ({ args, info }: CliCommandContext) => {
   const {
     run: runJest,
     yargsOptions: jestYargsOptions,
-  }: typeof JestCli = require(require.resolve('jest-cli', {
-    paths: [resolveJest()],
-  }));
+  }: typeof JestCli = require(
+    require.resolve('jest-cli', {
+      paths: [resolveJest()],
+    }),
+  );
 
   for (const flag of ['successCache', 'successCacheDir', 'jestHelp']) {
     if (args.some(a => a === `--${flag}` || a.startsWith(`--${flag}=`))) {

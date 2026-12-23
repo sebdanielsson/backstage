@@ -66,7 +66,7 @@ describe('runBackend', () => {
           exitCode: null,
           signalCode: null,
           pid: 54321,
-        } as unknown as ReturnType<typeof spawn>),
+        }) as unknown as ReturnType<typeof spawn>,
     );
 
     // Save original environment
@@ -375,9 +375,7 @@ describe('runBackend', () => {
       expect(args?.slice(0, 5)).toEqual([
         '--enable-source-maps',
         '--require',
-        require.resolve(
-          '@backstage/cli-module-build/config/backendLifecycle.cjs',
-        ),
+        require.resolve('@backstage/cli-module-build/config/backendLifecycle.cjs'),
         '--require',
         require.resolve('@backstage/cli-node/config/nodeTransform.cjs'),
       ]);

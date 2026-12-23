@@ -31,8 +31,8 @@ function HeadingWithAnchor({
     typeof children === 'string'
       ? children
       : Array.isArray(children)
-      ? children.join('')
-      : '';
+        ? children.join('')
+        : '';
   const id = slugify(text);
 
   const Tag = `h${level}` as keyof JSX.IntrinsicElements;

@@ -34,8 +34,8 @@ export function ensureFilterValueWithLabel<T extends FilterValue>(
 ): typeof value extends undefined
   ? undefined
   : typeof value extends ArrayLike<any>
-  ? FilterValueWithLabel[]
-  : FilterValueWithLabel {
+    ? FilterValueWithLabel[]
+    : FilterValueWithLabel {
   if (value === undefined) {
     return undefined as any;
   }

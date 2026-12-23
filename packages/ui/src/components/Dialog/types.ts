@@ -41,8 +41,7 @@ export type DialogOwnProps = {
  * @public
  */
 export interface DialogProps
-  extends DialogOwnProps,
-    Omit<RAModalProps, keyof DialogOwnProps> {}
+  extends DialogOwnProps, Omit<RAModalProps, keyof DialogOwnProps> {}
 
 /** @public */
 export type DialogHeaderOwnProps = {
@@ -55,7 +54,8 @@ export type DialogHeaderOwnProps = {
  * @public
  */
 export interface DialogHeaderProps
-  extends DialogHeaderOwnProps,
+  extends
+    DialogHeaderOwnProps,
     Omit<RAHeadingProps, keyof DialogHeaderOwnProps> {}
 
 /** @public */
@@ -69,7 +69,8 @@ export type DialogBodyOwnProps = {
  * @public
  */
 export interface DialogBodyProps
-  extends DialogBodyOwnProps,
+  extends
+    DialogBodyOwnProps,
     Omit<React.ComponentPropsWithoutRef<'div'>, keyof DialogBodyOwnProps> {}
 
 /** @public */
@@ -83,5 +84,6 @@ export type DialogFooterOwnProps = {
  * @public
  */
 export interface DialogFooterProps
-  extends DialogFooterOwnProps,
+  extends
+    DialogFooterOwnProps,
     Omit<React.ComponentPropsWithoutRef<'div'>, keyof DialogFooterOwnProps> {}

@@ -53,9 +53,9 @@ const dynamicPluginsRootLoggerServiceFactoryWithOptions = (
       });
 
       const configSchema = await loadConfigSchema({
-        dependencies: (
-          await getPackages(process.cwd())
-        ).packages.map(p => p.packageJson.name),
+        dependencies: (await getPackages(process.cwd())).packages.map(
+          p => p.packageJson.name,
+        ),
         onSchemaError: error => logger.warn(error.message),
       });
 

@@ -36,10 +36,8 @@ export type ButtonLinkOwnProps = {
  * @public
  */
 export interface ButtonLinkProps
-  extends Omit<
-      RALinkProps,
-      keyof ButtonLinkOwnProps | 'render' | 'routerOptions'
-    >,
+  extends
+    Omit<RALinkProps, keyof ButtonLinkOwnProps | 'render' | 'routerOptions'>,
     ButtonLinkOwnProps {
   /** Options passed to the router configured on BUIProvider. */
   routerOptions?: BUINavigationOptions;

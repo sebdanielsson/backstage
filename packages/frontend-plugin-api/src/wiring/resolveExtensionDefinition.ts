@@ -110,21 +110,22 @@ export function toInternalExtension<TConfig, TConfigInput>(
 export type ResolveExtensionId<
   TExtension extends ExtensionDefinition,
   TNamespace extends string,
-> = TExtension extends ExtensionDefinition<{
-  kind: infer IKind extends string | undefined;
-  name: infer IName extends string | undefined;
-  params: any;
-}>
-  ? [string] extends [IKind | IName]
-    ? never
-    : (
-        undefined extends IName ? TNamespace : `${TNamespace}/${IName}`
-      ) extends infer INamePart extends string
-    ? IKind extends string
-      ? `${IKind}:${INamePart}`
-      : INamePart
-    : never
-  : never;
+> =
+  TExtension extends ExtensionDefinition<{
+    kind: infer IKind extends string | undefined;
+    name: infer IName extends string | undefined;
+    params: any;
+  }>
+    ? [string] extends [IKind | IName]
+      ? never
+      : (
+            undefined extends IName ? TNamespace : `${TNamespace}/${IName}`
+          ) extends infer INamePart extends string
+        ? IKind extends string
+          ? `${IKind}:${INamePart}`
+          : INamePart
+        : never
+    : never;
 
 function resolveExtensionId(
   kind?: string,

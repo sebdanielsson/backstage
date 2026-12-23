@@ -52,8 +52,7 @@ export type MenuOwnProps = MenuPopoverOwnProps;
 
 /** @public */
 export interface MenuProps<T>
-  extends MenuOwnProps,
-    Omit<RAMenuProps<T>, keyof MenuOwnProps> {}
+  extends MenuOwnProps, Omit<RAMenuProps<T>, keyof MenuOwnProps> {}
 
 /** @public */
 export type MenuListBoxOwnProps = MenuPopoverOwnProps & {
@@ -62,7 +61,8 @@ export type MenuListBoxOwnProps = MenuPopoverOwnProps & {
 
 /** @public */
 export interface MenuListBoxProps<T>
-  extends MenuListBoxOwnProps,
+  extends
+    MenuListBoxOwnProps,
     Omit<RAListBoxProps<T>, keyof MenuListBoxOwnProps> {}
 
 /** @public */
@@ -72,7 +72,8 @@ export type MenuAutocompleteOwnProps = MenuPopoverOwnProps & {
 
 /** @public */
 export interface MenuAutocompleteProps<T>
-  extends MenuAutocompleteOwnProps,
+  extends
+    MenuAutocompleteOwnProps,
     Omit<RAMenuProps<T>, keyof MenuAutocompleteOwnProps> {}
 
 /** @public */
@@ -83,7 +84,8 @@ export type MenuAutocompleteListBoxOwnProps = MenuPopoverOwnProps & {
 
 /** @public */
 export interface MenuAutocompleteListBoxProps<T>
-  extends MenuAutocompleteListBoxOwnProps,
+  extends
+    MenuAutocompleteListBoxOwnProps,
     Omit<RAListBoxProps<T>, keyof MenuAutocompleteListBoxOwnProps> {}
 
 /** @public */
@@ -98,7 +100,8 @@ export type MenuItemOwnProps = {
 
 /** @public */
 export interface MenuItemProps
-  extends MenuItemOwnProps,
+  extends
+    MenuItemOwnProps,
     Omit<RAMenuItemProps, keyof MenuItemOwnProps | 'render' | 'routerOptions'> {
   /** Options passed to the router configured on BUIProvider. */
   routerOptions?: BUINavigationOptions;
@@ -112,7 +115,8 @@ export type MenuListBoxItemOwnProps = {
 
 /** @public */
 export interface MenuListBoxItemProps
-  extends MenuListBoxItemOwnProps,
+  extends
+    MenuListBoxItemOwnProps,
     Omit<
       RAListBoxItemProps,
       keyof MenuListBoxItemOwnProps | 'render' | 'routerOptions'
@@ -135,7 +139,8 @@ export type MenuSectionOwnProps = {
  * @public
  */
 export interface MenuSectionProps<T>
-  extends MenuSectionOwnProps,
+  extends
+    MenuSectionOwnProps,
     Omit<RAMenuSectionProps<T>, keyof MenuSectionOwnProps> {}
 
 /** @public */
@@ -145,5 +150,6 @@ export type MenuSeparatorOwnProps = {
 
 /** @public */
 export interface MenuSeparatorProps
-  extends MenuSeparatorOwnProps,
+  extends
+    MenuSeparatorOwnProps,
     Omit<RAMenuSeparatorProps, keyof MenuSeparatorOwnProps> {}

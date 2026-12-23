@@ -40,9 +40,7 @@ describe('useEntityOwnership', () => {
       name: 'component1',
       namespace: 'default',
     },
-    spec: {
-      /* should not be accessed */
-    } as any,
+    spec: {/* should not be accessed */} as any,
     relations: [
       {
         type: RELATION_OWNED_BY,

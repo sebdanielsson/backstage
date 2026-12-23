@@ -59,4 +59,4 @@ export const filterResultSet = <T extends SearchResultSet>(
       }
       return isAllowed;
     }),
-  } as T);
+  }) as T;

@@ -132,7 +132,9 @@ export class MicrosoftGraphClient {
   ): AsyncIterable<T> {
     // upgrade to advanced query mode transparently when "search" is used
     // to stay backwards compatible.
-    const appliedQueryMode = query?.search ? 'advanced' : queryMode ?? 'basic';
+    const appliedQueryMode = query?.search
+      ? 'advanced'
+      : (queryMode ?? 'basic');
 
     // not needed for "search"
     // as of https://docs.microsoft.com/en-us/graph/aad-advanced-queries?tabs=http

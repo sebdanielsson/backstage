@@ -53,9 +53,9 @@ export async function readFixablePackages(): Promise<FixablePackage[]> {
 export async function printPackageFixHint(packages: FixablePackage[]) {
   const changed = packages.filter(pkg => pkg.changed);
   if (changed.length > 0) {
-    const rootPkg = require(targetPaths.resolveInstallationRoot(
-      'package.json',
-    ));
+    const rootPkg = require(
+      targetPaths.resolveInstallationRoot('package.json'),
+    );
     const fixCmd =
       rootPkg.scripts?.fix === 'backstage-cli repo fix'
         ? ['fix']

@@ -403,12 +403,10 @@ export const patchMkdocsYmlWithPlugins = async (
     defaultPlugins.forEach(dp => {
       // if the plugin isn't there as a string, and isn't there as an object (which may itself contain extra config)
       // then we need to add it
-      if (
-        !(
-          mkdocsYml.plugins!.includes(dp) ||
-          mkdocsYml.plugins!.some(p => p.hasOwnProperty(dp))
-        )
-      ) {
+      if (!(
+        mkdocsYml.plugins!.includes(dp) ||
+        mkdocsYml.plugins!.some(p => p.hasOwnProperty(dp))
+      )) {
         mkdocsYml.plugins = [...new Set([...mkdocsYml.plugins!, dp])];
         changesMade = true;
       }

@@ -48,7 +48,8 @@ class PluginConnectionsService implements ConnectionsService {
 
   async find<
     TType extends ConnectionType,
-    TAuthMethod extends LookupConnectionType<TType>['authMethods'][number]['method'],
+    TAuthMethod extends
+      LookupConnectionType<TType>['authMethods'][number]['method'],
   >(options: {
     type: TType;
     query: ConnectionQuery<TType>;
@@ -67,7 +68,8 @@ class PluginConnectionsService implements ConnectionsService {
 
   private async findOptional<
     TType extends ConnectionType,
-    TAuthMethod extends LookupConnectionType<TType>['authMethods'][number]['method'],
+    TAuthMethod extends
+      LookupConnectionType<TType>['authMethods'][number]['method'],
   >({
     type,
     query,

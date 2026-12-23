@@ -533,7 +533,7 @@ describe('EntitySwitch', () => {
     const Page = () => {
       const [, setCount] = useState(0);
       const [entity, setEntity] = useState(
-        () => ({ metadata: { name: 'mock' }, kind: 'component' } as Entity),
+        () => ({ metadata: { name: 'mock' }, kind: 'component' }) as Entity,
       );
       return (
         <>

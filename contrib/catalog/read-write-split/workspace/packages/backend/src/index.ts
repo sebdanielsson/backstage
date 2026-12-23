@@ -24,9 +24,7 @@ backend.add(
       // apply to ONLY the write nodes, as needed. This is where providers and
       // processors go, for example. The incremental ingestion provider line
       // below is just an example.
-      yield import(
-        '@backstage/plugin-catalog-backend-module-incremental-ingestion'
-      );
+      yield import('@backstage/plugin-catalog-backend-module-incremental-ingestion');
     },
   }),
 );

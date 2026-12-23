@@ -48,9 +48,8 @@ export const SwappableComponentBlueprint = createExtensionBlueprint({
       ? { ref: Ref } & ((props: IExternalComponentProps) => JSX.Element | null)
       : never;
     loader: Ref extends SwappableComponentRef<infer IInnerComponentProps, any>
-      ?
-          | (() => (props: IInnerComponentProps) => JSX.Element | null)
-          | (() => Promise<(props: IInnerComponentProps) => JSX.Element | null>)
+      ? | (() => (props: IInnerComponentProps) => JSX.Element | null)
+        | (() => Promise<(props: IInnerComponentProps) => JSX.Element | null>)
       : never;
   }) {
     return createExtensionBlueprintParams(params);

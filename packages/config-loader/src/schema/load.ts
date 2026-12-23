@@ -33,33 +33,32 @@ import type { ConfigSchemaError } from './ConfigSchemaError';
  *
  * @public
  */
-export type LoadConfigSchemaOptions =
-  | (
-      | {
-          dependencies: string[];
-          packagePaths?: string[];
-          /**
-           * Whether to exclude schemas from package dependencies.
-           *
-           * Defaults to `false`.
-           */
-          excludePackageDependencies?: boolean;
-          /**
-           * Receives `ConfigSchemaError` instances and allows TypeScript schema
-           * loading to continue. Unresolved types are treated as unconstrained
-           * values, while schemas that cannot be generated are omitted.
-           *
-           * Without this callback, TypeScript configuration schema errors are
-           * thrown.
-           */
-          onSchemaError?: (error: ConfigSchemaError) => void;
-        }
-      | {
-          serialized: JsonObject;
-        }
-    ) & {
-      noUndeclaredProperties?: boolean;
-    };
+export type LoadConfigSchemaOptions = (
+  | {
+      dependencies: string[];
+      packagePaths?: string[];
+      /**
+       * Whether to exclude schemas from package dependencies.
+       *
+       * Defaults to `false`.
+       */
+      excludePackageDependencies?: boolean;
+      /**
+       * Receives `ConfigSchemaError` instances and allows TypeScript schema
+       * loading to continue. Unresolved types are treated as unconstrained
+       * values, while schemas that cannot be generated are omitted.
+       *
+       * Without this callback, TypeScript configuration schema errors are
+       * thrown.
+       */
+      onSchemaError?: (error: ConfigSchemaError) => void;
+    }
+  | {
+      serialized: JsonObject;
+    }
+) & {
+  noUndeclaredProperties?: boolean;
+};
 
 function errorsToError(errors: ValidationError[]): Error {
   const messages = errors.map(({ instancePath, message, params }) => {

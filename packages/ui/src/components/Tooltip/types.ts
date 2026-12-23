@@ -24,5 +24,4 @@ export type TooltipOwnProps = {
 
 /** @public */
 export interface TooltipProps
-  extends Omit<AriaTooltipProps, 'children' | 'className'>,
-    TooltipOwnProps {}
+  extends Omit<AriaTooltipProps, 'children' | 'className'>, TooltipOwnProps {}

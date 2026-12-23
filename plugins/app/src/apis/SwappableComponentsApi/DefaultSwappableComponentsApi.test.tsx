@@ -72,13 +72,12 @@ describe('DefaultSwappableComponentsApi', () => {
       children?: ReactNode;
     }>({
       id: 'test.stable',
-      loader: () => props =>
-        (
-          <div>
-            {props.label}
-            {props.children}
-          </div>
-        ),
+      loader: () => props => (
+        <div>
+          {props.label}
+          {props.children}
+        </div>
+      ),
     });
     const api = DefaultSwappableComponentsApi.fromComponents([]);
 
@@ -161,8 +160,9 @@ describe('DefaultSwappableComponentsApi', () => {
       it('should transform props correctly', async () => {
         const MockComponent = createSwappableComponent({
           id: 'test.mock',
-          loader: () => (props: { inner: string }) =>
-            <div>inner: {props.inner}</div>,
+          loader: () => (props: { inner: string }) => (
+            <div>inner: {props.inner}</div>
+          ),
           transformProps: (props: { external: string }) => ({
             inner: props.external,
           }),
@@ -322,8 +322,9 @@ describe('DefaultSwappableComponentsApi', () => {
       it('should transform props correctly', async () => {
         const MockComponent = createSwappableComponent({
           id: 'test.mock',
-          loader: () => (props: { inner: string }) =>
-            <div>inner: {props.inner}</div>,
+          loader: () => (props: { inner: string }) => (
+            <div>inner: {props.inner}</div>
+          ),
           transformProps: (props: { external: string }) => ({
             inner: props.external,
           }),

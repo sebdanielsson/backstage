@@ -30,9 +30,8 @@ describe('startMysqlContainer', () => {
   itIfDocker(
     'successfully launches the container and can stop it without problems',
     async () => {
-      const { connection, stopContainer } = await startMysqlContainer(
-        'mysql:8.4',
-      );
+      const { connection, stopContainer } =
+        await startMysqlContainer('mysql:8.4');
       const db = knexFactory({ client: 'mysql2', connection });
       try {
         const result = await db.select(db.raw('version() AS version'));
@@ -74,9 +73,8 @@ describe('MysqlEngine', () => {
       let knex: Knex | undefined;
       let engine: Engine | undefined;
       try {
-        process.env[
-          properties.connectionStringEnvironmentVariableName!
-        ] = `mysql://${connection.user}:${connection.password}@${connection.host}:${connection.port}/ignored`;
+        process.env[properties.connectionStringEnvironmentVariableName!] =
+          `mysql://${connection.user}:${connection.password}@${connection.host}:${connection.port}/ignored`;
         engine = await MysqlEngine.create(properties);
         knex = await engine.createDatabaseInstance();
 

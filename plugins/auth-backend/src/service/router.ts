@@ -115,7 +115,7 @@ export async function createRouter(
   });
 
   const omitClaimsFromToken =
-    config.getOptionalBoolean('auth.omitIdentityTokenOwnershipClaim') ?? true
+    (config.getOptionalBoolean('auth.omitIdentityTokenOwnershipClaim') ?? true)
       ? ['ent']
       : [];
 

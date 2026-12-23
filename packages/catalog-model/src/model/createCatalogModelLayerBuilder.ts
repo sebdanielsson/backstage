@@ -161,9 +161,7 @@ export interface CatalogModelLayerBuilder {
 /**
  * The default implementation of the catalog model layer builder.
  */
-export class DefaultCatalogModelLayerBuilder
-  implements CatalogModelLayerBuilder
-{
+export class DefaultCatalogModelLayerBuilder implements CatalogModelLayerBuilder {
   readonly #layerId: string;
   readonly #ops: CatalogModelOp[];
 

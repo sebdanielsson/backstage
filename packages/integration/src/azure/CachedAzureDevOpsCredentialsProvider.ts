@@ -40,9 +40,7 @@ const tenMinutes = 1000 * 60 * 10;
  *
  * @public
  */
-export class CachedAzureDevOpsCredentialsProvider
-  implements AzureDevOpsCredentialsProvider
-{
+export class CachedAzureDevOpsCredentialsProvider implements AzureDevOpsCredentialsProvider {
   azureDevOpsScope = '499b84ac-1321-427f-aa17-267ca6975798/.default';
   cached: CachedAzureDevOpsCredentials | undefined;
 

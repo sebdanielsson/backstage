@@ -28,8 +28,7 @@ import {
 export class ExternalRouteRefImpl<
   Params extends AnyParams,
   Optional extends boolean,
-> implements ExternalRouteRef<Params, Optional>
-{
+> implements ExternalRouteRef<Params, Optional> {
   // The marker is used for type checking while the symbol is used at runtime.
   declare $$routeRefType: 'external';
   readonly [routeRefType] = 'external';

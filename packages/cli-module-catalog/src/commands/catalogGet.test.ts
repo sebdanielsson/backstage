@@ -44,7 +44,7 @@ const ctx = (args: string[]): CliCommandContext =>
   ({
     args,
     info: { name: 'catalog get', usage: 'backstage-cli catalog get' },
-  } as unknown as CliCommandContext);
+  }) as unknown as CliCommandContext;
 
 describe('catalog get', () => {
   let stdoutSpy: jest.SpiedFunction<typeof process.stdout.write>;

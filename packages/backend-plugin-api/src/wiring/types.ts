@@ -144,14 +144,12 @@ export interface BackendModuleRegistrationPoints {
 }
 
 /** @internal */
-export interface InternalBackendPluginRegistrationPoints
-  extends BackendPluginRegistrationPoints {
+export interface InternalBackendPluginRegistrationPoints extends BackendPluginRegistrationPoints {
   registerConnection(registration: ConnectionRegistration): void;
 }
 
 /** @internal */
-export interface InternalBackendModuleRegistrationPoints
-  extends BackendModuleRegistrationPoints {
+export interface InternalBackendModuleRegistrationPoints extends BackendModuleRegistrationPoints {
   registerConnection(registration: ConnectionRegistration): void;
 }
 

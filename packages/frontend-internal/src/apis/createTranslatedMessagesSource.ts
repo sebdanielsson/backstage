@@ -104,7 +104,7 @@ export function createTranslatedMessagesSource(
           const value = snapshot![index];
           return selection && value !== undefined ? [{ selection, value }] : [];
         })
-      : retainedState?.values ?? [];
+      : (retainedState?.values ?? []);
 
   return {
     getRetainedState: (): RetainedTranslations => ({

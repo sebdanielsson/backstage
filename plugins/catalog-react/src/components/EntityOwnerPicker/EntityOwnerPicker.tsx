@@ -159,7 +159,7 @@ export const EntityOwnerPicker = (props?: EntityOwnerPickerProps) => {
   const [selectedOwners, setSelectedOwners] = useState<string[]>(
     queryParamOwners.length
       ? new EntityOwnerFilter(queryParamOwners).values
-      : filters.owners?.values ?? [],
+      : (filters.owners?.values ?? []),
   );
 
   const [{ value, loading }, handleFetch, cache] = useFetchEntities({

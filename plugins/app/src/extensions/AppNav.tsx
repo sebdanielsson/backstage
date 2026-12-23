@@ -195,7 +195,7 @@ function NavContentRenderer(props: {
         resolvedTitle !== pluginId;
       const staticTitle = hasExplicitPageTitle
         ? resolvedTitle
-        : matchingNavItem?.title ?? pluginTitle ?? pluginId;
+        : (matchingNavItem?.title ?? pluginTitle ?? pluginId);
 
       // PageBlueprint resolves icon as: params.icon ?? plugin.icon
       // We want the priority: page (params) -> nav item -> plugin -> (excluded)

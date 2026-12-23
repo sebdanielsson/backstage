@@ -49,7 +49,7 @@ const ctx = (args: string[]): CliCommandContext =>
       name: 'catalog unregister',
       usage: 'backstage-cli catalog unregister',
     },
-  } as unknown as CliCommandContext);
+  }) as unknown as CliCommandContext;
 
 describe('catalog unregister', () => {
   let stdoutSpy: jest.SpiedFunction<typeof process.stdout.write>;

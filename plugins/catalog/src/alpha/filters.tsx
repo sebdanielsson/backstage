@@ -21,9 +21,8 @@ const catalogTagCatalogFilter = CatalogFilterBlueprint.make({
   name: 'tag',
   params: {
     loader: async () => {
-      const { EntityTagPicker } = await import(
-        '@backstage/plugin-catalog-react'
-      );
+      const { EntityTagPicker } =
+        await import('@backstage/plugin-catalog-react');
       return <EntityTagPicker />;
     },
   },
@@ -37,9 +36,8 @@ const catalogKindCatalogFilter = CatalogFilterBlueprint.makeWithOverrides({
   factory(originalFactory, { config }) {
     return originalFactory({
       loader: async () => {
-        const { EntityKindPicker } = await import(
-          '@backstage/plugin-catalog-react'
-        );
+        const { EntityKindPicker } =
+          await import('@backstage/plugin-catalog-react');
         return <EntityKindPicker initialFilter={config.initialFilter} />;
       },
     });
@@ -50,9 +48,8 @@ const catalogTypeCatalogFilter = CatalogFilterBlueprint.make({
   name: 'type',
   params: {
     loader: async () => {
-      const { EntityTypePicker } = await import(
-        '@backstage/plugin-catalog-react'
-      );
+      const { EntityTypePicker } =
+        await import('@backstage/plugin-catalog-react');
       return <EntityTypePicker />;
     },
   },
@@ -66,9 +63,8 @@ const catalogModeCatalogFilter = CatalogFilterBlueprint.makeWithOverrides({
   factory(originalFactory, { config }) {
     return originalFactory({
       loader: async () => {
-        const { EntityOwnerPicker } = await import(
-          '@backstage/plugin-catalog-react'
-        );
+        const { EntityOwnerPicker } =
+          await import('@backstage/plugin-catalog-react');
         return <EntityOwnerPicker mode={config.mode} />;
       },
     });
@@ -79,9 +75,8 @@ const catalogNamespaceCatalogFilter = CatalogFilterBlueprint.make({
   name: 'namespace',
   params: {
     loader: async () => {
-      const { EntityNamespacePicker } = await import(
-        '@backstage/plugin-catalog-react'
-      );
+      const { EntityNamespacePicker } =
+        await import('@backstage/plugin-catalog-react');
       return <EntityNamespacePicker />;
     },
   },
@@ -91,9 +86,8 @@ const catalogLifecycleCatalogFilter = CatalogFilterBlueprint.make({
   name: 'lifecycle',
   params: {
     loader: async () => {
-      const { EntityLifecyclePicker } = await import(
-        '@backstage/plugin-catalog-react'
-      );
+      const { EntityLifecyclePicker } =
+        await import('@backstage/plugin-catalog-react');
       return <EntityLifecyclePicker />;
     },
   },
@@ -103,9 +97,8 @@ const catalogProcessingStatusCatalogFilter = CatalogFilterBlueprint.make({
   name: 'processing-status',
   params: {
     loader: async () => {
-      const { EntityProcessingStatusPicker } = await import(
-        '@backstage/plugin-catalog-react'
-      );
+      const { EntityProcessingStatusPicker } =
+        await import('@backstage/plugin-catalog-react');
       return <EntityProcessingStatusPicker />;
     },
   },
@@ -119,9 +112,8 @@ const catalogListCatalogFilter = CatalogFilterBlueprint.makeWithOverrides({
   factory(originalFactory, { config }) {
     return originalFactory({
       loader: async () => {
-        const { UserListPicker } = await import(
-          '@backstage/plugin-catalog-react'
-        );
+        const { UserListPicker } =
+          await import('@backstage/plugin-catalog-react');
         return <UserListPicker initialFilter={config.initialFilter} />;
       },
     });

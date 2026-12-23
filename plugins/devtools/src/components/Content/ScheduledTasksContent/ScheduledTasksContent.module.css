@@ -12,7 +12,9 @@
     flex-shrink: 0;
     color: var(--bui-fg-primary);
     border-radius: var(--bui-radius-2);
-    transition: background-color 200ms ease-out, box-shadow 200ms ease-out;
+    transition:
+      background-color 200ms ease-out,
+      box-shadow 200ms ease-out;
 
     &:hover {
       background-color: var(--bui-bg-neutral-1-hover);

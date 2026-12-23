@@ -197,7 +197,7 @@ describe('createStreamableRouter', () => {
       () =>
         ({
           record: () => sessionDurationStores.push(asyncStorage.getStore()),
-        } as any),
+        }) as any,
     );
 
     const closeStores: Array<string | undefined> = [];

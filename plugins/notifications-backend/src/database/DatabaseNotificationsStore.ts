@@ -147,7 +147,7 @@ export class DatabaseNotificationsStore implements NotificationsStore {
   }
 
   private mapToInteger = (val: string | number | undefined): number => {
-    return typeof val === 'string' ? Number.parseInt(val, 10) : val ?? 0;
+    return typeof val === 'string' ? Number.parseInt(val, 10) : (val ?? 0);
   };
 
   private mapToNotifications = (rows: any[]): Notification[] => {

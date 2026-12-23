@@ -21,7 +21,8 @@ import { ConnectionTypeDefinition } from './ConnectionType';
 export interface ConnectionsService {
   find<
     TType extends ConnectionType,
-    TAuthMethod extends LookupConnectionType<TType>['authMethods'][number]['method'],
+    TAuthMethod extends
+      LookupConnectionType<TType>['authMethods'][number]['method'],
   >(options: {
     type: TType;
     query: LookupConnectionType<TType> extends ConnectionTypeDefinition<

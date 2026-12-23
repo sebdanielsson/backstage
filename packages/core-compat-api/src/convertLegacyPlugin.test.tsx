@@ -74,7 +74,7 @@ describe('convertLegacyPlugin', () => {
       {
         extensions: [
           PageBlueprint.make({
-            params: { path: '/test', loader: async () => ({} as any) },
+            params: { path: '/test', loader: async () => ({}) as any },
           }),
         ],
       },

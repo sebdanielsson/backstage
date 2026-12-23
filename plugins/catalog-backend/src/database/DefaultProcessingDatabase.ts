@@ -262,7 +262,7 @@ export class DefaultProcessingDatabase implements ProcessingDatabase {
             state: i.cache ? JSON.parse(i.cache) : undefined,
             errors: i.errors,
             locationKey: i.location_key,
-          } satisfies RefreshStateItem),
+          }) satisfies RefreshStateItem,
       ),
     };
   }

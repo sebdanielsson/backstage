@@ -85,8 +85,8 @@ export const InfoCardGrid = (props: InfoCardGridProps) => {
     return new Map<string, EntityRefPresentationSnapshot>(
       await Promise.all(
         entities?.map(async entity => {
-          const presentation = await entityPresentationApi.forEntity(entity)
-            .promise;
+          const presentation =
+            await entityPresentationApi.forEntity(entity).promise;
           return [stringifyEntityRef(entity), presentation] as [
             string,
             EntityRefPresentationSnapshot,

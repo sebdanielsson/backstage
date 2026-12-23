@@ -39,14 +39,15 @@ type ReservedFieldError<K extends string> = {
 
 // Constrain a schema so its input and output can't collide with framework
 // keys. Resolves to a self-describing error type if a reserved key is present.
-export type WithoutReservedFields<TSchema extends z.ZodType> = Extract<
-  keyof z.input<TSchema> | keyof z.output<TSchema>,
-  ReservedConnectionFields
-> extends infer K
-  ? [K] extends [never]
-    ? TSchema
-    : ReservedFieldError<K & string>
-  : never;
+export type WithoutReservedFields<TSchema extends z.ZodType> =
+  Extract<
+    keyof z.input<TSchema> | keyof z.output<TSchema>,
+    ReservedConnectionFields
+  > extends infer K
+    ? [K] extends [never]
+      ? TSchema
+      : ReservedFieldError<K & string>
+    : never;
 
 // Constrain a ZodObject so its inferred shape can't collide with auth method
 // framework keys.

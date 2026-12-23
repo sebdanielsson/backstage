@@ -109,12 +109,10 @@ export class PnpmLockfile implements PackageManagerLockfile {
     options?: ParseLockfileOptions,
   ): Promise<PnpmLockfile> {
     // These libraries are only published as ES modules
-    const { convertToLockfileObject, extractMainDocument } = await import(
-      '@pnpm/lockfile.fs'
-    );
-    const { parse: parseDepPath, refToRelative } = await import(
-      '@pnpm/deps.path'
-    );
+    const { convertToLockfileObject, extractMainDocument } =
+      await import('@pnpm/lockfile.fs');
+    const { parse: parseDepPath, refToRelative } =
+      await import('@pnpm/deps.path');
 
     let lockfileFile;
     try {

@@ -37,7 +37,8 @@ export type AlertOwnProps = {
  * @public
  */
 export interface AlertProps
-  extends MarginProps,
+  extends
+    MarginProps,
     AlertOwnProps,
     Omit<
       React.ComponentPropsWithoutRef<'div'>,

@@ -45,5 +45,6 @@ export type AvatarOwnProps = {
 
 /** @public */
 export interface AvatarProps
-  extends Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className'>,
+  extends
+    Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className'>,
     AvatarOwnProps {}

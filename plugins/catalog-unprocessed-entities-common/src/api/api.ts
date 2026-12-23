@@ -65,9 +65,7 @@ export interface CatalogUnprocessedEntitiesApi {
  *
  * @public
  */
-export class CatalogUnprocessedEntitiesClient
-  implements CatalogUnprocessedEntitiesApi
-{
+export class CatalogUnprocessedEntitiesClient implements CatalogUnprocessedEntitiesApi {
   private readonly discovery: { getBaseUrl(pluginId: string): Promise<string> };
   private readonly fetchApi: { fetch: typeof fetch };
 

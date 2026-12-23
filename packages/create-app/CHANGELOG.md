@@ -9252,7 +9252,6 @@ For more information and the background to this change, see the [composability s
 - 5a920c6e4: Updated naming of environment variables. New pattern [NAME]\_TOKEN for GitHub, GitLab, Azure & GitHub Enterprise access tokens.
 
   ### Detail:
-
   - Previously we have to export same token for both, catalog & scaffolder
 
   ```bash

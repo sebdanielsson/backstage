@@ -154,9 +154,9 @@ export async function makeRollupConfigs(
 
     return Boolean(
       importer &&
-        !isResolved &&
-        !internalImportPattern.test(source) &&
-        !isFileImport(source),
+      !isResolved &&
+      !internalImportPattern.test(source) &&
+      !isFileImport(source),
     );
   };
 

@@ -712,7 +712,7 @@ describe('DefaultAwsCredentialsManager', () => {
     };
 
     const account = (fields: Omit<AwsAuthEntry, 'method' | 'title'>) =>
-      ({ method: 'account', title: 'Account', ...fields } as AwsAuthEntry);
+      ({ method: 'account', title: 'Account', ...fields }) as AwsAuthEntry;
 
     it('resolves entries matched by account ID or ARN exactly as written, with caching', async () => {
       const manager = DefaultAwsCredentialsManager.experimentalFromConnections(

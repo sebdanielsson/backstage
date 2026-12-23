@@ -503,11 +503,11 @@ class TargetPathsImpl implements TargetPaths {
     // workspace, the backstage.json file marks an installation in a
     // subdirectory, since pnpm reads no package list from its package.json.
     this.#installationRootDir = this.#isPnpmWorkspace
-      ? findAncestorDir(
+      ? (findAncestorDir(
           dir,
           path => fs.existsSync(resolvePath(path, BACKSTAGE_JSON)),
           workspaceRootDir,
-        ) ?? workspaceRootDir
+        ) ?? workspaceRootDir)
       : workspaceRootDir;
     return this.#installationRootDir;
   }

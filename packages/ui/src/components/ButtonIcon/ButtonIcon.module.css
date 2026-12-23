@@ -34,7 +34,8 @@
     cursor: pointer;
     border-radius: var(--bui-radius-2);
     flex-shrink: 0;
-    transition: background-color var(--loading-duration) ease-out,
+    transition:
+      background-color var(--loading-duration) ease-out,
       box-shadow var(--loading-duration) ease-out;
 
     /* Apply variables */

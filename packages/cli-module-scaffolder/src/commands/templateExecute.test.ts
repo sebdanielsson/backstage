@@ -54,7 +54,7 @@ const ctx = (args: string[]): CliCommandContext =>
       name: 'template execute',
       usage: 'backstage-cli template execute',
     },
-  } as unknown as CliCommandContext);
+  }) as unknown as CliCommandContext;
 
 describe('template execute', () => {
   let stdoutSpy: jest.SpiedFunction<typeof process.stdout.write>;

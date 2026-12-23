@@ -76,9 +76,9 @@ function defaultJoinScopes(scopes: Set<string>) {
  * backend auth plugin through the standardized API, and requests user permission
  * via the OAuthRequestApi.
  */
-export class DefaultAuthConnector<AuthSession>
-  implements AuthConnector<AuthSession>
-{
+export class DefaultAuthConnector<
+  AuthSession,
+> implements AuthConnector<AuthSession> {
   private readonly discoveryApi: DiscoveryApi;
   private readonly environment: string;
   private readonly provider: AuthProviderInfo;
@@ -108,7 +108,8 @@ export class DefaultAuthConnector<AuthSession>
     }
 
     this.enableExperimentalRedirectFlow = configApi
-      ? configApi.getOptionalBoolean('enableExperimentalRedirectFlow') ?? false
+      ? (configApi.getOptionalBoolean('enableExperimentalRedirectFlow') ??
+        false)
       : false;
 
     this.authRequester = oauthRequestApi.createAuthRequester({

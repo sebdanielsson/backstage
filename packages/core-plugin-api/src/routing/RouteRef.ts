@@ -25,9 +25,9 @@ import {
 /**
  * @internal
  */
-export class RouteRefImpl<Params extends AnyParams>
-  implements RouteRef<Params>
-{
+export class RouteRefImpl<
+  Params extends AnyParams,
+> implements RouteRef<Params> {
   // The marker is used for type checking while the symbol is used at runtime.
   declare $$routeRefType: 'absolute';
   readonly [routeRefType] = 'absolute';

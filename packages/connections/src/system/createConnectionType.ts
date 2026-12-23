@@ -47,12 +47,13 @@ type ConfigFromSchema<TConfigSchema extends z.ZodType> =
 // rather than a chain of truncated intersections.
 type ConfiguredConnectionAuthFromSchema<
   TAuthMethod extends ConnectionAuthMethodSchema,
-> = TAuthMethod extends ConnectionAuthMethodSchema<
-  infer TMethod,
-  infer TConfigSchema
->
-  ? Expand<{ method: TMethod } & ConfigFromSchema<TConfigSchema>>
-  : never;
+> =
+  TAuthMethod extends ConnectionAuthMethodSchema<
+    infer TMethod,
+    infer TConfigSchema
+  >
+    ? Expand<{ method: TMethod } & ConfigFromSchema<TConfigSchema>>
+    : never;
 
 function createPortableSchema<TSchema extends z.ZodType>(
   schema: TSchema,

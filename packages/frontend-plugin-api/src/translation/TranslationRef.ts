@@ -82,13 +82,15 @@ type FlattenedMessages<TMessages extends AnyNestedMessages> =
       _: TMessages[TKey] extends string
         ? { [_ in TKey]: TMessages[TKey] } // String values are leaf nodes, passed through with the same key
         : TMessages[TKey] extends AnyNestedMessages
-        ? FlattenedMessages<TMessages[TKey]> extends infer TNested // Recurse into nested messages, "local variable" for the result
-          ? {
-              [TNestedKey in keyof TNested as `${TKey & string}.${TNestedKey &
-                string}`]: TNested[TNestedKey];
-            }
-          : never
-        : never, // Unreachable: TMessages[TKey] is always string or AnyNestedMessages
+          ? FlattenedMessages<TMessages[TKey]> extends infer TNested // Recurse into nested messages, "local variable" for the result
+            ? {
+                [
+                  TNestedKey in keyof TNested as `${TKey & string}.${TNestedKey &
+                    string}`
+                ]: TNested[TNestedKey];
+              }
+            : never
+          : never, // Unreachable: TMessages[TKey] is always string or AnyNestedMessages
     ) => void;
     // The `[keyof TMessages]` extracts the object values union from our flattened structure, still wrapped up in function parameters.
     // The `extends (_: infer TIntersection) => void` flips the union to an intersection, at which point we have the correct type.
@@ -172,9 +174,9 @@ export function createTranslationRef<
       ({
         ref: ref as unknown as TranslationRef,
         key,
-      } as unknown as TranslationRefTuple<
+      }) as unknown as TranslationRefTuple<
         TranslationTupleOptions<FlattenedMessages<TNestedMessages>, TKey>
-      >),
+      >,
     {
       $$type: '@backstage/TranslationRef' as const,
       version: 'v1' as const,

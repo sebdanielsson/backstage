@@ -54,8 +54,7 @@ export interface AiResourceEntityV1alpha1Default extends Entity {
  *
  * @alpha
  */
-export interface SkillAiResourceEntityV1alpha1
-  extends AiResourceEntityV1alpha1Default {
+export interface SkillAiResourceEntityV1alpha1 extends AiResourceEntityV1alpha1Default {
   spec: {
     type: 'skill';
     lifecycle: string;
@@ -77,8 +76,7 @@ export interface SkillAiResourceEntityV1alpha1
  *
  * @alpha
  */
-export interface RuleAiResourceEntityV1alpha1
-  extends AiResourceEntityV1alpha1Default {
+export interface RuleAiResourceEntityV1alpha1 extends AiResourceEntityV1alpha1Default {
   spec: {
     type: 'rule';
     lifecycle: string;
@@ -96,8 +94,7 @@ export interface RuleAiResourceEntityV1alpha1
  *
  * @alpha
  */
-export interface PluginAiResourceEntityV1alpha1
-  extends AiResourceEntityV1alpha1Default {
+export interface PluginAiResourceEntityV1alpha1 extends AiResourceEntityV1alpha1Default {
   spec: {
     type: 'plugin';
     lifecycle: string;
@@ -114,8 +111,7 @@ export interface PluginAiResourceEntityV1alpha1
  *
  * @alpha
  */
-export interface MarketplaceAiResourceEntityV1alpha1
-  extends AiResourceEntityV1alpha1Default {
+export interface MarketplaceAiResourceEntityV1alpha1 extends AiResourceEntityV1alpha1Default {
   spec: {
     type: 'marketplace';
     lifecycle: string;

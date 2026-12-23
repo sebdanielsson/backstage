@@ -65,7 +65,7 @@ function makeExtDef(
     attachTo: { id: attachId, input: 'default' },
     disabled: status === 'disabled',
     inputs: {},
-    override: () => ({} as ExtensionDefinition),
+    override: () => ({}) as ExtensionDefinition,
   } as ExtensionDefinition;
 }
 

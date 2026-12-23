@@ -32,8 +32,7 @@ import { AzureBlobStorageIntegration } from './azureBlobStorage';
  *
  * @public
  */
-export interface ScmIntegrationRegistry
-  extends ScmIntegrationsGroup<ScmIntegration> {
+export interface ScmIntegrationRegistry extends ScmIntegrationsGroup<ScmIntegration> {
   awsS3: ScmIntegrationsGroup<AwsS3Integration>;
   awsCodeCommit: ScmIntegrationsGroup<AwsCodeCommitIntegration>;
   azureBlobStorage: ScmIntegrationsGroup<AzureBlobStorageIntegration>;

@@ -403,9 +403,8 @@ export class BitbucketServerEntityProvider implements EntityProvider {
           presence: 'optional',
         },
       })) {
-        entity.metadata.annotations![
-          this.targetAnnotation
-        ] = `${repository.links.self[0].href}${this.config.catalogPath}`;
+        entity.metadata.annotations![this.targetAnnotation] =
+          `${repository.links.self[0].href}${this.config.catalogPath}`;
 
         if (entity.metadata.annotations === undefined) {
           entity.metadata.annotations = {};

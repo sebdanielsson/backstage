@@ -131,7 +131,7 @@ export function EntityAutocompletePicker<
   const [selectedOptions, setSelectedOptions] = useState(
     queryParameters.length
       ? queryParameters
-      : filteredOptions ?? initialSelectedOptions,
+      : (filteredOptions ?? initialSelectedOptions),
   );
 
   // Set selected options on query parameter updates; this happens at initial page load and from

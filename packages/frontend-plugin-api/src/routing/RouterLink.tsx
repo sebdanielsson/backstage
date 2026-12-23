@@ -28,8 +28,10 @@ import { useApiHolder } from '../apis/system';
  *
  * @public
  */
-export interface RouterLinkProps
-  extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
+export interface RouterLinkProps extends Omit<
+  AnchorHTMLAttributes<HTMLAnchorElement>,
+  'href'
+> {
   /** Replace the current history entry instead of pushing a new one. */
   replace?: boolean;
   /** User-visible state associated with the destination. */

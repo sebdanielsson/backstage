@@ -17,9 +17,7 @@
 import { GitLabIntegrationConfig } from './config';
 import { GitlabCredentials, GitlabCredentialsProvider } from './types';
 
-export class SingleInstanceGitlabCredentialsProvider
-  implements GitlabCredentialsProvider
-{
+export class SingleInstanceGitlabCredentialsProvider implements GitlabCredentialsProvider {
   static create: (
     config: GitLabIntegrationConfig,
   ) => GitlabCredentialsProvider = config => {

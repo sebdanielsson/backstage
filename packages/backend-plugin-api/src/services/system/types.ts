@@ -169,9 +169,9 @@ type ServiceRefsToInstances<
   T extends { [key in string]: ServiceRef<unknown> },
   TScope extends 'root' | 'plugin' = 'root' | 'plugin',
 > = {
-  [key in keyof T as T[key]['scope'] extends TScope
-    ? key
-    : never]: T[key]['multiton'] extends true | undefined
+  [
+    key in keyof T as T[key]['scope'] extends TScope ? key : never
+  ]: T[key]['multiton'] extends true | undefined
     ? Array<T[key]['T']>
     : T[key]['T'];
 };

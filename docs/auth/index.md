@@ -81,18 +81,17 @@ import { createFrontendModule } from '@backstage/frontend-plugin-api';
 
 const signInPage = SignInPageBlueprint.make({
   params: {
-    loader: async () => props =>
-      (
-        <SignInPage
-          {...props}
-          provider={{
-            id: 'github-auth-provider',
-            title: 'GitHub',
-            message: 'Sign in using GitHub',
-            apiRef: githubAuthApiRef,
-          }}
-        />
-      ),
+    loader: async () => props => (
+      <SignInPage
+        {...props}
+        provider={{
+          id: 'github-auth-provider',
+          title: 'GitHub',
+          message: 'Sign in using GitHub',
+          apiRef: githubAuthApiRef,
+        }}
+      />
+    ),
   },
 });
 /* highlight-add-end */
@@ -129,23 +128,22 @@ import { createFrontendModule } from '@backstage/frontend-plugin-api';
 
 const signInPage = SignInPageBlueprint.make({
   params: {
-    loader: async () => props =>
-      (
-        <SignInPage
-          {...props}
-          /* highlight-add-start */
-          providers={[
-            'guest',
-            {
-              id: 'github-auth-provider',
-              title: 'GitHub',
-              message: 'Sign in using GitHub',
-              apiRef: githubAuthApiRef,
-            },
-          ]}
-          /* highlight-add-end */
-        />
-      ),
+    loader: async () => props => (
+      <SignInPage
+        {...props}
+        /* highlight-add-start */
+        providers={[
+          'guest',
+          {
+            id: 'github-auth-provider',
+            title: 'GitHub',
+            message: 'Sign in using GitHub',
+            apiRef: githubAuthApiRef,
+          },
+        ]}
+        /* highlight-add-end */
+      />
+    ),
   },
 });
 
@@ -242,8 +240,9 @@ import { ProxiedSignInPage } from '@backstage/core-components';
 
 const signInPage = SignInPageBlueprint.make({
   params: {
-    loader: async () => props =>
-      <ProxiedSignInPage {...props} provider="awsalb" />,
+    loader: async () => props => (
+      <ProxiedSignInPage {...props} provider="awsalb" />
+    ),
   },
 });
 

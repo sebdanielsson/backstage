@@ -1174,9 +1174,7 @@ user.
 ordered by entity ID, with each of these filters:
 
 ```ts
-const types = [
-  /* 30 spec.type values */
-];
+const types = [/* 30 spec.type values */];
 
 // adv_types_or_api
 {
@@ -1266,7 +1264,7 @@ outer `SELECT` and both branches' match predicates unchanged:
 - **Base:** Use a single `entity_id IN` over the unwrapped `UNION` of
   `rk.entity_id` and `s.entity_id`, with no joins in the search branch.
 - **OR:** Use `refresh_state.entity_id IN (<refresh key branch>) OR
-refresh_state.entity_ref IN (<search branch selecting f.entity_ref>)`.
+  refresh_state.entity_ref IN (<search branch selecting f.entity_ref>)`.
   Keep the `final_entities` join, but not the `candidate` join.
 
 The wrapped query translates the search row's stable slot ID to a ref and

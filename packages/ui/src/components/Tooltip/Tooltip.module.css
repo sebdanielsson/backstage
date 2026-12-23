@@ -28,7 +28,9 @@
     max-width: 240px;
     /* fixes FF gap */
     transform: translate3d(0, 0, 0);
-    transition: transform 200ms, opacity 200ms;
+    transition:
+      transform 200ms,
+      opacity 200ms;
     font-size: var(--bui-font-size-3);
     font-family: var(--bui-font-regular);
     line-height: 1.15;

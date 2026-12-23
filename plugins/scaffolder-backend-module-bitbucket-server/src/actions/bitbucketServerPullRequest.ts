@@ -361,7 +361,7 @@ export function createPublishBitbucketServerPullRequestAction(options: {
 
       const token = requireScmUserCredentials
         ? ctx.input.token
-        : ctx.input.token ?? integrationConfig.config.token;
+        : (ctx.input.token ?? integrationConfig.config.token);
 
       const authConfig = {
         ...integrationConfig.config,

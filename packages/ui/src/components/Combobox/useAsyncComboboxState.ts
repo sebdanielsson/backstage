@@ -69,7 +69,7 @@ export function useAsyncComboboxState<T extends CollectionItem>(
   const [uncontrolledValue, setUncontrolledValue] = useState<T | null>(
     defaultValue ?? null,
   );
-  const selectedItem = isControlled ? value ?? null : uncontrolledValue;
+  const selectedItem = isControlled ? (value ?? null) : uncontrolledValue;
   const selectedItemRef = useRef(selectedItem);
   const sourceItemsRef = useRef<T[]>([]);
   const inputValueRef = useRef('');

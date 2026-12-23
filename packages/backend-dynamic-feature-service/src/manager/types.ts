@@ -21,8 +21,7 @@ import { PackagePlatform, PackageRole, ScannedPluginPackage } from '../scanner';
  * @public
  */
 export interface DynamicPluginProvider
-  extends FrontendPluginProvider,
-    BackendPluginProvider {
+  extends FrontendPluginProvider, BackendPluginProvider {
   plugins(options?: { includeFailed?: boolean }): DynamicPlugin[];
   getScannedPackage(plugin: DynamicPlugin): ScannedPluginPackage;
 }

@@ -94,9 +94,8 @@ describe('startPostgresContainer', () => {
   itIfDocker(
     'successfully launches the container and can stop it without problems',
     async () => {
-      const { connection, stopContainer } = await startPostgresContainer(
-        'postgres:13',
-      );
+      const { connection, stopContainer } =
+        await startPostgresContainer('postgres:13');
       const db = knexFactory({ client: 'pg', connection });
       try {
         const result = await db.select(db.raw('version()'));
@@ -138,9 +137,8 @@ describe('PostgresEngine', () => {
       let knex: Knex | undefined;
       let engine: Engine | undefined;
       try {
-        process.env[
-          properties.connectionStringEnvironmentVariableName!
-        ] = `postgres://${connection.user}:${connection.password}@${connection.host}:${connection.port}`;
+        process.env[properties.connectionStringEnvironmentVariableName!] =
+          `postgres://${connection.user}:${connection.password}@${connection.host}:${connection.port}`;
         engine = await PostgresEngine.create(properties);
         knex = await engine.createDatabaseInstance();
 

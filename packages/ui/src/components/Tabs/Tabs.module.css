@@ -76,8 +76,10 @@
     height: 1px;
     background-color: var(--bui-fg-primary);
     border-radius: 4px;
-    transition: left var(--active-transition-duration) ease-out,
-      opacity 0.15s ease-out, width var(--active-transition-duration) ease-out;
+    transition:
+      left var(--active-transition-duration) ease-out,
+      opacity 0.15s ease-out,
+      width var(--active-transition-duration) ease-out;
     opacity: var(--active-tab-opacity);
   }
 
@@ -91,10 +93,12 @@
     background-color: var(--bui-bg-neutral-2);
     border-radius: 4px;
     opacity: var(--hovered-tab-opacity);
-    transition: left var(--hovered-transition-duration) ease-out,
+    transition:
+      left var(--hovered-transition-duration) ease-out,
       top var(--hovered-transition-duration) ease-out,
       width var(--hovered-transition-duration) ease-out,
-      height var(--hovered-transition-duration) ease-out, opacity 0.15s ease-out;
+      height var(--hovered-transition-duration) ease-out,
+      opacity 0.15s ease-out;
   }
 
   .bui-TabPanel {

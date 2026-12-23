@@ -38,5 +38,6 @@ export type BadgeOwnProps = {
  * @public
  */
 export interface BadgeProps
-  extends BadgeOwnProps,
+  extends
+    BadgeOwnProps,
     Omit<React.HTMLAttributes<HTMLSpanElement>, keyof BadgeOwnProps> {}

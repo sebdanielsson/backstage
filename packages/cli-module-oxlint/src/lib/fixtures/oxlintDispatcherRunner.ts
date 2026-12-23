@@ -26,18 +26,15 @@ const path = require('node:path');
 const root = process.env.BACKSTAGE_TEST_ROOT;
 require(path.join(root, 'packages/cli/config/nodeTransform.cjs'));
 
-const { createCliModule } = require(path.join(
-  root,
-  'packages/cli-node/src/cli-module/createCliModule.ts',
-));
-const { runCli } = require(path.join(
-  root,
-  'packages/cli-node/src/cli-module/runCli.ts',
-));
-const { executeOxlint } = require(path.join(
-  root,
-  'packages/cli-module-oxlint/src/lib/executeOxlint.ts',
-));
+const { createCliModule } = require(
+  path.join(root, 'packages/cli-node/src/cli-module/createCliModule.ts'),
+);
+const { runCli } = require(
+  path.join(root, 'packages/cli-node/src/cli-module/runCli.ts'),
+);
+const { executeOxlint } = require(
+  path.join(root, 'packages/cli-module-oxlint/src/lib/executeOxlint.ts'),
+);
 
 const cliPlugin = createCliModule({
   init: (registry: { addCommand: (command: CliCommand) => void }) =>
@@ -45,9 +42,8 @@ const cliPlugin = createCliModule({
       description: 'Run Oxlint fixture',
       execute: () =>
         executeOxlint({
-          targets: JSON.parse(process.env.OXLINT_TARGETS ?? '[]'),
-          cwd: root,
           command: 'lint',
+          cwd: root,
           fix: process.env.OXLINT_FIX === 'true',
           maxWarnings:
             process.env.OXLINT_MAX_WARNINGS === undefined ||
@@ -55,6 +51,7 @@ const cliPlugin = createCliModule({
               ? undefined
               : Number(process.env.OXLINT_MAX_WARNINGS),
           oxlintBin: process.env.OXLINT_BIN || undefined,
+          targets: JSON.parse(process.env.OXLINT_TARGETS ?? '[]'),
         }),
       path: ['lint'],
     }),

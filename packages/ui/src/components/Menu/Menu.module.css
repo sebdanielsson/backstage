@@ -27,7 +27,9 @@
     background: var(--bui-bg-app);
     color: var(--bui-fg-primary);
     outline: none;
-    transition: transform 200ms, opacity 200ms;
+    transition:
+      transform 200ms,
+      opacity 200ms;
     /* Let React Aria handle height constraints naturally */
     min-height: 0;
     /* Remove overflow from popover since ScrollArea will handle it */

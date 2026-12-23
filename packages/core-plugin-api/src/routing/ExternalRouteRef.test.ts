@@ -121,7 +121,7 @@ describe('ExternalRouteRef', () => {
     function expectType<T>(): <U>(
       v: U,
     ) => [T, U] extends [U, T] ? { ok(): void } : { invalid: U } {
-      return () => ({ ok() {} } as any);
+      return () => ({ ok() {} }) as any;
     }
 
     it('should resolve routes correctly', () => {

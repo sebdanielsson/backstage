@@ -30,8 +30,7 @@ import { AnyApiFactory } from '../apis';
 export class PluginImpl<
   Routes extends AnyRoutes,
   ExternalRoutes extends AnyExternalRoutes,
-> implements BackstagePlugin<Routes, ExternalRoutes>
-{
+> implements BackstagePlugin<Routes, ExternalRoutes> {
   constructor(private readonly config: PluginConfig<Routes, ExternalRoutes>) {}
 
   getId(): string {

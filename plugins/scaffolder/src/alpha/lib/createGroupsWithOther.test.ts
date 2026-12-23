@@ -23,7 +23,7 @@ const make = (type: string): TemplateEntityV1beta3 =>
     kind: 'Template',
     metadata: { name: `n-${type}` },
     spec: { type, parameters: [], steps: [] },
-  } as unknown as TemplateEntityV1beta3);
+  }) as unknown as TemplateEntityV1beta3;
 
 describe('createGroupsWithOther', () => {
   it('appends an Other group matching everything not matched by prior groups', () => {

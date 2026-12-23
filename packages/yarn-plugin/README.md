@@ -47,7 +47,7 @@ The plugin functionality can be configured with environment variables:
 - Rebuild whenever plugin files change: `yarn start`
 - Install local build (in a package directory outside the Backstage monorepo):
   `yarn plugin import
-/path/to/backstage-repo/packages/yarn-plugin/bundles/@yarnpkg/plugin-backstage.js`
+  /path/to/backstage-repo/packages/yarn-plugin/bundles/@yarnpkg/plugin-backstage.js`
 
 The plugin can be manually tested in any repository running at least yarn 4.1.1.
 Sadly it can't be manually tested directly in the Backstage monorepo - since

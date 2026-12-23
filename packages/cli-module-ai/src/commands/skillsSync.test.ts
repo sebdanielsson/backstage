@@ -54,7 +54,7 @@ const ctx = (args: string[]): CliCommandContext =>
   ({
     args,
     info: { name: 'ai skills sync', usage: 'backstage-cli ai skills sync' },
-  } as unknown as CliCommandContext);
+  }) as unknown as CliCommandContext;
 
 const url = (repo: string, name: string) =>
   `https://github.com/acme/${repo}/tree/main/skills/${name}`;

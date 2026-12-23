@@ -56,5 +56,6 @@ export type FieldLabelOwnProps = {
 
 /** @public */
 export interface FieldLabelProps
-  extends FieldLabelOwnProps,
+  extends
+    FieldLabelOwnProps,
     Omit<React.ComponentPropsWithoutRef<'div'>, keyof FieldLabelOwnProps> {}

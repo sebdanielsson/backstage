@@ -509,7 +509,7 @@ export async function createRouter(
         const combinedFilter =
           parsedFilter && request.filter
             ? { $all: [parsedFilter, request.filter] }
-            : parsedFilter ?? request.filter;
+            : (parsedFilter ?? request.filter);
         const { items } = await entitiesCatalog.entitiesBatch({
           entityRefs: request.entityRefs,
           filter: combinedFilter,

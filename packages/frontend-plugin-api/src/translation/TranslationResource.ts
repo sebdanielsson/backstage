@@ -29,8 +29,9 @@ export type InternalTranslationResourceLoader = () => Promise<{
 }>;
 
 /** @internal */
-export interface InternalTranslationResource<TId extends string = string>
-  extends TranslationResource<TId> {
+export interface InternalTranslationResource<
+  TId extends string = string,
+> extends TranslationResource<TId> {
   version: 'v1';
   resources: Array<{
     language: string;

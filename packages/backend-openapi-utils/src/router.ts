@@ -46,8 +46,9 @@ export interface ApiRouter<Doc extends RequiredDoc> extends Router {
 /**
  * @public
  */
-export interface TypedRouter<GeneratedEndpointMap extends EndpointMap>
-  extends Router {
+export interface TypedRouter<
+  GeneratedEndpointMap extends EndpointMap,
+> extends Router {
   get: EndpointMapRequestMatcher<GeneratedEndpointMap, this, 'get'>;
   post: EndpointMapRequestMatcher<GeneratedEndpointMap, this, 'post'>;
   put: EndpointMapRequestMatcher<GeneratedEndpointMap, this, 'put'>;

@@ -27,5 +27,4 @@ export type VisuallyHiddenOwnProps = {
  * @public
  */
 export interface VisuallyHiddenProps
-  extends Omit<ComponentProps<'div'>, 'className'>,
-    VisuallyHiddenOwnProps {}
+  extends Omit<ComponentProps<'div'>, 'className'>, VisuallyHiddenOwnProps {}

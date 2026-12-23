@@ -433,9 +433,8 @@ export class DefaultAwsCredentialsManager implements AwsCredentialsManager {
     }
 
     const connection = await findAwsConnection(connections, { accountId });
-    const mainProvider = await this.getMainAccountProviderFromConnections(
-      connections,
-    );
+    const mainProvider =
+      await this.getMainAccountProviderFromConnections(connections);
 
     // An entry matched by account ID is used exactly as written
     if (connection && connection.auth.accountId === accountId) {

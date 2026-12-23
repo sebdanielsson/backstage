@@ -159,9 +159,10 @@ interface Context {
   apiClient: MyApiClient;
 }
 
-export class MyIncrementalEntityProvider
-  implements IncrementalEntityProvider<Cursor, Context>
-{
+export class MyIncrementalEntityProvider implements IncrementalEntityProvider<
+  Cursor,
+  Context
+> {
   private readonly token: string;
   private readonly mySource: string;
 

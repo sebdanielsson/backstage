@@ -74,7 +74,7 @@ export const Form = (
   const templates = useMemo(
     () =>
       theme === 'bui'
-        ? formProps.templates ?? {}
+        ? (formProps.templates ?? {})
         : {
             FieldTemplate,
             DescriptionFieldTemplate,

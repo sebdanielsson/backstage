@@ -31,16 +31,14 @@ describe('createSwappableComponent', () => {
       id: 'foo',
       loader:
         () =>
-        ({ foo }) =>
-          <Test key={foo} />,
+        ({ foo }) => <Test key={foo} />,
     });
 
     createSwappableComponent<{ foo: string }, { bar: string }>({
       id: 'foo',
       loader:
         async () =>
-        ({ foo }) =>
-          <Test key={foo} />,
+        ({ foo }) => <Test key={foo} />,
     });
 
     createSwappableComponent<{ foo: string }, { bar: string }>({

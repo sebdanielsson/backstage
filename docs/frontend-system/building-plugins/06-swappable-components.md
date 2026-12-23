@@ -23,8 +23,9 @@ export const ExampleSwappableComponent = createSwappableComponent({
   // This is a loader for loading the default implementation of the component when there's no overriding
   // implementation created with `SwappableComponentBlueprint`.
   // It can be sync like below, but it can also be async like `loader: () => import('./DefaultImplementation').then(m => m.DefaultImplementation)`.
-  loader: () => (props: { name: string }) =>
-    <div>Your name is {props.name}</div>,
+  loader: () => (props: { name: string }) => (
+    <div>Your name is {props.name}</div>
+  ),
 
   // This is an optional function that can be used to transform the props of the external component.
   // If it's not provided, the props of the external component will be passed through unchanged.

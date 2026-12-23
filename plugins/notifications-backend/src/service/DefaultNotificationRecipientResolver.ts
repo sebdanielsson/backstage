@@ -44,9 +44,7 @@ const partitionEntityRefs = (refs: string[]): string[][] => {
   return ret;
 };
 
-export class DefaultNotificationRecipientResolver
-  implements NotificationRecipientResolver
-{
+export class DefaultNotificationRecipientResolver implements NotificationRecipientResolver {
   private readonly auth: AuthService;
   private readonly catalog: CatalogService;
 

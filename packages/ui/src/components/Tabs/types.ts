@@ -46,8 +46,7 @@ export type TabsOwnProps = {
  * @public
  */
 export interface TabsProps
-  extends TabsOwnProps,
-    Omit<AriaTabsProps, keyof TabsOwnProps> {}
+  extends TabsOwnProps, Omit<AriaTabsProps, keyof TabsOwnProps> {}
 
 /**
  * Own props for the TabList component.
@@ -65,7 +64,8 @@ export type TabListOwnProps = {
  * @public
  */
 export interface TabListProps
-  extends TabListOwnProps,
+  extends
+    TabListOwnProps,
     Omit<AriaTabListProps<object>, 'items' | keyof TabListOwnProps> {}
 
 /**
@@ -92,7 +92,8 @@ export type TabOwnProps = {
  * @public
  */
 export interface TabProps
-  extends TabOwnProps,
+  extends
+    TabOwnProps,
     Omit<AriaTabProps, keyof TabOwnProps | 'render' | 'routerOptions'> {
   /** Options passed to the host router when the tab is activated. */
   /** Options passed to the router configured on BUIProvider. */
@@ -127,8 +128,7 @@ export type TabPanelOwnProps = {
  * @public
  */
 export interface TabPanelProps
-  extends TabPanelOwnProps,
-    Omit<AriaTabPanelProps, keyof TabPanelOwnProps> {}
+  extends TabPanelOwnProps, Omit<AriaTabPanelProps, keyof TabPanelOwnProps> {}
 
 /**
  * Own props for the TabsIndicators component.

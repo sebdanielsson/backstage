@@ -56,7 +56,7 @@ export function readBuildOptions(pkg: BackstagePackageJson) {
   const role =
     typeof options.role === 'string'
       ? PackageRoles.getRoleInfo(options.role).role
-      : pkg.backstage?.role ?? PackageRoles.detectRoleFromPackage(pkg);
+      : (pkg.backstage?.role ?? PackageRoles.detectRoleFromPackage(pkg));
   return {
     role,
     minify: Boolean(options.minify),

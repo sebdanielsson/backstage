@@ -32,7 +32,7 @@ export const TaskPageLinks = ({ output }: TaskPageLinksProps) => {
   const entityRoute = useRouteRef(entityRouteRef);
 
   const iconResolver = (key?: string): IconComponent =>
-    key ? app.getSystemIcon(key) ?? LanguageIcon : LanguageIcon;
+    key ? (app.getSystemIcon(key) ?? LanguageIcon) : LanguageIcon;
 
   return (
     <Box px={3} pb={3}>

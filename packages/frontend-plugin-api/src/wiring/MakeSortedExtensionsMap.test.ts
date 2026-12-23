@@ -37,23 +37,22 @@ function createTestExtension<TName extends string>(name: TName) {
   });
 }
 
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B
-  ? 1
-  : 2
-  ? true
-  : false;
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false;
 
 type Tens = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 // 80 extensions, which is more than any plugin in this repository has, and
 // enough for the old types to fail with TypeScript 5.7
-type TestExtensions =
-  `extension-${Tens}${Digit}` extends infer IName extends string
-    ? IName extends string
-      ? ReturnType<typeof createTestExtension<IName>>
-      : never
-    : never;
+type TestExtensions = `extension-${Tens}${Digit}` extends infer IName extends
+  string
+  ? IName extends string
+    ? ReturnType<typeof createTestExtension<IName>>
+    : never
+  : never;
 
 describe('MakeSortedExtensionsMap', () => {
   it('should map a large number of extensions by ID', () => {

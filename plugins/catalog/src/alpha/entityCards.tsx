@@ -83,9 +83,8 @@ export const catalogAboutEntityCard = EntityCardBlueprint.makeWithOverrides({
         },
       },
       async loader() {
-        const { InternalAboutCard } = await import(
-          '../components/AboutCard/AboutCard'
-        );
+        const { InternalAboutCard } =
+          await import('../components/AboutCard/AboutCard');
         return <InternalAboutCard iconLinks={<Subheader />} />;
       },
     });

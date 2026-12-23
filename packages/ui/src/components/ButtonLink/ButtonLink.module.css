@@ -35,7 +35,9 @@
     border-radius: var(--bui-radius-2);
     flex-shrink: 0;
     text-decoration: none;
-    transition: background-color 200ms ease-out, box-shadow 200ms ease-out;
+    transition:
+      background-color 200ms ease-out,
+      box-shadow 200ms ease-out;
 
     /* Apply variables */
     color: var(--fg);

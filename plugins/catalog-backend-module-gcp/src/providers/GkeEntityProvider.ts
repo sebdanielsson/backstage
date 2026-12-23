@@ -233,9 +233,8 @@ export class GkeEntityProvider implements EntityProvider {
         const request = {
           parent: parent,
         };
-        const [response] = await this.clusterManagerClient.listClusters(
-          request,
-        );
+        const [response] =
+          await this.clusterManagerClient.listClusters(request);
         signal?.throwIfAborted();
         return (
           response.clusters

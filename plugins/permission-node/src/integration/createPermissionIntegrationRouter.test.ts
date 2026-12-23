@@ -121,8 +121,7 @@ const middleware = MiddlewareFactory.create({
 });
 
 const createApp = (
-  mockedGetResources:
-    | typeof defaultMockedGetResources1 = defaultMockedGetResources1,
+  mockedGetResources: typeof defaultMockedGetResources1 = defaultMockedGetResources1,
 ) => {
   const router = mockedGetResources
     ? createPermissionIntegrationRouter({

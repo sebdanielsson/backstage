@@ -38,7 +38,8 @@ export type AccordionOwnProps = {
  * @public
  */
 export interface AccordionProps
-  extends Omit<RADisclosureProps, 'children' | 'className'>,
+  extends
+    Omit<RADisclosureProps, 'children' | 'className'>,
     AccordionOwnProps {}
 
 /**
@@ -57,7 +58,8 @@ export type AccordionTriggerOwnProps = {
  * @public
  */
 export interface AccordionTriggerProps
-  extends Omit<RAHeadingProps, 'children' | 'className'>,
+  extends
+    Omit<RAHeadingProps, 'children' | 'className'>,
     AccordionTriggerOwnProps {}
 
 /**
@@ -73,8 +75,7 @@ export type AccordionPanelOwnProps = {
  * @public
  */
 export interface AccordionPanelProps
-  extends Omit<RADisclosurePanelProps, 'className'>,
-    AccordionPanelOwnProps {}
+  extends Omit<RADisclosurePanelProps, 'className'>, AccordionPanelOwnProps {}
 
 /**
  * Own props for the AccordionGroup component.
@@ -94,5 +95,4 @@ export type AccordionGroupOwnProps = {
  * @public
  */
 export interface AccordionGroupProps
-  extends Omit<RADisclosureGroupProps, 'className'>,
-    AccordionGroupOwnProps {}
+  extends Omit<RADisclosureGroupProps, 'className'>, AccordionGroupOwnProps {}

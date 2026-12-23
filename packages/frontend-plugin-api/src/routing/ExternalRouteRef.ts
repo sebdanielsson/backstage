@@ -92,8 +92,8 @@ export function createExternalRouteRef<
   keyof TParams extends never
     ? undefined
     : string extends TParamKeys
-    ? TParams
-    : { [param in TParamKeys]: string }
+      ? TParams
+      : { [param in TParamKeys]: string }
 > {
   const params = (config?.params ?? []) as string[];
   const creationSite = describeParentCallSite();

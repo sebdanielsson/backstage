@@ -23,5 +23,4 @@ export type CheckboxOwnProps = {
 
 /** @public */
 export interface CheckboxProps
-  extends Omit<RACheckboxProps, 'children' | 'className'>,
-    CheckboxOwnProps {}
+  extends Omit<RACheckboxProps, 'children' | 'className'>, CheckboxOwnProps {}

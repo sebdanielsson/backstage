@@ -1473,13 +1473,12 @@ describe('Entity page', () => {
         name: 'successor',
         params: {
           filter: { kind: 'component' },
-          loader: async () => props =>
-            (
-              <header>
-                Successor header
-                <span>{props.activeTabId}</span>
-              </header>
-            ),
+          loader: async () => props => (
+            <header>
+              Successor header
+              <span>{props.activeTabId}</span>
+            </header>
+          ),
         },
       });
       const legacy = EntityHeaderBlueprint.make({

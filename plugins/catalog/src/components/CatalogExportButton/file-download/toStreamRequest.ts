@@ -98,9 +98,12 @@ export const toStreamRequest = (
       }
       return [];
     })
-    .reduce((acc, f) => {
-      return { ...acc, ...getBackendFilterObject(f) };
-    }, {} as Record<string, string | string[]>);
+    .reduce(
+      (acc, f) => {
+        return { ...acc, ...getBackendFilterObject(f) };
+      },
+      {} as Record<string, string | string[]>,
+    );
 
   const fullTextFilter = filterValues
     .find(isEntityTextFilter)

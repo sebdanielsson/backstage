@@ -67,15 +67,16 @@ type FormData = {
  * @public
  * @deprecated This is a copy of the type from react-hook-form, and will be removed in a future release
  */
-export type UnpackNestedValue<T> = T extends NestedValue<infer U>
-  ? U
-  : T extends Date | FileList | File | Blob
-  ? T
-  : T extends object
-  ? {
-      [K in keyof T]: UnpackNestedValue<T[K]>;
-    }
-  : T;
+export type UnpackNestedValue<T> =
+  T extends NestedValue<infer U>
+    ? U
+    : T extends Date | FileList | File | Blob
+      ? T
+      : T extends object
+        ? {
+            [K in keyof T]: UnpackNestedValue<T[K]>;
+          }
+        : T;
 
 /**
  * Props for {@link StepPrepareCreatePullRequest}.
@@ -314,8 +315,8 @@ export const StepPrepareCreatePullRequest = (
                   type="submit"
                   disabled={Boolean(
                     formState.errors.title ||
-                      formState.errors.body ||
-                      formState.errors.owner,
+                    formState.errors.body ||
+                    formState.errors.owner,
                   )}
                   loading={submitted}
                 >

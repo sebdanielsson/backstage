@@ -46,7 +46,8 @@ export type TextFieldOwnProps = {
 
 /** @public */
 export interface TextFieldProps
-  extends Omit<AriaTextFieldProps, 'className' | 'description'>,
+  extends
+    Omit<AriaTextFieldProps, 'className' | 'description'>,
     TextFieldOwnProps {
   /**
    * The HTML input type for the text field

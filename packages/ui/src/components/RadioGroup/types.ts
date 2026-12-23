@@ -33,7 +33,8 @@ export type RadioGroupOwnProps = {
 
 /** @public */
 export interface RadioGroupProps
-  extends RadioGroupOwnProps,
+  extends
+    RadioGroupOwnProps,
     Omit<AriaRadioGroupProps, keyof RadioGroupOwnProps> {}
 
 /** @public */
@@ -43,5 +44,4 @@ export type RadioOwnProps = {
 
 /** @public */
 export interface RadioProps
-  extends RadioOwnProps,
-    Omit<AriaRadioProps, keyof RadioOwnProps> {}
+  extends RadioOwnProps, Omit<AriaRadioProps, keyof RadioOwnProps> {}

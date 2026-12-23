@@ -19,7 +19,7 @@ const originalContext = Symbol.for('@backstage/legacy-router-context');
 /** Read a compatibility context without reporting framework bookkeeping as legacy usage. */
 export function unwrapReactRouterContext<T>(value: T): T {
   return value && typeof value === 'object'
-    ? (value as any)[originalContext] ?? value
+    ? ((value as any)[originalContext] ?? value)
     : value;
 }
 

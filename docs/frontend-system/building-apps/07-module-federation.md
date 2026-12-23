@@ -139,9 +139,8 @@ export const moduleFederationLoader = createFrontendFeatureLoader({
     const myFirstRemoteModule2 = await moduleFederationInstance.loadRemote<any>(
       'myFirstRemoteWith2ExposedModules/module2',
     );
-    const mySecondRemoteModule = await moduleFederationInstance.loadRemote<any>(
-      'mySecondRemote',
-    );
+    const mySecondRemoteModule =
+      await moduleFederationInstance.loadRemote<any>('mySecondRemote');
     return [
       myFirstRemoteModule1.default,
       myFirstRemoteModule2.default,

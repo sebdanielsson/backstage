@@ -22,5 +22,4 @@ export type FieldErrorOwnProps = {
 
 /** @public */
 export interface FieldErrorProps
-  extends Omit<RAFieldErrorProps, 'className'>,
-    FieldErrorOwnProps {}
+  extends Omit<RAFieldErrorProps, 'className'>, FieldErrorOwnProps {}

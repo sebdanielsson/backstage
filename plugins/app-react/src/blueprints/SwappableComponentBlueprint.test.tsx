@@ -90,8 +90,9 @@ describe('SwappableComponentBlueprint', () => {
   it('should render a component ref with an async loader implementation', async () => {
     const TestComponent = createSwappableComponent({
       id: 'test.component',
-      loader: async () => (props: { hello: string }) =>
-        <div>{props.hello}</div>,
+      loader: async () => (props: { hello: string }) => (
+        <div>{props.hello}</div>
+      ),
     });
 
     renderTestApp({
@@ -113,8 +114,9 @@ describe('SwappableComponentBlueprint', () => {
   it('should render a component ref with an async loader implementation and prop transform', async () => {
     const TestComponent = createSwappableComponent({
       id: 'test.component',
-      loader: async () => (props: { hello: string }) =>
-        <div>{props.hello}</div>,
+      loader: async () => (props: { hello: string }) => (
+        <div>{props.hello}</div>
+      ),
       transformProps: ({ hello }) => ({ hello: `tr ${hello}` }),
     });
 

@@ -387,8 +387,7 @@ export class ElasticSearchSearchEngine implements SearchEngine {
       batchKeyField: this.batchKeyField,
       skipRefresh:
         (
-          this
-            .elasticSearchClientOptions as OpenSearchElasticSearchClientOptions
+          this.elasticSearchClientOptions as OpenSearchElasticSearchClientOptions
         )?.service === 'aoss',
     });
 

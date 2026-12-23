@@ -1507,9 +1507,8 @@ describe('OidcRouter', () => {
       });
 
       it('should reject refresh for a different public client', async () => {
-        const { server, tokenResponse } = await doAuthFlowWithOfflineAccess(
-          databaseId,
-        );
+        const { server, tokenResponse } =
+          await doAuthFlowWithOfflineAccess(databaseId);
         await request(server)
           .post('/api/auth/v1/token')
           .send({
@@ -2007,9 +2006,8 @@ describe('OidcRouter', () => {
       });
 
       it('should return 200 for an invalid token', async () => {
-        const { server, client } = await doAuthFlowWithOfflineAccess(
-          databaseId,
-        );
+        const { server, client } =
+          await doAuthFlowWithOfflineAccess(databaseId);
 
         // RFC 7009 responds with 200 even when the token is unknown
         await request(server)

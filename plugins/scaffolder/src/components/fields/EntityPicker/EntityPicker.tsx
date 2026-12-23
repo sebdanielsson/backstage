@@ -116,8 +116,8 @@ export const EntityPicker = (props: EntityPickerProps) => {
     >(
       await Promise.all(
         items.map(async item => {
-          const presentation = await entityPresentationApi.forEntity(item)
-            .promise;
+          const presentation =
+            await entityPresentationApi.forEntity(item).promise;
           return [stringifyEntityRef(item), presentation] as [
             string,
             EntityRefPresentationSnapshot,
