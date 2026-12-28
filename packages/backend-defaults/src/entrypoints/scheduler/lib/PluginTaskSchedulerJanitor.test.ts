@@ -39,8 +39,8 @@ jest.setTimeout(60_000);
 const databases = TestDatabases.create({
   ids: [
     /* 'MYSQL_8' not supported yet */
-    'POSTGRES_18',
-    'POSTGRES_14',
+    'POSTGRES_19',
+    'POSTGRES_15',
     'SQLITE_3',
     'MYSQL_8',
   ],

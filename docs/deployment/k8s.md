@@ -203,7 +203,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:13.2-alpine
+          image: postgres:19-alpine
           imagePullPolicy: 'IfNotPresent'
           ports:
             - containerPort: 5432
@@ -216,9 +216,8 @@ spec:
             - name: POSTGRES_PORT
               value: '5432'
           volumeMounts:
-            - mountPath: /var/lib/postgresql/data
+            - mountPath: /var/lib/postgresql
               name: postgresdb
-              subPath: data
       volumes:
         - name: postgresdb
           persistentVolumeClaim:
@@ -233,13 +232,19 @@ The `spec` block describes the desired state. Here we've requested Kubernetes
 create 1 replica (running instance of PostgreSQL), and to create the replica
 with the given pod `template`, which again contains Kubernetes metadata and a
 desired state. The template `spec` shows one container, created from the
-[published](https://hub.docker.com/_/postgres) `postgres:13.2-alpine` Docker
+[published](https://hub.docker.com/_/postgres) `postgres:19-alpine` Docker
 image.
 
 Note the `envFrom` and `secretRef` - this tells Kubernetes to fill environment
 variables in the container with values from the Secret we created. We've also
 referenced the volume created for the deployment, and given it the mount path
-expected by PostgreSQL.
+expected by PostgreSQL. The image keeps the data of each major version in its
+own directory there, such as `19/docker`. Images before PostgreSQL 18 expect the
+volume at `/var/lib/postgresql/data` instead.
+
+If you already run an older major version, changing the image doesn't migrate your
+data. [Upgrade the database](https://www.postgresql.org/docs/current/upgrading.html)
+first.
 
 Apply the PostgreSQL deployment to the Kubernetes cluster:
 
@@ -256,10 +261,10 @@ Verify the deployment by connecting to the pod:
 
 ```shell
 $ kubectl exec -it --namespace=backstage postgres-56c86b8bbc-66pt2 -- /bin/bash
-bash-5.1# psql -U $POSTGRES_USER
-psql (13.2)
+bash-5.3# psql -U $POSTGRES_USER
+psql (19.0)
 backstage=# \q
-bash-5.1# exit
+bash-5.3# exit
 ```
 
 ### Creating a PostgreSQL service

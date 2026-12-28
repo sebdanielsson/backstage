@@ -225,8 +225,8 @@ jobs:
 
     name: Test ${{ matrix.label }}
     services:
-      postgres18:
-        image: postgres:18@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
+      postgres19:
+        image: postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
         env:
           POSTGRES_PASSWORD: postgres
         options: >-
@@ -236,8 +236,8 @@ jobs:
           --health-retries 5
         ports:
           - 5432/tcp
-      postgres14:
-        image: postgres:14@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059
+      postgres15:
+        image: postgres:15@sha256:5d4ebd8c2a83b1322d09de54bbc5cf9aa452dad0437209204f6410603599b538
         env:
           POSTGRES_PASSWORD: postgres
         options: >-
@@ -325,8 +325,8 @@ jobs:
         run: yarn backstage-cli repo test --maxWorkers=3 --workerIdleMemoryLimit=1300M --since origin/master --success-cache --success-cache-dir .cache/backstage-cli
         env:
           BACKSTAGE_TEST_DISABLE_DOCKER: 1
-          BACKSTAGE_TEST_DATABASE_POSTGRES18_CONNECTION_STRING: postgresql://postgres:postgres@localhost:${{ job.services.postgres18.ports[5432] }}
-          BACKSTAGE_TEST_DATABASE_POSTGRES14_CONNECTION_STRING: postgresql://postgres:postgres@localhost:${{ job.services.postgres14.ports[5432] }}
+          BACKSTAGE_TEST_DATABASE_POSTGRES19_CONNECTION_STRING: postgresql://postgres:postgres@localhost:${{ job.services.postgres19.ports[5432] }}
+          BACKSTAGE_TEST_DATABASE_POSTGRES15_CONNECTION_STRING: postgresql://postgres:postgres@localhost:${{ job.services.postgres15.ports[5432] }}
           BACKSTAGE_TEST_DATABASE_MYSQL8_CONNECTION_STRING: mysql://root:root@localhost:${{ job.services.mysql8.ports[3306] }}/ignored
           BACKSTAGE_TEST_CACHE_REDIS7_CONNECTION_STRING: redis://localhost:${{ job.services.redis.ports[6379] }}
 

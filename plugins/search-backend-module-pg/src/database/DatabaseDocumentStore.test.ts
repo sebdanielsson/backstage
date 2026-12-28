@@ -59,7 +59,7 @@ describe.each(unsupportedDatabases.eachSupportedId())(
 );
 
 const supportedDatabases = TestDatabases.create({
-  ids: ['POSTGRES_14'],
+  ids: ['POSTGRES_15'],
 });
 
 describe.each(supportedDatabases.eachSupportedId())(

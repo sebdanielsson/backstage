@@ -162,7 +162,7 @@ describe('PostgreSQL selection', () => {
       }
     });
   }
-  const ids = ['POSTGRES_18', 'POSTGRES_16'] as const;
+  const ids = ['POSTGRES_19', 'POSTGRES_18', 'POSTGRES_16'] as const;
   const embedded = TestDatabases.create({
     ids: [...ids],
     disableDocker: true,
@@ -198,6 +198,7 @@ describe('PostgreSQL selection', () => {
       .mockRejectedValue(new Error('selected'));
     const local = TestDatabases.create({ disableDocker: true });
     expect(local.eachSupportedId()).toEqual([
+      ['POSTGRES_19'],
       ['POSTGRES_18'],
       ['POSTGRES_16'],
       ['SQLITE_3'],

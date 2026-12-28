@@ -596,6 +596,7 @@ export class TestCaches {
 
 // @public
 export type TestDatabaseId =
+  | 'POSTGRES_19'
   | 'POSTGRES_18'
   | 'POSTGRES_17'
   | 'POSTGRES_16'

@@ -28,6 +28,7 @@ export interface Engine {
  * @public
  */
 export type TestDatabaseId =
+  | 'POSTGRES_19'
   | 'POSTGRES_18'
   | 'POSTGRES_17'
   | 'POSTGRES_16'
@@ -50,6 +51,13 @@ export type TestDatabaseProperties = {
 
 export const allDatabases: Record<TestDatabaseId, TestDatabaseProperties> =
   Object.freeze({
+    POSTGRES_19: {
+      name: 'Postgres 19.x',
+      driver: 'pg',
+      dockerImageName: getDockerImageForName('postgres:19'),
+      connectionStringEnvironmentVariableName:
+        'BACKSTAGE_TEST_DATABASE_POSTGRES19_CONNECTION_STRING',
+    },
     POSTGRES_18: {
       name: 'Postgres 18.x',
       driver: 'pg',

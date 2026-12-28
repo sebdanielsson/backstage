@@ -66,7 +66,7 @@ describe('needsSetFilter', () => {
 });
 
 const databases = TestDatabases.create({
-  ids: ['POSTGRES_18', 'POSTGRES_14'],
+  ids: ['POSTGRES_19', 'POSTGRES_15'],
 });
 
 describe.each(databases.eachSupportedId())(

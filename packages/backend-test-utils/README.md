@@ -26,6 +26,8 @@ yarn add --dev @backstage/backend-test-utils
 Connection strings for different databases that are used for testing. The value of the
 string should point to the running instance of the database.
 
+- `BACKSTAGE_TEST_DATABASE_POSTGRES19_CONNECTION_STRING`
+- `BACKSTAGE_TEST_DATABASE_POSTGRES15_CONNECTION_STRING`
 - `BACKSTAGE_TEST_DATABASE_POSTGRES13_CONNECTION_STRING`
 - `BACKSTAGE_TEST_DATABASE_POSTGRES12_CONNECTION_STRING`
 - `BACKSTAGE_TEST_DATABASE_POSTGRES11_CONNECTION_STRING`

@@ -144,7 +144,7 @@ class Tracker {
 }
 
 const databases = TestDatabases.create({
-  ids: [/* 'MYSQL_8', */ 'POSTGRES_18', 'POSTGRES_14', 'SQLITE_3'],
+  ids: [/* 'MYSQL_8', */ 'POSTGRES_19', 'POSTGRES_15', 'SQLITE_3'],
 });
 
 describePerformanceTest('stitchingPerformance', () => {
