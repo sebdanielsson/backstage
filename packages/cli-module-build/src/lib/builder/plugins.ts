@@ -18,7 +18,6 @@ import fs from 'fs-extra';
 import MagicString from 'magic-string';
 import postcss from 'postcss';
 import postcssImport from 'postcss-import';
-import postcssLoadConfig from 'postcss-load-config';
 import postcssModules from 'postcss-modules';
 import {
   basename,
@@ -35,6 +34,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createFilter } from 'rollup-pluginutils';
 import { Plugin } from 'rollup';
 import { EntryPoint } from '../entryPoints';
+import { loadPostcssConfig } from '../postcssConfig';
 
 type ForwardFileImportsOptions = {
   /** The source directory, whose structure is kept in the output directory. */
@@ -230,48 +230,6 @@ const STYLE_INJECT_SOURCE = `export default function styleInject(css) {
 
 const CSS_FILE_PATTERN = /\.(?:css|sss|pcss|scss|sass|less|styl|stylus)$/;
 const CSS_MODULE_PATTERN = /\.module\.[a-z]{2,6}$/;
-
-type PostcssConfig = Pick<postcssLoadConfig.Result, 'plugins' | 'options'>;
-
-// postcss-load-config deletes the plugins from the object that a config function
-// returns. Without a copy, a function that returns the same object every time
-// would only apply its plugins to the first file.
-function copyFunctionConfigs(result: { config: any; filepath: string } | null) {
-  const config = result?.config?.__esModule
-    ? result.config.default
-    : result?.config;
-  if (!result || typeof config !== 'function') {
-    return result;
-  }
-  return { ...result, config: (ctx: unknown) => ({ ...config(ctx) }) };
-}
-
-async function loadPostcssConfig(file: string): Promise<PostcssConfig> {
-  // The same context that rollup-plugin-postcss gave config functions, which
-  // can depend on the file
-  const ctx: postcssLoadConfig.ConfigContext & {
-    file: { extname: string; dirname: string; basename: string };
-    options: {};
-  } = {
-    file: {
-      extname: extname(file),
-      dirname: dirname(file),
-      basename: basename(file),
-    },
-    options: {},
-  };
-  try {
-    const { plugins, options } = await postcssLoadConfig(ctx, dirname(file), {
-      transform: copyFunctionConfigs,
-    });
-    return { plugins, options };
-  } catch (error) {
-    if (error?.message?.includes('No PostCSS Config found')) {
-      return { plugins: [], options: {} };
-    }
-    throw error;
-  }
-}
 
 // The parts of the API of Sass 1 and 2 that are used here. Sass is installed by
 // the packages that use it.

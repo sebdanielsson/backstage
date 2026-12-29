@@ -30,6 +30,7 @@ autofix
 autofixed
 autologout
 automations
+Autoprefixer
 autoscaling
 autoselect
 Avro
@@ -399,6 +400,7 @@ pnpmfile
 Podman
 polyfills
 posix
+PostCSS
 postgres
 postpack
 PR
@@ -546,6 +548,7 @@ superset
 supertype
 SVGs
 swappable
+Tailwind
 talkdesk
 Talkdesk
 Tanzu

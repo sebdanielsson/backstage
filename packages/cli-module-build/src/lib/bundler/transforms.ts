@@ -20,6 +20,7 @@ import {
   CssExtractRspackPlugin,
   WebpackPluginInstance,
 } from '@rspack/core';
+import postcssLoader from './postcssLoader';
 import { STATIC_ASSET_HASH_LENGTH } from './staticAssetHash';
 
 type Transforms = {
@@ -175,6 +176,8 @@ export const transforms = (options: TransformOptions): Transforms => {
           loader: require.resolve('css-loader'),
           options: {
             sourceMap: true,
+            // Also applies the PostCSS loader to imported CSS files
+            importLoaders: webpack ? 0 : 1,
             // Keeps the css-loader 6 defaults: only `*.module.css` files are
             // CSS modules, with a default export that keeps the class names
             // as written.
@@ -185,6 +188,8 @@ export const transforms = (options: TransformOptions): Transforms => {
             },
           },
         },
+        // The deprecated webpack build ignores PostCSS config files
+        ...(webpack ? [] : [{ loader: postcssLoader.path }]),
       ],
     },
   ];
