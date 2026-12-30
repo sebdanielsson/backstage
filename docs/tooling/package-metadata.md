@@ -237,6 +237,8 @@ The `backstage.inline` field is primarily intended to aid in the implementation 
 
 Setting this flag also requires the top-level `private` field to be set as well, since inline packages should not be published.
 
+The types of an inlined package are read from the declarations that `tsc` generates. `tsc` doesn't copy handwritten `.d.ts` files, so write types that the package exports in `.ts` files instead.
+
 ```js title="Example usage of the backstage.moved field"
 {
   "name": "@internal/utils",

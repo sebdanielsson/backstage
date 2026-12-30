@@ -355,7 +355,8 @@ project may not need to interact with the build process at all. It can
 nevertheless be useful to know how it works, since all of the published
 Backstage packages are built using this process.
 
-The build is currently using [Rollup](https://rollupjs.org/) and executes in
+The build is currently using [Rollup](https://rollupjs.org/) for JavaScript and
+[Rolldown](https://rolldown.rs/) for type declarations, and executes in
 isolation for each individual package. The build is invoked using the `package build`
 command, and applies to all packages roles except the bundled ones, `frontend` and `backend`.
 

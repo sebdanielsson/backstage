@@ -15,14 +15,14 @@
  */
 
 import { ExternalOption } from 'rollup';
-import { makeRollupConfigs } from './config';
+import { makeBuildConfigs } from './config';
 import { Output } from './types';
 
-describe('makeRollupConfigs', () => {
+describe('makeBuildConfigs', () => {
   it('should mark external modules correctly', async () => {
     const importerPath = '/some/path.ts'; // when specified we don't care about the path
 
-    const [config] = await makeRollupConfigs({
+    const { rollup: config } = await makeBuildConfigs({
       outputs: new Set([Output.cjs]),
       packageJson: {
         name: 'test',
@@ -31,7 +31,7 @@ describe('makeRollupConfigs', () => {
       },
       workspacePackages: [],
     });
-    const external = config.external as Exclude<
+    const external = config!.external as Exclude<
       ExternalOption,
       string | RegExp | (string | RegExp)[]
     >;

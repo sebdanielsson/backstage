@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 
+import { rm } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { createMockDirectory } from '@backstage/backend-test-utils';
+import { overrideTargetPaths } from '@backstage/cli-common/testUtils';
 import { buildPackage, formatErrorMessage } from './packager';
 import { Output } from './types';
 
@@ -241,5 +243,208 @@ describe('package output', () => {
 
     expect(dist['index.esm.js']).toContain('process.env.NODE_ENV');
     expect(dist['index.esm.js']).toMatch(/=> require\(['"]external['"]\)/);
+  });
+});
+
+describe('type declaration output', () => {
+  const mockDir = createMockDirectory();
+
+  // Packages are installed next to the source of the package that uses them
+  function inlinedPackage(
+    name: string,
+    installedIn: string,
+    main: string,
+    files: Record<string, string>,
+  ) {
+    const packageJson = {
+      name: `@internal/${name}`,
+      version: '1.0.0',
+      private: true,
+      main,
+      types: main,
+      backstage: { inline: true },
+    };
+    return {
+      files: {
+        ...files,
+        [`packages/${name}/package.json`]: JSON.stringify(packageJson),
+        [`packages/${installedIn}/node_modules/@internal/${name}`]: (ctx: {
+          symlink(target: string): void;
+        }) => ctx.symlink(`../../../${name}`),
+      },
+      package: { dir: mockDir.resolve(`packages/${name}`), packageJson },
+    };
+  }
+
+  // The names that a declaration file exports
+  function exportedNames(code: string) {
+    const names = Array.from(
+      code.matchAll(/^export declare \w+ (\w+)/gm),
+      ([, name]) => name,
+    );
+    for (const [, list] of code.matchAll(/^export (?:type )?\{(.*?)\}/gms)) {
+      for (const item of list.split(',')) {
+        const name = item.trim().split(/\s+/).pop();
+        if (name) {
+          names.push(name);
+        }
+      }
+    }
+    return names.sort();
+  }
+
+  it('bundles the declarations of each entry point', async () => {
+    const first = inlinedPackage('first', 'svg-tools', 'src/index.ts', {
+      'packages/first/src/index.ts': `
+        import { createNested } from '@internal/second';
+        export const createInlined = () => ({ nested: createNested() });
+      `,
+      'dist-types/packages/first/src/index.d.ts': `
+        import { Nested } from '@internal/second';
+        export declare const createInlined: () => { nested: Nested };
+      `,
+    });
+    // Written by hand, so there is no other declaration of it
+    const second = inlinedPackage('second', 'first', 'src/index.d.ts', {
+      'packages/second/src/index.d.ts': `
+        import { Value } from '@internal/third';
+        export interface Nested { fromInlinedPackage: Value }
+        export declare const createNested: () => Nested;
+      `,
+    });
+    const third = inlinedPackage('third', 'second', 'src/index.mts', {
+      'packages/third/src/index.mts': `
+        export const values = () => ['value'];
+        export type Value = { fromModule: string };
+      `,
+      'dist-types/packages/third/src/index.d.mts': `
+        export declare const values: () => string[];
+        export type Value = { fromModule: string };
+      `,
+    });
+    // The name of the directory looks like a file that is ignored
+    const targetDir = mockDir.resolve('packages/svg-tools');
+    mockDir.setContent({
+      ...first.files,
+      ...second.files,
+      ...third.files,
+      'packages/svg-tools/tsconfig.json': JSON.stringify({
+        compilerOptions: { declaration: true, declarationMap: true },
+      }),
+      'dist-types/packages/svg-tools/src': {
+        'index.d.ts': `
+          import './styles.css';
+          export { createThing, type Thing } from './things';
+        `,
+        // All of the shared code is used by this entry point as well
+        'alpha.d.ts': `export { createAlphaThing } from './things';`,
+        'things.d.ts': `
+          import { Config } from 'external';
+          import { createInlined } from '@internal/first';
+          /** A documented thing */
+          export interface Thing {
+            config: Config;
+            inlined: ReturnType<typeof createInlined>;
+          }
+          export declare function createThing(): Thing;
+          export declare function createAlphaThing(): import('external/sub').Sub;
+        `,
+      },
+    });
+
+    const override = overrideTargetPaths({
+      dir: targetDir,
+      workspaceRootDir: mockDir.path,
+    });
+    // The tsconfig.json is found from the working directory
+    const cwd = jest.spyOn(process, 'cwd').mockReturnValue(targetDir);
+    const options = {
+      targetDir,
+      outputs: new Set([Output.types]),
+      packageJson: {
+        name: 'test-package',
+        version: '1.0.0',
+        exports: { '.': 'src/index.ts', './alpha': 'src/alpha.ts' },
+      },
+      workspacePackages: [first.package, second.package, third.package],
+    };
+    let dist: Record<string, any>;
+    try {
+      await buildPackage(options);
+      dist = mockDir.content({ path: 'packages/svg-tools/dist' }) as object;
+
+      await rm(mockDir.resolve('dist-types/packages/third'), {
+        recursive: true,
+      });
+      await expect(buildPackage(options)).rejects.toThrow(
+        /No declaration files found at .*third.src.index\.d\.mts, be sure to run/,
+      );
+
+      await rm(mockDir.resolve('packages/second/node_modules/@internal/third'));
+      await expect(buildPackage(options)).rejects.toThrow(
+        'Failed to resolve inlined package import @internal/third',
+      );
+    } finally {
+      override.restore();
+      cwd.mockRestore();
+    }
+
+    const { types, ...entries } = dist;
+    const files: Record<string, string> = { ...entries, ...types };
+    expect(exportedNames(files['index.d.ts'])).toEqual([
+      'Thing',
+      'createThing',
+    ]);
+    expect(exportedNames(files['alpha.d.ts'])).toEqual(['createAlphaThing']);
+    expect(Object.keys(files).filter(f => !f.endsWith('.d.ts'))).toEqual([]);
+
+    const code = Object.values(files).join('\n');
+    expect(code).toContain('/** A documented thing */');
+    expect(code).toMatch(/from ['"]external['"]/);
+    expect(code).toMatch(/['"]external\/sub['"]/);
+    expect(code).toContain('fromInlinedPackage: Value');
+    expect(code).toContain('fromModule: string');
+    expect(code).not.toContain('@internal/');
+  });
+
+  it('only rejects missing declarations that are published', async () => {
+    const buildTypes = async (index: string) => {
+      mockDir.setContent({
+        'package.json': '{}',
+        'dist-types/src/index.d.ts': index,
+        'dist-types/src/component/index.d.ts': `export { Internal, type Props } from './Component';`,
+        'dist-types/src/component/Component.d.ts': `export interface Props { title: string }`,
+      });
+      const override = overrideTargetPaths(mockDir.path);
+      try {
+        await buildPackage({
+          targetDir: mockDir.path,
+          outputs: new Set([Output.types]),
+          packageJson: {
+            name: 'test-package',
+            version: '1.0.0',
+            exports: { '.': 'src/index.ts' },
+          },
+          workspacePackages: [],
+        });
+      } finally {
+        override.restore();
+      }
+      return mockDir.content({ path: 'dist' }) as Record<string, string>;
+    };
+
+    const dist = await buildTypes(`export type { Props } from './component';`);
+    expect(dist['index.d.ts']).toContain('title: string');
+    expect(dist['index.d.ts']).not.toContain('Internal');
+
+    await expect(buildTypes(`export * from './component';`)).rejects.toThrow(
+      /"Internal" is not exported by .*Component\.d\.ts/,
+    );
+    await expect(
+      buildTypes(`
+        import { Internal } from './component';
+        export interface Public { value: Internal }
+      `),
+    ).rejects.toThrow(/"Internal" is not exported by .*Component\.d\.ts/);
   });
 });

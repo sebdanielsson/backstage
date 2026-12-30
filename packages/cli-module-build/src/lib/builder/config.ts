@@ -16,6 +16,7 @@
 
 import chalk from 'chalk';
 import fs from 'fs-extra';
+import { realpathSync } from 'node:fs';
 import {
   extname,
   relative as relativePath,
@@ -24,7 +25,8 @@ import {
 import commonjs from '@rollup/plugin-commonjs';
 import resolve from '@rollup/plugin-node-resolve';
 import esbuild from 'rollup-plugin-esbuild';
-import dts from 'rollup-plugin-dts';
+import { Plugin, RenderedChunk, RolldownOptions } from 'rolldown';
+import { dts } from 'rolldown-plugin-dts';
 import json from '@rollup/plugin-json';
 import yaml from '@rollup/plugin-yaml';
 import {
@@ -112,10 +114,115 @@ function multiOutputFormat(): OutputPlugin {
   };
 }
 
-export async function makeRollupConfigs(
-  options: BuildOptions,
-): Promise<RollupOptions[]> {
-  const configs = new Array<RollupOptions>();
+async function assertDeclarationExists(path: string, targetDir: string) {
+  if (!(await fs.pathExists(path))) {
+    const declarationPath = relativePath(targetDir, path);
+    const packageManager = await detectPackageManager();
+    throw new Error(
+      `No declaration files found at ${declarationPath}, be sure to run ${chalk.bgRed.white(
+        packageManager.getCommandHint(['tsc']),
+      )} to generate .d.ts files before packaging`,
+    );
+  }
+}
+
+/**
+ * Reads the types of inlined packages from the declarations that `tsc` wrote,
+ * just like the types of the package itself.
+ */
+function inlinedDeclarations(
+  targetDir: string,
+  internalImportPattern: RegExp,
+): Plugin {
+  // Resolved files have their real path
+  const rootDir = realpathSync(targetPaths.installationRootDir);
+  const typesDir = resolvePath(rootDir, 'dist-types');
+
+  return {
+    name: 'backstage-inlined-declarations',
+    resolveId: {
+      // Has to run before the resolver of the declaration plugin
+      order: 'pre',
+      async handler(source, importer, { kind }) {
+        if (!importer || !internalImportPattern.test(source)) {
+          return null;
+        }
+        // Dependencies are installed next to the source and not in dist-types.
+        // The declaration plugin also ignores importers that aren't declarations.
+        const typesPath = relativePath(typesDir, importer);
+        const sourceImporter = typesPath.startsWith('..')
+          ? resolvePath(importer, '../index.js')
+          : resolvePath(rootDir, typesPath, '../index.js');
+        const resolved = await this.resolve(source, sourceImporter, {
+          kind,
+          skipSelf: true,
+        });
+        if (!resolved) {
+          throw new Error(`Failed to resolve inlined package import ${source}`);
+        }
+        if (
+          resolved.external ||
+          /\.d\.[cm]?ts$/.test(resolved.id) ||
+          !/\.[cm]?[jt]sx?$/.test(resolved.id)
+        ) {
+          return resolved;
+        }
+        const path = resolvePath(
+          typesDir,
+          relativePath(rootDir, resolved.id).replace(
+            /\.([cm]?)[jt]sx?$/,
+            '.d.$1ts',
+          ),
+        );
+        await assertDeclarationExists(path, targetDir);
+        return path;
+      },
+    },
+  };
+}
+
+/**
+ * Allows declarations to re-export names that don't exist, as long as they
+ * don't end up in the output. This happens when `tsc` strips a declaration that
+ * is marked as `@internal`, but not the exports that refer to it. By default
+ * Rolldown rejects these even if they are unused.
+ */
+function unusedMissingExports(): Plugin {
+  const missing = new Array<{ file: string; name: string }>();
+  const chunks = new Array<RenderedChunk>();
+
+  return {
+    name: 'backstage-unused-missing-exports',
+    options: options => ({ ...options, shimMissingExports: true }),
+    renderChunk(_code, chunk) {
+      chunks.push(chunk);
+    },
+    onLog(_level, { code, exporter, binding }) {
+      if (code !== 'SHIMMED_EXPORT' || !exporter || !binding) {
+        return true;
+      }
+      missing.push({ file: exporter, name: binding });
+      return false;
+    },
+    // Missing exports are logged after the output is written
+    closeBundle() {
+      for (const { file, name } of missing) {
+        if (chunks.some(c => c.modules[file]?.renderedExports.includes(name))) {
+          this.error(
+            `"${name}" is not exported by ${file}. Declarations that are marked as @internal can't be part of the published types`,
+          );
+        }
+      }
+    },
+  };
+}
+
+export async function makeBuildConfigs(options: BuildOptions): Promise<{
+  rollup?: RollupOptions;
+  /** Bundles the type declarations */
+  rolldown?: RolldownOptions;
+}> {
+  const configs: Awaited<ReturnType<typeof makeBuildConfigs>> = {};
   const targetDir = options.targetDir ?? targetPaths.dir;
 
   let targetPkg = options.packageJson;
@@ -227,7 +334,7 @@ export async function makeRollupConfigs(
       mainFields.unshift('browser');
     }
 
-    configs.push({
+    configs.rollup = {
       input: Object.fromEntries(
         scriptEntryPoints.map(e => [e.name, resolvePath(targetDir, e.path)]),
       ),
@@ -273,7 +380,7 @@ export async function makeRollupConfigs(
         }),
         cssEntryPoints({ entryPoints, targetDir }),
       ],
-    });
+    };
   }
 
   if (options.outputs.has(Output.types)) {
@@ -289,19 +396,10 @@ export async function makeRollupConfigs(
     );
 
     for (const path of Object.values(input)) {
-      const declarationsExist = await fs.pathExists(path);
-      if (!declarationsExist) {
-        const declarationPath = relativePath(targetDir, path);
-        const packageManager = await detectPackageManager();
-        throw new Error(
-          `No declaration files found at ${declarationPath}, be sure to run ${chalk.bgRed.white(
-            packageManager.getCommandHint(['tsc']),
-          )} to generate .d.ts files before packaging`,
-        );
-      }
+      await assertDeclarationExists(path, targetDir);
     }
 
-    configs.push({
+    configs.rolldown = {
       input,
       output: {
         dir: distDir,
@@ -310,11 +408,21 @@ export async function makeRollupConfigs(
         format: 'es',
       },
       external: (source, importer, isResolved) =>
-        /\.css|scss|sass|svg|eot|woff|woff2|ttf$/.test(source) ||
+        /\.(?:css|scss|sass|svg|eot|woff|woff2|ttf)$/.test(source) ||
         external(source, importer, isResolved),
       onwarn,
-      plugins: [dts({ respectExternal: true })],
-    });
+      // Nearly all of the time is always spent in the declaration plugin
+      checks: { bundlerTimings: false },
+      plugins: [
+        inlinedDeclarations(targetDir, internalImportPattern),
+        unusedMissingExports(),
+        dts({
+          dtsOnly: true,
+          generator: 'oxc',
+          sourcemap: false,
+        }),
+      ],
+    };
   }
 
   return configs;

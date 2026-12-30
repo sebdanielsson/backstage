@@ -15,12 +15,13 @@
  */
 
 import fs from 'fs-extra';
+import { rolldown, RolldownOptions } from 'rolldown';
 import { rollup, RollupOptions } from 'rollup';
 import chalk from 'chalk';
 import { relative as relativePath, resolve as resolvePath } from 'node:path';
 import { targetPaths } from '@backstage/cli-common';
 
-import { makeRollupConfigs } from './config';
+import { makeBuildConfigs } from './config';
 import { BuildOptions, Output } from './types';
 import { PackageRoles, runConcurrentTasks } from '@backstage/cli-node';
 import { detectPackageManager } from '@backstage/cli-node/alpha';
@@ -91,6 +92,29 @@ async function rollupBuild(config: RollupOptions) {
   }
 }
 
+async function rolldownBuild(config: RolldownOptions) {
+  const bundle = await rolldown(config);
+  try {
+    for (const output of [config.output ?? []].flat()) {
+      await bundle.write(output);
+    }
+  } finally {
+    await bundle.close();
+  }
+}
+
+async function makeBuildTasks(options: BuildOptions) {
+  const configs = await makeBuildConfigs(options);
+  const tasks = new Array<() => Promise<void>>();
+  if (configs.rollup) {
+    tasks.push(() => rollupBuild(configs.rollup!));
+  }
+  if (configs.rolldown) {
+    tasks.push(() => rolldownBuild(configs.rolldown!));
+  }
+  return tasks;
+}
+
 export const buildPackage = async (options: BuildOptions) => {
   try {
     const { resolutions } = await fs.readJson(
@@ -112,30 +136,26 @@ export const buildPackage = async (options: BuildOptions) => {
     /* Errors ignored, this is just a warning */
   }
 
-  const rollupConfigs = await makeRollupConfigs(options);
+  const buildTasks = await makeBuildTasks(options);
 
   const targetDir = options.targetDir ?? targetPaths.dir;
   await fs.remove(resolvePath(targetDir, 'dist'));
 
-  const buildTasks = rollupConfigs.map(rollupBuild);
-
-  await Promise.all(buildTasks);
+  await Promise.all(buildTasks.map(task => task()));
 };
 
 export const buildPackages = async (options: BuildOptions[]) => {
   if (options.some(opt => !opt.targetDir)) {
     throw new Error('targetDir must be set for all build options');
   }
-  const rollupConfigs = await Promise.all(options.map(makeRollupConfigs));
+  const buildTasks = await Promise.all(options.map(makeBuildTasks));
 
   await Promise.all(
     options.map(({ targetDir }) => fs.remove(resolvePath(targetDir!, 'dist'))),
   );
 
-  const buildTasks = rollupConfigs.flat().map(opts => () => rollupBuild(opts));
-
   await runConcurrentTasks({
-    items: buildTasks,
+    items: buildTasks.flat(),
     worker: async task => task(),
   });
 };
