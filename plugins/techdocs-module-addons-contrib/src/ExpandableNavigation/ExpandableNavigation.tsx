@@ -16,9 +16,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocalStorageValue } from '@react-hookz/web';
-import { Button, withStyles } from '@material-ui/core';
-import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
+import { RiArrowDownSLine, RiArrowRightSLine } from '@remixicon/react';
 
 import { useShadowRootElements } from '@backstage/plugin-techdocs-react';
 
@@ -27,30 +25,28 @@ const NESTED_LIST_TOGGLE = '.md-nav__item--nested .md-toggle';
 const EXPANDABLE_NAVIGATION_LOCAL_STORAGE =
   '@backstage/techdocs-addons/nav-expanded';
 
-const StyledButton = withStyles({
-  root: {
-    position: 'absolute',
-    left: '13.7rem', // Sidebar inner width (15.1em) minus the different margins/paddings
-    top: '19px',
-    zIndex: 2,
-    padding: 0,
-    minWidth: 0,
-  },
-})(Button);
-
-const CollapsedIcon = withStyles({
-  root: {
-    height: '20px',
-    width: '20px',
-  },
-})(ChevronRightIcon);
-
-const ExpandedIcon = withStyles({
-  root: {
-    height: '20px',
-    width: '20px',
-  },
-})(ExpandMoreIcon);
+// Rendered in the TechDocs shadow DOM, which the app's stylesheets don't reach
+const css = `
+  .expandable-navigation-toggle {
+    position: absolute;
+    left: 13.7rem; /* Sidebar inner width (15.1em) minus the different margins/paddings */
+    top: 19px;
+    z-index: 2;
+    display: inline-flex;
+    padding: 0;
+    border: none;
+    border-radius: var(--bui-radius-2);
+    background: none;
+    color: var(--bui-fg-primary);
+    cursor: pointer;
+  }
+  .expandable-navigation-toggle:hover {
+    background-color: var(--bui-bg-neutral-1-hover);
+  }
+  .expandable-navigation-toggle:focus-visible {
+    outline: 2px solid var(--bui-ring);
+  }
+`;
 
 type expandableNavigationLocalStorage = {
   expandAllNestedNavs: boolean;
@@ -72,17 +68,6 @@ export const ExpandableNavigationAddon = () => {
   const [...checkboxToggles] = useShadowRootElements<HTMLInputElement>([
     NESTED_LIST_TOGGLE,
   ]);
-
-  // Define handleKeyPass as a named function
-  function handleKeyPass(
-    event: React.KeyboardEvent<HTMLElement>,
-    toggleAction: () => void,
-  ) {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      toggleAction();
-    }
-  }
 
   useEffect(() => {
     if (!checkboxToggles?.length) return;
@@ -107,26 +92,28 @@ export const ExpandableNavigationAddon = () => {
     }));
   };
 
-  function handleButtonKeyDown(event: React.KeyboardEvent<HTMLElement>) {
-    handleKeyPass(event, handleState);
+  if (!hasNavSubLevels) {
+    return null;
   }
 
   return (
     <>
-      {hasNavSubLevels ? (
-        <StyledButton
-          size="small"
-          onClick={handleState}
-          onKeyDown={handleButtonKeyDown}
-          tabIndex={0} // Ensuring keyboard focus
-          aria-expanded={expanded?.expandAllNestedNavs} // Accessibility
-          aria-label={
-            expanded?.expandAllNestedNavs ? 'collapse-nav' : 'expand-nav'
-          }
-        >
-          {expanded?.expandAllNestedNavs ? <ExpandedIcon /> : <CollapsedIcon />}
-        </StyledButton>
-      ) : null}
+      <style>{css}</style>
+      <button
+        type="button"
+        className="expandable-navigation-toggle"
+        onClick={handleState}
+        aria-expanded={expanded?.expandAllNestedNavs}
+        aria-label={
+          expanded?.expandAllNestedNavs ? 'collapse-nav' : 'expand-nav'
+        }
+      >
+        {expanded?.expandAllNestedNavs ? (
+          <RiArrowDownSLine size={20} />
+        ) : (
+          <RiArrowRightSLine size={20} />
+        )}
+      </button>
     </>
   );
 };

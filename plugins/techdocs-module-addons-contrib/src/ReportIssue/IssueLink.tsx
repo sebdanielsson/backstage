@@ -14,24 +14,10 @@
  * limitations under the License.
  */
 
-import { makeStyles } from '@material-ui/core';
-import BugReportIcon from '@material-ui/icons/BugReport';
-
-import { Link, GitHubIcon } from '@backstage/core-components';
+import { Link } from '@backstage/ui';
+import { RiBugFill, RiGithubFill } from '@remixicon/react';
 
 import { ReportIssueTemplate, Repository } from './types';
-
-const useStyles = makeStyles(theme => ({
-  root: {
-    display: 'grid',
-    gridGap: theme.spacing(1),
-    gridAutoFlow: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
-    color: theme.palette.common.black,
-    fontSize: theme.typography.button.fontSize,
-  },
-}));
 
 type IssueLinkProps = {
   template: ReportIssueTemplate;
@@ -40,9 +26,9 @@ type IssueLinkProps = {
 
 const getIcon = ({ type }: Repository) => {
   if (type === 'github') {
-    return GitHubIcon;
+    return RiGithubFill;
   }
-  return BugReportIcon;
+  return RiBugFill;
 };
 
 const getName = ({ type }: Repository) => {
@@ -64,14 +50,19 @@ const getUrl = (repository: Repository, template: ReportIssueTemplate) => {
 };
 
 export const IssueLink = ({ template, repository }: IssueLinkProps) => {
-  const classes = useStyles();
-
   const Icon = getIcon(repository);
   const url = getUrl(repository, template);
 
   return (
-    <Link className={classes.root} to={url} target="_blank">
-      <Icon /> Open new {getName(repository)} issue
+    <Link
+      className="report-issue-link"
+      href={url}
+      target="_blank"
+      rel="noopener"
+      title="Opens in a new window"
+    >
+      <Icon size={24} aria-hidden />
+      {`Open new ${getName(repository)} issue`}
     </Link>
   );
 };

@@ -14,132 +14,25 @@
  * limitations under the License.
  */
 
-import {
-  ChangeEvent,
-  MouseEvent,
-  useMemo,
-  useState,
-  useEffect,
-  useCallback,
-} from 'react';
-
-import {
-  withStyles,
-  makeStyles,
-  useTheme,
-  Box,
-  MenuItem,
-  ListItemText,
-  Slider,
-  IconButton,
-  Typography,
-  Theme,
-} from '@material-ui/core';
-import AddIcon from '@material-ui/icons/Add';
-import RemoveIcon from '@material-ui/icons/Remove';
+import { useEffect, useState } from 'react';
+import { ButtonIcon, Flex, Slider } from '@backstage/ui';
+import { RiAddLine, RiSubtractLine } from '@remixicon/react';
 
 import { useShadowRootElements } from '@backstage/plugin-techdocs-react';
 
-const boxShadow =
-  '0 3px 1px rgba(0,0,0,0.1),0 4px 8px rgba(0,0,0,0.13),0 0 0 1px rgba(0,0,0,0.02)';
-
-const StyledSlider = withStyles(theme => ({
-  root: {
-    height: 2,
-    padding: '15px 0',
-  },
-  thumb: {
-    height: 18,
-    width: 18,
-    backgroundColor: theme.palette.common.white,
-    boxShadow: boxShadow,
-    marginTop: -9,
-    marginLeft: -9,
-    '&:focus, &:hover, &$active': {
-      boxShadow:
-        '0 3px 1px rgba(0,0,0,0.1),0 4px 8px rgba(0,0,0,0.3),0 0 0 1px rgba(0,0,0,0.02)',
-      // Reset on touch devices, it doesn't add specificity
-      '@media (hover: none)': {
-        boxShadow: boxShadow,
-      },
-    },
-  },
-  active: {},
-  valueLabel: {
-    top: '100%',
-    left: '50%',
-    transform: 'scale(1) translate(-50%, -5px) !important',
-    '& *': {
-      color: theme.palette.textSubtle,
-      fontSize: theme.typography.caption.fontSize,
-      background: 'transparent',
-    },
-  },
-  track: {
-    height: 2,
-  },
-  rail: {
-    height: 2,
-    opacity: 0.5,
-  },
-  mark: {
-    height: 10,
-    width: 1,
-    marginTop: -4,
-  },
-  markActive: {
-    opacity: 1,
-    backgroundColor: 'currentColor',
-  },
-}))(Slider);
+import styles from './TextSize.module.css';
 
 const settings = {
   key: 'techdocs.addons.settings.textsize',
   defaultValue: 100,
 };
 
-const marks = [
-  {
-    value: 90,
-  },
-  {
-    value: 100,
-  },
-  {
-    value: 115,
-  },
-  {
-    value: 130,
-  },
-  {
-    value: 150,
-  },
-];
-
-const useStyles = makeStyles(theme => ({
-  container: {
-    color: theme.palette.textSubtle,
-    display: 'flex',
-    alignItems: 'center',
-    margin: 0,
-    minWidth: 200,
-  },
-  menuItem: {
-    '&:hover': {
-      background: 'transparent',
-    },
-  },
-  decreaseButton: {
-    marginRight: theme.spacing(1),
-  },
-  increaseButton: {
-    marginLeft: theme.spacing(1),
-  },
-}));
+// The sizes that the buttons step between
+const sizes = [90, 100, 115, 130, 150];
+const min = sizes[0];
+const max = sizes[sizes.length - 1];
 
 export const TextSizeAddon = () => {
-  const classes = useStyles();
-  const theme = useTheme();
   const [body] = useShadowRootElements(['body']);
 
   const [value, setValue] = useState<number>(() => {
@@ -147,97 +40,44 @@ export const TextSizeAddon = () => {
     return initialValue ? parseInt(initialValue, 10) : settings.defaultValue;
   });
 
-  const values = useMemo(() => marks.map(mark => mark.value), []);
-  const index = useMemo(() => values.indexOf(value), [values, value]);
-  const min = useMemo(() => values[0], [values]);
-  const max = useMemo(() => values[values.length - 1], [values]);
-
-  const getValueText = useCallback(() => `${value}%`, [value]);
-
-  const handleChangeCommitted = useCallback(
-    (_event: ChangeEvent<{}>, newValue: number | number[]) => {
-      if (!Array.isArray(newValue)) {
-        setValue(newValue);
-        localStorage?.setItem(settings.key, String(newValue));
-      }
-    },
-    [setValue],
-  );
-
-  const handleDecreaseClick = useCallback(
-    (event: MouseEvent) => {
-      handleChangeCommitted(event, values[index - 1]);
-    },
-    [index, values, handleChangeCommitted],
-  );
-
-  const handleIncreaseClick = useCallback(
-    (event: MouseEvent) => {
-      handleChangeCommitted(event, values[index + 1]);
-    },
-    [index, values, handleChangeCommitted],
-  );
+  const handleChange = (newValue: number) => {
+    setValue(newValue);
+    localStorage?.setItem(settings.key, String(newValue));
+  };
 
   useEffect(() => {
     if (!body) return;
-    const htmlFontSize =
-      (
-        theme.typography as Theme['typography'] & {
-          htmlFontSize?: number;
-        }
-      )?.htmlFontSize ?? 16;
-    body.style.setProperty(
-      '--md-typeset-font-size',
-      `${htmlFontSize * (value / 100)}px`,
-    );
-  }, [body, value, theme]);
+    body.style.setProperty('--md-typeset-font-size', `${value / 100}rem`);
+  }, [body, value]);
 
   return (
-    <MenuItem className={classes.menuItem} button disableRipple>
-      <ListItemText
-        primary={
-          <Typography variant="subtitle2" color="textPrimary">
-            Text size
-          </Typography>
+    <Flex align="end" gap="2" className={styles.root}>
+      <ButtonIcon
+        variant="tertiary"
+        icon={<RiSubtractLine />}
+        isDisabled={value <= min}
+        onPress={() =>
+          handleChange(sizes.findLast(size => size < value) ?? min)
         }
-        secondary={
-          <Box className={classes.container}>
-            <IconButton
-              className={classes.decreaseButton}
-              size="small"
-              edge="start"
-              disabled={value === min}
-              onClick={handleDecreaseClick}
-              aria-label="Decrease text size"
-            >
-              <RemoveIcon />
-            </IconButton>
-            <StyledSlider
-              value={value}
-              aria-labelledby="text-size-slider"
-              getAriaValueText={getValueText}
-              valueLabelDisplay="on"
-              valueLabelFormat={getValueText}
-              marks={marks}
-              step={null}
-              min={min}
-              max={max}
-              onChangeCommitted={handleChangeCommitted}
-            />
-            <IconButton
-              className={classes.increaseButton}
-              size="small"
-              edge="end"
-              disabled={value === max}
-              onClick={handleIncreaseClick}
-              aria-label="Increase text size"
-            >
-              <AddIcon />
-            </IconButton>
-          </Box>
-        }
-        disableTypography
+        aria-label="Decrease text size"
       />
-    </MenuItem>
+      <Slider
+        className={styles.slider}
+        label="Text size"
+        value={value}
+        minValue={min}
+        maxValue={max}
+        step={5}
+        formatOptions={{ style: 'unit', unit: 'percent' }}
+        onChange={handleChange}
+      />
+      <ButtonIcon
+        variant="tertiary"
+        icon={<RiAddLine />}
+        isDisabled={value >= max}
+        onPress={() => handleChange(sizes.find(size => size > value) ?? max)}
+        aria-label="Increase text size"
+      />
+    </Flex>
   );
 };

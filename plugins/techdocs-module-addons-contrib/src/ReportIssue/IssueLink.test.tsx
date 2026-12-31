@@ -105,7 +105,7 @@ describe('FeedbackLink', () => {
       expect(analytics.captureEvent).toHaveBeenCalledWith(
         expect.objectContaining({
           action: 'click',
-          subject: 'Open new  Github  issue',
+          subject: 'Open new Github issue',
         }),
       );
     });

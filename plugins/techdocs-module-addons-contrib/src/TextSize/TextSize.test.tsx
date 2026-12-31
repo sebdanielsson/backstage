@@ -77,15 +77,15 @@ describe('TextSize', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByShadowDisplayValue('115')).toBeInTheDocument();
+      expect(screen.getByShadowDisplayValue('105')).toBeInTheDocument();
     });
 
-    expect(slider).toHaveTextContent('115%');
+    expect(screen.getByShadowText('105%')).toBeInTheDocument();
 
     let style = window.getComputedStyle(screen.getByShadowText('TEST_CONTENT'));
 
     await waitFor(() => {
-      expect(style.getPropertyValue('--md-typeset-font-size')).toBe('18.4px');
+      expect(style.getPropertyValue('--md-typeset-font-size')).toBe('1.05rem');
     });
 
     fireEvent.keyDown(slider, {
@@ -96,11 +96,11 @@ describe('TextSize', () => {
       expect(screen.getByShadowDisplayValue('100')).toBeInTheDocument();
     });
 
-    expect(slider).toHaveTextContent('100%');
+    expect(screen.getByShadowText('100%')).toBeInTheDocument();
 
     style = window.getComputedStyle(screen.getByShadowText('TEST_CONTENT'));
 
-    expect(style.getPropertyValue('--md-typeset-font-size')).toBe('16px');
+    expect(style.getPropertyValue('--md-typeset-font-size')).toBe('1rem');
   });
 
   it('changes content text size using buttons', async () => {
@@ -124,13 +124,11 @@ describe('TextSize', () => {
       expect(screen.getByShadowDisplayValue('115')).toBeInTheDocument();
     });
 
-    const slider = screen.getByShadowRole('slider');
-
-    expect(slider).toHaveTextContent('115%');
+    expect(screen.getByShadowText('115%')).toBeInTheDocument();
 
     let style = window.getComputedStyle(screen.getByShadowText('TEST_CONTENT'));
 
-    expect(style.getPropertyValue('--md-typeset-font-size')).toBe('18.4px');
+    expect(style.getPropertyValue('--md-typeset-font-size')).toBe('1.15rem');
 
     fireEvent.click(screen.getByShadowLabelText('Decrease text size'));
 
@@ -138,10 +136,19 @@ describe('TextSize', () => {
       expect(screen.getByShadowDisplayValue('100')).toBeInTheDocument();
     });
 
-    expect(slider).toHaveTextContent('100%');
+    expect(screen.getByShadowText('100%')).toBeInTheDocument();
 
     style = window.getComputedStyle(screen.getByShadowText('TEST_CONTENT'));
 
-    expect(style.getPropertyValue('--md-typeset-font-size')).toBe('16px');
+    expect(style.getPropertyValue('--md-typeset-font-size')).toBe('1rem');
+
+    // Between two sizes, the buttons go to the closest one in their direction
+    fireEvent.keyDown(screen.getByShadowRole('slider'), { key: 'ArrowRight' });
+    expect(screen.getByShadowDisplayValue('105')).toBeInTheDocument();
+    fireEvent.click(screen.getByShadowLabelText('Decrease text size'));
+    expect(screen.getByShadowDisplayValue('100')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByShadowRole('slider'), { key: 'ArrowRight' });
+    fireEvent.click(screen.getByShadowLabelText('Increase text size'));
+    expect(screen.getByShadowDisplayValue('115')).toBeInTheDocument();
   });
 });

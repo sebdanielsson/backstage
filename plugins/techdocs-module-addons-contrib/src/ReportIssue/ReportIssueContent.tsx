@@ -15,7 +15,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { makeStyles, Portal, Paper } from '@material-ui/core';
+import { createPortal } from 'react-dom';
 import { useGitTemplate } from './hooks';
 import {
   PAGE_MAIN_CONTENT_SELECTOR,
@@ -31,15 +31,36 @@ import {
 import { Repository } from './types';
 import { ReportIssueProps } from './ReportIssue';
 
-const useStyles = makeStyles(theme => ({
-  root: {
-    transform: 'translate(-100%, -100%)',
-    position: 'absolute',
-    padding: theme.spacing(1),
-    zIndex: theme.zIndex.tooltip,
-    background: theme.palette.common.white,
-  },
-}));
+// Rendered in the TechDocs shadow DOM, which the app's stylesheets don't reach
+const css = `
+  .report-issue {
+    position: absolute;
+    z-index: 1500;
+    padding: var(--bui-space-2);
+    transform: translate(-100%, -100%);
+    border: 1px solid var(--bui-border-1);
+    border-radius: var(--bui-radius-2);
+    background-color: var(--bui-bg-app);
+    box-shadow: var(--bui-shadow);
+  }
+  .report-issue .report-issue-link {
+    display: flex;
+    align-items: center;
+    gap: var(--bui-space-2);
+    color: var(--bui-fg-primary);
+    font-size: var(--bui-font-size-3);
+    text-decoration: none;
+  }
+  .report-issue .report-issue-link svg {
+    flex-shrink: 0;
+  }
+  .report-issue .report-issue-link:hover {
+    text-decoration: underline;
+  }
+  .report-issue .report-issue-link:focus-visible {
+    outline: 2px solid var(--bui-ring);
+  }
+`;
 
 type Style = {
   top: string;
@@ -56,7 +77,6 @@ export const ReportIssueAddonContent = ({
   templateBuilder,
   repository,
 }: ReportIssueAddonContentProps) => {
-  const classes = useStyles();
   const [style, setStyle] = useState<Style>();
   const defaultTemplate = useGitTemplate(debounceTime);
   const selection = useShadowRootSelection(debounceTime);
@@ -114,11 +134,12 @@ export const ReportIssueAddonContent = ({
     return null;
   }
 
-  return (
-    <Portal container={feedbackContainer}>
-      <Paper
+  return createPortal(
+    <>
+      <style>{css}</style>
+      <div
         data-testid="report-issue-addon"
-        className={classes.root}
+        className="report-issue"
         style={style}
       >
         <IssueLink
@@ -127,7 +148,8 @@ export const ReportIssueAddonContent = ({
             templateBuilder ? templateBuilder({ selection }) : defaultTemplate
           }
         />
-      </Paper>
-    </Portal>
+      </div>
+    </>,
+    feedbackContainer,
   );
 };
