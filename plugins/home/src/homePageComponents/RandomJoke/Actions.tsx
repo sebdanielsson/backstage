@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
-import Button from '@material-ui/core/Button';
+import { Button } from '@backstage/ui';
 import { useRandomJoke } from './Context';
 
 export const Actions = () => {
   const { rerollJoke } = useRandomJoke();
   return (
-    <Button variant="contained" color="primary" onClick={() => rerollJoke()}>
+    <Button variant="primary" onPress={() => rerollJoke()}>
       Reroll
     </Button>
   );

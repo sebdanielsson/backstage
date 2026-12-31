@@ -14,29 +14,20 @@
  * limitations under the License.
  */
 
-import Chip from '@material-ui/core/Chip';
-import { makeStyles } from '@material-ui/core/styles';
+import { Badge } from '@backstage/ui';
 import { Visit } from '../../api/VisitsApi';
 import { useVisitDisplay } from './Context';
-
-const useStyles = makeStyles(theme => ({
-  chip: {
-    color: theme.palette.common.white,
-    fontWeight: 'bold',
-    margin: 0,
-  },
-}));
+import styles from './VisitList.module.css';
 
 export const ItemCategory = ({ visit }: { visit: Visit }) => {
-  const classes = useStyles();
   const { getChipColor, getLabel } = useVisitDisplay();
 
   return (
-    <Chip
-      size="small"
-      className={classes.chip}
-      label={getLabel(visit)}
+    <Badge
+      className={styles.category}
       style={{ background: getChipColor(visit) }}
-    />
+    >
+      {getLabel(visit)}
+    </Badge>
   );
 };

@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { stringifyEntityRef } from '@backstage/catalog-model';
 import { renderInTestApp, TestApiProvider } from '@backstage/test-utils';
 import {
   catalogApiRef,
@@ -153,5 +156,64 @@ describe('StarredEntitiesContent', () => {
     );
 
     expect(getByText('foo')).toBeInTheDocument();
+  });
+
+  it('should group entities by kind and keep the selected kind when an entity is removed', async () => {
+    const user = userEvent.setup();
+    const starredEntitiesApi = new MockStarredEntitiesApi();
+    const groupedEntities = [
+      {
+        apiVersion: '1',
+        kind: 'Component',
+        metadata: { name: 'my-component' },
+      },
+      { apiVersion: '1', kind: 'API', metadata: { name: 'my-api-1' } },
+      { apiVersion: '1', kind: 'API', metadata: { name: 'my-api-2' } },
+    ];
+    groupedEntities.forEach(entity =>
+      starredEntitiesApi.toggleStarred(stringifyEntityRef(entity)),
+    );
+
+    await renderInTestApp(
+      <TestApiProvider
+        apis={[
+          [catalogApiRef, catalogApiMock({ entities: groupedEntities })],
+          [starredEntitiesApiRef, starredEntitiesApi],
+        ]}
+      >
+        <Content groupByKind />
+      </TestApiProvider>,
+      {
+        mountedRoutes: {
+          '/catalog/:namespace/:kind/:name': entityRouteRef,
+        },
+      },
+    );
+
+    expect(
+      await screen.findByRole('tab', { name: 'Component', selected: true }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('my-component')).toBeInTheDocument();
+    expect(screen.queryByText('my-api-1')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'API' }));
+    expect(await screen.findByText('my-api-1')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.queryByText('my-component')).not.toBeInTheDocument();
+
+    starredEntitiesApi.toggleStarred('api:default/my-api-1');
+    await waitFor(() =>
+      expect(screen.queryByText('my-api-1')).not.toBeInTheDocument(),
+    );
+    expect(await screen.findByText('my-api-2')).toBeInTheDocument();
+    expect(
+      screen.getByRole('tab', { name: 'API', selected: true }),
+    ).toBeInTheDocument();
+
+    starredEntitiesApi.toggleStarred('api:default/my-api-2');
+    expect(await screen.findByText('my-component')).toBeInTheDocument();
+    expect(
+      screen.getByRole('tab', { name: 'Component', selected: true }),
+    ).toBeInTheDocument();
   });
 });

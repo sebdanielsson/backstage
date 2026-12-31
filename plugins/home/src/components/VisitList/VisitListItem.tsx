@@ -14,39 +14,26 @@
  * limitations under the License.
  */
 
-import ListItem from '@material-ui/core/ListItem';
-import ListItemAvatar from '@material-ui/core/ListItemAvatar';
-import ListItemText from '@material-ui/core/ListItemText';
-import { makeStyles } from '@material-ui/core/styles';
 import { Visit } from '../../api/VisitsApi';
 import { ItemName } from './ItemName';
 import { ItemDetail, ItemDetailType } from './ItemDetail';
 import { ItemCategory } from './ItemCategory';
+import styles from './VisitList.module.css';
 
-const useStyles = makeStyles(_theme => ({
-  avatar: {
-    minWidth: 0,
-  },
-}));
 export const VisitListItem = ({
   visit,
   detailType,
+  hidden,
 }: {
   visit: Visit;
   detailType: ItemDetailType;
-}) => {
-  const classes = useStyles();
-
-  return (
-    <ListItem disableGutters>
-      <ListItemAvatar className={classes.avatar}>
-        <ItemCategory visit={visit} />
-      </ListItemAvatar>
-      <ListItemText
-        primary={<ItemName visit={visit} />}
-        secondary={<ItemDetail visit={visit} type={detailType} />}
-        disableTypography
-      />
-    </ListItem>
-  );
-};
+  hidden?: boolean;
+}) => (
+  <li className={styles.item} hidden={hidden}>
+    <ItemCategory visit={visit} />
+    <div className={styles.itemText}>
+      <ItemName visit={visit} />
+      <ItemDetail visit={visit} type={detailType} />
+    </div>
+  </li>
+);

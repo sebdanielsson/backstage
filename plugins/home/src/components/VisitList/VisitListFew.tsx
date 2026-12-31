@@ -15,16 +15,16 @@
  */
 
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
-import Typography from '@material-ui/core/Typography';
+import { Text } from '@backstage/ui';
 import { homeTranslationRef } from '../../translation';
 
 export const VisitListFew = () => {
   const { t } = useTranslationRef(homeTranslationRef);
   return (
     <>
-      <Typography variant="body2" color="textSecondary">
+      <Text as="p" variant="body-medium" color="secondary">
         {t('visitList.few.title')}
-      </Typography>
+      </Text>
     </>
   );
 };

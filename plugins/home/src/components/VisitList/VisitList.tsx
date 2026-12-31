@@ -15,14 +15,13 @@
  */
 
 import { ReactElement } from 'react';
-import Collapse from '@material-ui/core/Collapse';
-import List from '@material-ui/core/List';
 import { Visit } from '../../api/VisitsApi';
 import { VisitListItem } from './VisitListItem';
 import { ItemDetailType } from './ItemDetail';
 import { VisitListEmpty } from './VisitListEmpty';
 import { VisitListFew } from './VisitListFew';
 import { VisitListSkeleton } from './VisitListSkeleton';
+import styles from './VisitList.module.css';
 
 /**
  * @internal
@@ -67,20 +66,16 @@ export const VisitList = ({
   } else {
     listBody = (
       <>
-        {visits.slice(0, numVisitsOpen).map((visit, index) => (
-          <VisitListItem visit={visit} key={index} detailType={detailType} />
-        ))}
-        {visits.length > numVisitsOpen && (
-          <Collapse in={!collapsed}>
-            {visits.slice(numVisitsOpen, numVisitsTotal).map((visit, index) => (
-              <VisitListItem
-                visit={visit}
-                key={index}
-                detailType={detailType}
-              />
-            ))}
-          </Collapse>
-        )}
+        {visits
+          .slice(0, Math.max(numVisitsOpen, numVisitsTotal))
+          .map((visit, index) => (
+            <VisitListItem
+              visit={visit}
+              key={index}
+              detailType={detailType}
+              hidden={collapsed && index >= numVisitsOpen}
+            />
+          ))}
       </>
     );
   }
@@ -88,9 +83,7 @@ export const VisitList = ({
   return (
     <>
       {title && <h5>{title}</h5>}
-      <List dense disablePadding>
-        {listBody}
-      </List>
+      <ul className={styles.list}>{listBody}</ul>
     </>
   );
 };

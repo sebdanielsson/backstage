@@ -21,7 +21,7 @@ import { Visit, visitsApiRef } from '../../api';
 import { ContextValueOnly, useContext } from './Context';
 import { configApiRef, useApi, useApiHolder } from '@backstage/core-plugin-api';
 import useAsync from 'react-use/esm/useAsync';
-import Typography from '@material-ui/core/Typography';
+import { Text } from '@backstage/ui';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { homeTranslationRef } from '../../translation';
 
@@ -109,12 +109,12 @@ export const Content = ({
   if (!visitsApi && !visits) {
     return (
       <>
-        <Typography variant="body2" color="textSecondary">
+        <Text as="p" variant="body-medium" color="secondary">
           {t('visitList.disabled.title')}
-        </Typography>
-        <Typography variant="body2" color="textSecondary">
+        </Text>
+        <Text as="p" variant="body-medium" color="secondary">
           {t('visitList.disabled.description')}
-        </Typography>
+        </Text>
       </>
     );
   }

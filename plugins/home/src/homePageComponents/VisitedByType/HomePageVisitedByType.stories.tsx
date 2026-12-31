@@ -16,7 +16,7 @@
 
 import { TestApiProvider, wrapInTestApp } from '@backstage/test-utils';
 import { ComponentType, PropsWithChildren } from 'react';
-import Grid from '@material-ui/core/Grid';
+import { Grid } from '@backstage/ui';
 import { homePlugin } from '../../plugin';
 import { Visit, visitsApiRef } from '../../api/VisitsApi';
 import { createCardExtension } from '@backstage/plugin-home-react';
@@ -114,7 +114,7 @@ export default {
 
 export const RecentlyDefault = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType kind="recent" />
     </Grid>
   );
@@ -122,7 +122,7 @@ export const RecentlyDefault = () => {
 
 export const RecentlyEmpty = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType kind="recent" visits={[]} />
     </Grid>
   );
@@ -130,7 +130,7 @@ export const RecentlyEmpty = () => {
 
 export const RecentlyFewItems = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType kind="recent" visits={visits.slice(0, 1)} />
     </Grid>
   );
@@ -138,7 +138,7 @@ export const RecentlyFewItems = () => {
 
 export const RecentlyMoreItems = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType
         kind="recent"
         numVisitsOpen={5}
@@ -150,7 +150,7 @@ export const RecentlyMoreItems = () => {
 
 export const RecentlyLoading = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType
         kind="recent"
         numVisitsOpen={5}
@@ -163,7 +163,7 @@ export const RecentlyLoading = () => {
 
 export const TopDefault = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType kind="top" />
     </Grid>
   );
@@ -171,7 +171,7 @@ export const TopDefault = () => {
 
 export const TopEmpty = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType kind="top" visits={[]} />
     </Grid>
   );
@@ -179,7 +179,7 @@ export const TopEmpty = () => {
 
 export const TopFewItems = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType kind="top" visits={visits.slice(0, 1)} />
     </Grid>
   );
@@ -187,7 +187,7 @@ export const TopFewItems = () => {
 
 export const TopMoreItems = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType kind="top" numVisitsOpen={5} numVisitsTotal={6} />
     </Grid>
   );
@@ -195,7 +195,7 @@ export const TopMoreItems = () => {
 
 export const TopLoading = () => {
   return (
-    <Grid item xs={12} md={6}>
+    <Grid columns={{ initial: '1', md: '2' }}>
       <HomePageVisitedByType
         kind="top"
         numVisitsOpen={5}

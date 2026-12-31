@@ -14,8 +14,11 @@
  * limitations under the License.
  */
 
-import { VisitList } from './VisitList';
+import { screen } from '@testing-library/react';
+import { entityRouteRef } from '@backstage/plugin-catalog-react';
 import { renderInTestApp } from '@backstage/test-utils';
+import { VisitDisplayProvider } from './Context';
+import { VisitList } from './VisitList';
 
 describe('<VisitList/>', () => {
   it('renders with mandatory parameters', async () => {
@@ -30,7 +33,7 @@ describe('<VisitList/>', () => {
       <VisitList title="My title" detailType="time-ago" loading />,
     );
     expect(container.querySelectorAll('li')).toHaveLength(8);
-    expect(container.querySelectorAll('.MuiSkeleton-root')).toHaveLength(16);
+    expect(container.querySelectorAll('.bui-Skeleton')).toHaveLength(16);
   });
 
   it('renders specified amount of items', async () => {
@@ -143,5 +146,50 @@ describe('<VisitList/>', () => {
       <VisitList title="My title" detailType="hits" visits={[]} />,
     );
     expect(getByText('There are no visits to show yet.')).toBeInTheDocument();
+  });
+
+  it('shows the hidden items when expanded, with customized categories', async () => {
+    const visits = ['component', 'api', 'user'].map((kind, index) => ({
+      id: kind,
+      name: kind,
+      pathname: `/catalog/default/${kind}/my-${kind}`,
+      entityRef: `${kind}:default/my-${kind}`,
+      hits: index + 1,
+      timestamp: Date.now(),
+    }));
+    const renderList = (collapsed: boolean) => (
+      <VisitDisplayProvider
+        getChipColor={visit => (visit.id === 'api' ? 'red' : 'blue')}
+        getLabel={visit => `label-${visit.id}`}
+      >
+        <VisitList
+          detailType="hits"
+          visits={visits}
+          numVisitsOpen={1}
+          numVisitsTotal={2}
+          collapsed={collapsed}
+        />
+      </VisitDisplayProvider>
+    );
+    const { rerender } = await renderInTestApp(renderList(true), {
+      mountedRoutes: { '/catalog/:namespace/:kind/:name': entityRouteRef },
+    });
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'my-component' })).toHaveAttribute(
+      'href',
+      '/catalog/default/component/my-component',
+    );
+    expect(screen.getByText('label-component')).toHaveStyle({
+      background: 'blue',
+    });
+    expect(screen.getByText('label-api')).not.toBeVisible();
+
+    rerender(renderList(false));
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByText('label-api')).toBeVisible();
+    expect(screen.getByText('label-api')).toHaveStyle({ background: 'red' });
+    expect(screen.queryByText('label-user')).not.toBeInTheDocument();
   });
 });
