@@ -15,39 +15,20 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { rm } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { createMockDirectory } from '@backstage/backend-test-utils';
+import { BackstagePackageJson } from '@backstage/cli-node';
 import { overrideTargetPaths } from '@backstage/cli-common/testUtils';
-import { buildPackage, formatErrorMessage } from './packager';
+import { buildPackage } from './packager';
 import { Output } from './types';
-
-describe('formatErrorMessage with esbuild plugin error', () => {
-  it('given error with missing errors array then error message should be shown', () => {
-    const msg = formatErrorMessage({
-      code: 'PLUGIN_ERROR',
-      plugin: 'esbuild',
-      message: 'test',
-    });
-    expect(msg).toBe('test');
-  });
-  it('given error with errors array then error message should have new lines', () => {
-    const msg = formatErrorMessage({
-      code: 'PLUGIN_ERROR',
-      plugin: 'esbuild',
-      message: 'test',
-      id: 'index.js',
-      errors: [{ text: 'Sample', location: { line: 1, column: 1 } }],
-    });
-    expect(msg).toContain('test\n\n');
-  });
-});
 
 describe('package entry points', () => {
   const mockDir = createMockDirectory();
 
-  it('reports an extensionless input before passing it to Rollup', async () => {
+  it('reports an extensionless input before passing it to Rolldown', async () => {
     await expect(
       buildPackage({
         targetDir: mockDir.path,
@@ -249,6 +230,41 @@ describe('package output', () => {
     expect(dist['index.cjs.js']).toMatch(/import\(['"]\.\/module\.mjs['"]\)/);
   });
 
+  it('includes files of the other module format wherever they are', async () => {
+    await expect(
+      build(
+        {
+          'src/index.ts': `export const load = () => import('../.hidden/a.mjs');`,
+          '.hidden/a.mjs': `export const a = 1;`,
+        },
+        [Output.cjs],
+      ),
+    ).resolves.toMatchObject({
+      '.hidden': { 'a.mjs': expect.stringContaining('const a = 1') },
+    });
+
+    mockDir.setContent({
+      'src/index.ts': `export const load = () => import('./common.cts');`,
+      'src/common.cts': `export const common = 1;`,
+      'src/styles.css': `.a { color: red; }`,
+    });
+    await buildPackage({
+      targetDir: mockDir.path,
+      outputs: new Set([Output.cjs]),
+      packageJson: {
+        name: 'test-package',
+        version: '1.0.0',
+        type: 'module',
+        exports: { '.': 'src/index.ts', './styles.css': 'src/styles.css' },
+      } as BackstagePackageJson,
+      workspacePackages: [],
+    });
+    const dist = mockDir.content({ path: 'dist' }) as Record<string, any>;
+    expect(dist['index.mjs']).toContain('common.cjs');
+    expect(dist['common.cjs']).toContain('exports.common = common');
+    expect(dist['styles.css']).toContain('color: red');
+  });
+
   it('leaves decisions about the environment to the app', async () => {
     const dist = await build(
       {
@@ -280,6 +296,7 @@ describe('package output', () => {
             Promise.resolve().then(() => require("external"));
           export const loadFile = () =>
             Promise.resolve().then(() => require("./file"));
+          export const loadSelf = () => import('./index');
         `,
         // Reads `__esModule` from another object, so that a build that only
         // searches the code for that name thinks the marker is already there
@@ -291,9 +308,10 @@ describe('package output', () => {
       [Output.cjs],
     );
 
-    expect(dist['index.cjs.js']).toMatch(/import\(["']\.\/lazy\.cjs\.js["']\)/);
+    expect(dist['index.cjs.js']).toContain('import("./lazy.cjs.js")');
     expect(dist['index.cjs.js']).toContain('require("external")');
     expect(dist['index.cjs.js']).toContain('require("./file")');
+    expect(dist['index.cjs.js']).toContain('import("./index.cjs.js")');
 
     // Runs the built file to check that it marks itself as an ES module. Without
     // the marker, `import('./lazy')` gets `{ default: { default: 1 } }` in
@@ -304,6 +322,99 @@ describe('package output', () => {
     expect(Object.getOwnPropertyDescriptor(exports, '__esModule')?.value).toBe(
       true,
     );
+  });
+
+  it('only includes the syntax helpers that are used', async () => {
+    const dist = await build(
+      {
+        'src/index.ts': `
+          function decorate(value: any, _context: unknown) {
+            return value;
+          }
+          @decorate
+          export class Decorated {
+            @decorate method() { return 'called'; }
+          }
+        `,
+      },
+      [Output.cjs],
+    );
+
+    expect(JSON.stringify(Object.keys(dist._virtual ?? {}))).not.toBe('[]');
+    expect(JSON.stringify(dist)).not.toContain('.mjs"');
+    expect(evaluateInNode('new pkg.Decorated().method()')).toBe('called');
+  });
+
+  it('gives each module format its own syntax helpers', async () => {
+    const dist = await build(
+      {
+        'src/index.ts': `export const load = () => import('./module.mts');`,
+        'src/module.mts': `
+          export function run(resource) {
+            using _ = resource;
+            return 'ran';
+          }
+        `,
+      },
+      [Output.cjs],
+    );
+
+    const [, helper] = dist['module.mjs'].match(/from "(.*usingCtx.*)"/);
+    expect(helper).toMatch(/\.mjs$/);
+    expect(evaluateInNode('(await pkg.load()).run(null)')).toBe('ran');
+  });
+
+  it('drops unused modules of packages without side effects', async () => {
+    const dist = await build(
+      {
+        'package.json': JSON.stringify({ sideEffects: false }),
+        'src/index.ts': `import './unused'; export const value = 1;`,
+        'src/unused.ts': `console.log('unused');`,
+      },
+      [Output.esm],
+    );
+
+    expect(Object.keys(dist)).toEqual(['index.esm.js', 'index.esm.js.map']);
+  });
+
+  it('explains how to use JSX in JavaScript files', async () => {
+    await expect(
+      build(
+        {
+          'src/index.ts': `import './a.js';`,
+          'src/a.js': `export default <a />`,
+        },
+        [Output.esm],
+      ),
+    ).rejects.toThrow('JavaScript files with JSX should use a .jsx extension');
+  });
+
+  it('names the plugin and file that caused an error', async () => {
+    await expect(
+      build(
+        { 'src/index.ts': `import './a.css';`, 'src/a.css': '.a { color: red' },
+        [Output.esm],
+      ),
+    ).rejects.toThrow(/\(plugin backstage-css-imports\) .*a\.css: /);
+  });
+
+  it('applies browser mappings to ESM output only', async () => {
+    const files = {
+      'package.json': JSON.stringify({
+        browser: { './src/node.ts': './src/browser.ts' },
+      }),
+      'src/index.ts': `export { value } from './node';`,
+      'src/node.ts': `export const value = 'for node';`,
+      'src/browser.ts': `export const value = 'for browser';`,
+    };
+
+    const esm = JSON.stringify(await build(files, [Output.esm]));
+    expect(esm).toContain('for browser');
+    expect(esm).not.toContain('for node');
+
+    const cjs = JSON.stringify(await build(files, [Output.cjs]));
+    expect(cjs).toContain('for node');
+    expect(cjs).not.toContain('for browser');
   });
 
   it('keeps named exports of minified CommonJS visible to ES modules', async () => {
@@ -450,5 +561,204 @@ describe('type declaration output', () => {
     }) as Record<string, string>;
     expect(types).toContain('interface SvgSize');
     expect(types).not.toContain('./svgUtils');
+  });
+
+  // Packages are installed next to the source of the package that uses them
+  function inlinedPackage(
+    name: string,
+    installedIn: string,
+    main: string,
+    files: Record<string, string>,
+  ) {
+    const packageJson = {
+      name: `@internal/${name}`,
+      version: '1.0.0',
+      private: true,
+      main,
+      types: main,
+      backstage: { inline: true },
+    };
+    return {
+      files: {
+        ...files,
+        [`packages/${name}/package.json`]: JSON.stringify(packageJson),
+        [`packages/${installedIn}/node_modules/@internal/${name}`]: (ctx: {
+          symlink(target: string): void;
+        }) => ctx.symlink(`../../../${name}`),
+      },
+      package: { dir: mockDir.resolve(`packages/${name}`), packageJson },
+    };
+  }
+
+  // The names that a declaration file exports
+  function exportedNames(code: string) {
+    const names = Array.from(
+      code.matchAll(/^export declare \w+ (\w+)/gm),
+      ([, name]) => name,
+    );
+    for (const [, list] of code.matchAll(/^export (?:type )?\{(.*?)\}/gms)) {
+      for (const item of list.split(',')) {
+        const name = item.trim().split(/\s+/).pop();
+        if (name) {
+          names.push(name);
+        }
+      }
+    }
+    return names.sort();
+  }
+
+  it('bundles the declarations of each entry point', async () => {
+    const first = inlinedPackage('first', 'svg-tools', 'src/index.ts', {
+      'packages/first/src/index.ts': `
+        import { createNested } from '@internal/second';
+        export const createInlined = () => ({ nested: createNested() });
+      `,
+      'dist-types/packages/first/src/index.d.ts': `
+        import { Nested } from '@internal/second';
+        export declare const createInlined: () => { nested: Nested };
+      `,
+    });
+    // Written by hand, so there is no other declaration of it
+    const second = inlinedPackage('second', 'first', 'src/index.d.ts', {
+      'packages/second/src/index.d.ts': `
+        import { Value } from '@internal/third';
+        export interface Nested { fromInlinedPackage: Value }
+        export declare const createNested: () => Nested;
+      `,
+    });
+    const third = inlinedPackage('third', 'second', 'src/index.mts', {
+      'packages/third/src/index.mts': `
+        export const values = () => ['value'];
+        export type Value = { fromModule: string };
+      `,
+      'dist-types/packages/third/src/index.d.mts': `
+        export declare const values: () => string[];
+        export type Value = { fromModule: string };
+      `,
+    });
+    // The name of the directory looks like a file that is ignored
+    const targetDir = mockDir.resolve('packages/svg-tools');
+    mockDir.setContent({
+      ...first.files,
+      ...second.files,
+      ...third.files,
+      'packages/svg-tools/tsconfig.json': JSON.stringify({
+        compilerOptions: { declaration: true, declarationMap: true },
+      }),
+      'dist-types/packages/svg-tools/src': {
+        'index.d.ts': `
+          import './styles.css';
+          export { createThing, type Thing } from './things';
+        `,
+        // All of the shared code is used by this entry point as well
+        'alpha.d.ts': `export { createAlphaThing } from './things';`,
+        'things.d.ts': `
+          import { Config } from 'external';
+          import { createInlined } from '@internal/first';
+          /** A documented thing */
+          export interface Thing {
+            config: Config;
+            inlined: ReturnType<typeof createInlined>;
+          }
+          export declare function createThing(): Thing;
+          export declare function createAlphaThing(): import('external/sub').Sub;
+        `,
+      },
+    });
+
+    const override = overrideTargetPaths({
+      dir: targetDir,
+      workspaceRootDir: mockDir.path,
+    });
+    // The tsconfig.json is found from the working directory
+    const cwd = jest.spyOn(process, 'cwd').mockReturnValue(targetDir);
+    const options = {
+      targetDir,
+      outputs: new Set([Output.types]),
+      packageJson: {
+        name: 'test-package',
+        version: '1.0.0',
+        exports: { '.': 'src/index.ts', './alpha': 'src/alpha.ts' },
+      },
+      workspacePackages: [first.package, second.package, third.package],
+    };
+    let dist: Record<string, any>;
+    try {
+      await buildPackage(options);
+      dist = mockDir.content({ path: 'packages/svg-tools/dist' }) as object;
+
+      await rm(mockDir.resolve('dist-types/packages/third'), {
+        recursive: true,
+      });
+      await expect(buildPackage(options)).rejects.toThrow(
+        /No declaration files found at .*third.src.index\.d\.mts, be sure to run/,
+      );
+
+      await rm(mockDir.resolve('packages/second/node_modules/@internal/third'));
+      await expect(buildPackage(options)).rejects.toThrow(
+        'Failed to resolve inlined package import @internal/third',
+      );
+    } finally {
+      override.restore();
+      cwd.mockRestore();
+    }
+
+    const { types, ...entries } = dist;
+    const files: Record<string, string> = { ...entries, ...types };
+    expect(exportedNames(files['index.d.ts'])).toEqual([
+      'Thing',
+      'createThing',
+    ]);
+    expect(exportedNames(files['alpha.d.ts'])).toEqual(['createAlphaThing']);
+    expect(Object.keys(files).filter(f => !f.endsWith('.d.ts'))).toEqual([]);
+
+    const code = Object.values(files).join('\n');
+    expect(code).toContain('/** A documented thing */');
+    expect(code).toMatch(/from ['"]external['"]/);
+    expect(code).toMatch(/['"]external\/sub['"]/);
+    expect(code).toContain('fromInlinedPackage: Value');
+    expect(code).toContain('fromModule: string');
+    expect(code).not.toContain('@internal/');
+  });
+
+  it('only rejects missing declarations that are published', async () => {
+    const buildTypes = async (index: string) => {
+      mockDir.setContent({
+        'package.json': '{}',
+        'dist-types/src/index.d.ts': index,
+        'dist-types/src/component/index.d.ts': `export { Internal, type Props } from './Component';`,
+        'dist-types/src/component/Component.d.ts': `export interface Props { title: string }`,
+      });
+      const override = overrideTargetPaths(mockDir.path);
+      try {
+        await buildPackage({
+          targetDir: mockDir.path,
+          outputs: new Set([Output.types]),
+          packageJson: {
+            name: 'test-package',
+            version: '1.0.0',
+            exports: { '.': 'src/index.ts' },
+          },
+          workspacePackages: [],
+        });
+      } finally {
+        override.restore();
+      }
+      return mockDir.content({ path: 'dist' }) as Record<string, string>;
+    };
+
+    const dist = await buildTypes(`export type { Props } from './component';`);
+    expect(dist['index.d.ts']).toContain('title: string');
+    expect(dist['index.d.ts']).not.toContain('Internal');
+
+    await expect(buildTypes(`export * from './component';`)).rejects.toThrow(
+      /"Internal" is not exported by .*Component\.d\.ts/,
+    );
+    await expect(
+      buildTypes(`
+        import { Internal } from './component';
+        export interface Public { value: Internal }
+      `),
+    ).rejects.toThrow(/"Internal" is not exported by .*Component\.d\.ts/);
   });
 });

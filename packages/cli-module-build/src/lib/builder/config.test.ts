@@ -14,15 +14,16 @@
  * limitations under the License.
  */
 
-import { ExternalOption } from 'rollup';
-import { makeRollupConfigs } from './config';
+import { BackstagePackageJson } from '@backstage/cli-node';
+import { ExternalOption } from 'rolldown';
+import { makeRolldownConfigs } from './config';
 import { Output } from './types';
 
-describe('makeRollupConfigs', () => {
+describe('makeRolldownConfigs', () => {
   it('should mark external modules correctly', async () => {
     const importerPath = '/some/path.ts'; // when specified we don't care about the path
 
-    const [config] = await makeRollupConfigs({
+    const [{ input }] = await makeRolldownConfigs({
       outputs: new Set([Output.cjs]),
       packageJson: {
         name: 'test',
@@ -31,7 +32,7 @@ describe('makeRollupConfigs', () => {
       },
       workspacePackages: [],
     });
-    const external = config.external as Exclude<
+    const external = input.external as Exclude<
       ExternalOption,
       string | RegExp | (string | RegExp)[]
     >;
@@ -64,5 +65,32 @@ describe('makeRollupConfigs', () => {
 
     // Node.js built-ins remain external after resolution
     expect(external('node:stream', importerPath, true)).toBe(true);
+  });
+
+  it('only builds the other module format if there are files for it', async () => {
+    const getOutputs = async (type?: 'module') => {
+      const [{ outputs }] = await makeRolldownConfigs({
+        outputs: new Set([Output.cjs, Output.esm]),
+        packageJson: {
+          name: 'test',
+          version: '0.0.0',
+          type,
+          main: './src/index.ts',
+        } as BackstagePackageJson,
+        workspacePackages: [],
+      });
+      return outputs.map(o => [o.options.format, o.onlyForExtensions]);
+    };
+
+    await expect(getOutputs()).resolves.toEqual([
+      ['cjs', undefined],
+      ['module', ['.mjs', '.mts']],
+      ['module', undefined],
+    ]);
+    await expect(getOutputs('module')).resolves.toEqual([
+      ['module', undefined],
+      ['cjs', ['.cjs', '.cts']],
+      ['module', undefined],
+    ]);
   });
 });

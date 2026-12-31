@@ -22,15 +22,6 @@ declare namespace NodeJS {
 declare module 'fs' {
   export interface StatSyncFn {}
 }
-declare module 'rollup-plugin-image-files' {
-  export default function image(options?: any): any;
-}
-
-declare module 'rollup/parseAst' {
-  export function parseAst(code: string): any;
-  export function parseAstAsync(code: string): any;
-}
-
 declare module '@rollup/plugin-yaml';
 declare module 'react-dev-utils/formatWebpackMessages' {
   export default function (stats: any): {

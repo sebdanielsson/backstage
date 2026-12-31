@@ -20,7 +20,7 @@ tooling you get with
 [create-react-app](https://github.com/facebook/create-react-app). The Backstage
 build system relies heavily on existing open source tools from the JavaScript
 and TypeScript ecosystem, such as [Webpack](https://webpack.js.org/),
-[Rollup](https://rollupjs.org/), [Jest](https://jestjs.io/), and
+[Rolldown](https://rolldown.rs/), [Jest](https://jestjs.io/), and
 [ESLint](https://eslint.org/).
 
 ## Design Considerations
@@ -355,7 +355,7 @@ project may not need to interact with the build process at all. It can
 nevertheless be useful to know how it works, since all of the published
 Backstage packages are built using this process.
 
-The build is currently using [Rollup](https://rollupjs.org/) and executes in
+The build is currently using [Rolldown](https://rolldown.rs/) and executes in
 isolation for each individual package. The build is invoked using the `package build`
 command, and applies to all packages roles except the bundled ones, `frontend` and `backend`.
 
@@ -374,7 +374,7 @@ filename with a `.js`, `.jsx`, `.ts`, or `.tsx` extension. For example,
 applications and CLI packages use `src/index.ts` when they have no exports map.
 
 All non-relative module imports are considered
-external, meaning the Rollup build will only compile the source code of the package
+external, meaning the Rolldown build will only compile the source code of the package
 itself. All import statements of external dependencies, even within the same
 [monorepo](../../references/glossary.md#monorepo), will stay intact.
 
@@ -609,20 +609,18 @@ lightweight, without additional plugins or such. This enables us to switch out
 transpilers as new options and optimizations become available, and keep on using
 the best options that are available.
 
-Our current selection of transpilers are [esbuild](https://esbuild.github.io/)
-and [Sucrase](https://github.com/alangpierce/sucrase). The reason we choose to
-use two transpilers is that esbuild is faster than Sucrase and produces slightly
-nicer output, but it does not have the same set of features, for example it does
-not support React hot reloading.
+Package builds are transpiled by [Rolldown](https://rolldown.rs/), which also
+bundles them. App bundles and the backend development server use
+[SWC](https://swc.rs/), which supports React hot reloading.
 
-The benchmarking of the various options was done in
+We have compared other options in
 [ts-build-bench](https://github.com/Rugvip/ts-build-bench). This benchmarking
 project allows for setups of different shapes and sizes of monorepos, but the
 setup we consider the most important in our case is a large monorepo with lots
 of medium to large packages that are being bundled with Webpack. Some rough
-findings have been that esbuild is the fastest option right now, with Sucrase
-following closely after and then [SWC](https://swc.rs/) closely after that.
-After those there's a pretty big gap up to the TypeScript compiler run in
+findings were that esbuild was the fastest option at the time, with Sucrase
+following closely after and then SWC closely after that.
+After those there was a pretty big gap up to the TypeScript compiler run in
 transpilation only mode, and lastly another jump up to Babel, being by far the
 slowest out of the transpilers we tested.
 

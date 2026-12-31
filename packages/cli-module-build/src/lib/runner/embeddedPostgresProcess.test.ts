@@ -23,8 +23,8 @@ import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readdirSync } from 'node:fs';
 import { getPortPromise } from 'portfinder';
-import { OutputOptions, rollup } from 'rollup';
-import { makeRollupConfigs } from '../builder/config';
+import { rolldown } from 'rolldown';
+import { makeRolldownConfigs } from '../builder/config';
 import { Output } from '../builder/types';
 
 const describeNonRoot = process.getuid?.() === 0 ? describe.skip : describe;
@@ -32,7 +32,7 @@ describeNonRoot('embeddedPostgresProcess', () => {
   const mockDir = createMockDirectory();
 
   async function compileSource(minify: boolean) {
-    const [config] = await makeRollupConfigs({
+    const [{ input, outputs }] = await makeRolldownConfigs({
       targetDir: targetPaths.resolveWorkspaceRoot('packages/cli-module-build'),
       outputs: new Set([Output.cjs]),
       minify,
@@ -43,11 +43,11 @@ describeNonRoot('embeddedPostgresProcess', () => {
       },
       workspacePackages: await PackageGraph.listTargetPackages(),
     });
-    const bundle = await rollup(config);
+    const bundle = await rolldown(input);
     let source: string;
     try {
       const { output } = await bundle.generate({
-        ...(config.output as OutputOptions[])[0],
+        ...outputs[0].options,
         preserveModules: false,
       });
       const entry = output.find(
@@ -60,7 +60,7 @@ describeNonRoot('embeddedPostgresProcess', () => {
         process.execPath,
         [
           '--eval',
-          `${entry.code};process.stdout.write(module.exports.embeddedPostgresProcess.toString());`,
+          `${entry.code}\nprocess.stdout.write(module.exports.embeddedPostgresProcess.toString());`,
         ],
         { encoding: 'utf8', timeout: 10_000 },
       );

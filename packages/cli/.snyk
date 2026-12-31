@@ -47,11 +47,6 @@ ignore:
         reason: Developer tools are not a valid target for ReDoS attacks
         expires: 2022-03-06T17:18:55.019Z
         created: 2021-09-06T17:18:55.027Z
-  'snyk:lic:npm:rollup-plugin-dts:LGPL-3.0':
-    - '*':
-        reason: This is a development dependency only and is therefore acceptable
-        expires: 2031-09-06T17:18:55.027Z
-        created: 2021-09-06T17:18:55.027Z
   'snyk:lic:npm:axe-core:MPL-2.0':
     - '*':
         reason: This is a development dependency only and is therefore acceptable
