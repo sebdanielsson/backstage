@@ -14,12 +14,11 @@
  * limitations under the License.
  */
 import { useCallback, useEffect } from 'react';
-import { InfoCard, StructuredMetadataTable } from '@backstage/core-components';
-import { useEntity } from '@backstage/plugin-catalog-react';
+import { EntityInfoCard, useEntity } from '@backstage/plugin-catalog-react';
 import { useCluster } from './useCluster';
 import { Skeleton } from '@backstage/ui';
+import { MetadataView } from '@backstage/ui-devx';
 import { useKubernetesClusterError } from '../KubernetesClusterErrorContext/KubernetesClusterErrorContext';
-import styles from './ClusterOverview.module.css';
 
 export const ClusterOverview = () => {
   const { entity } = useEntity();
@@ -35,23 +34,18 @@ export const ClusterOverview = () => {
   }, [error, setErrorCallback]);
 
   return (
-    <InfoCard title="Cluster Overview" className={styles.root}>
-      {!value && loading && (
-        <>
-          <Skeleton width="100%" height="35rem" />
-        </>
-      )}
+    <EntityInfoCard title="Cluster Overview">
+      {!value && loading && <Skeleton width="100%" height="35rem" />}
       {value && (
-        <StructuredMetadataTable
-          metadata={{
-            name: value.name,
-            'Backstage auth provider': value.authProvider,
+        <MetadataView
+          data={{
+            Name: value.name,
+            'Backstage Auth Provider': value.authProvider,
             'OIDC Token Provider': value.oidcTokenProvider ?? 'N/A',
             'Dashboard Link': value.dashboardUrl ?? 'N/A',
           }}
-          options={{ nestedValuesAsYaml: true }}
         />
       )}
-    </InfoCard>
+    </EntityInfoCard>
   );
 };

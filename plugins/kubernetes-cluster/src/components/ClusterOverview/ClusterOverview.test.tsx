@@ -18,6 +18,7 @@ import { ClusterOverview } from './ClusterOverview';
 import '@testing-library/jest-dom';
 
 jest.mock('@backstage/plugin-catalog-react', () => ({
+  ...jest.requireActual('@backstage/plugin-catalog-react'),
   useEntity: () => {
     return {
       entity: {

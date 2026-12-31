@@ -15,24 +15,43 @@
  */
 import { useNodes } from './useNodes';
 import { useCallback, useEffect } from 'react';
-import { useEntity } from '@backstage/plugin-catalog-react';
-import {
-  StructuredMetadataTable,
-  Table,
-  TableColumn,
-} from '@backstage/core-components';
+import startCase from 'lodash/startCase';
+import { EntityInfoCard, useEntity } from '@backstage/plugin-catalog-react';
 import type { INode } from 'kubernetes-models/v1';
-import { Flex, Text } from '@backstage/ui';
+import {
+  Cell,
+  CellText,
+  Flex,
+  Table,
+  Text,
+  useTable,
+  type ColumnConfig,
+} from '@backstage/ui';
+import { MetadataView } from '@backstage/ui-devx';
 import { useKubernetesClusterError } from '../KubernetesClusterErrorContext/KubernetesClusterErrorContext';
 import { KubernetesDrawer } from '@backstage/plugin-kubernetes-react';
 
-const defaultColumns: TableColumn<INode>[] = [
+type NodeRow = { id: string; node: INode };
+
+const getStatus = (node: INode) => {
+  // TODO add an icon
+  const readyCondition = node.status?.conditions?.find(c => {
+    return c.type === 'Ready';
+  });
+  if (!readyCondition) {
+    return 'Unknown';
+  }
+  return readyCondition.status === 'True' ? 'Ready' : 'Not Ready';
+};
+
+const columns: ColumnConfig<NodeRow>[] = [
   {
-    title: 'Name',
-    highlight: true,
-    width: 'auto',
-    render: (node: INode) => {
-      return (
+    id: 'name',
+    label: 'Name',
+    isRowHeader: true,
+    width: '3fr',
+    cell: ({ node }) => (
+      <Cell>
         <KubernetesDrawer
           kubernetesObject={node}
           label={node.metadata?.name ?? 'unknown-node'}
@@ -42,77 +61,69 @@ const defaultColumns: TableColumn<INode>[] = [
               <Text as="h5" variant="title-small" weight="bold">
                 Node Info
               </Text>
-              <StructuredMetadataTable
-                metadata={node.status?.nodeInfo ?? {}}
-                options={{ nestedValuesAsYaml: true }}
+              <MetadataView
+                formatKey={startCase}
+                data={node.status?.nodeInfo ?? {}}
               />
             </div>
             <div>
               <Text as="h5" variant="title-small" weight="bold">
                 Addresses
               </Text>
-              <StructuredMetadataTable
-                metadata={
+              <MetadataView
+                formatKey={startCase}
+                data={
                   node.status?.addresses?.reduce((accum, next) => {
                     accum[next.type] = next.address;
                     return accum;
                   }, {} as any) ?? {}
                 }
-                options={{ nestedValuesAsYaml: true }}
               />
             </div>
             <div>
               <Text as="h5" variant="title-small" weight="bold">
                 Taints
               </Text>
-              <StructuredMetadataTable
-                metadata={
+              <MetadataView
+                formatKey={startCase}
+                data={
                   node.spec?.taints?.reduce((accum, next) => {
                     accum[`${next.effect}`] = `${next.key} (${next.value})`;
                     return accum;
                   }, {} as any) ?? {}
                 }
-                options={{ nestedValuesAsYaml: true }}
               />
             </div>
           </Flex>
         </KubernetesDrawer>
-      );
-    },
+      </Cell>
+    ),
   },
   {
-    title: 'Schedulable',
-    align: 'center',
-    width: 'auto',
-    render: (node: INode) => {
-      if (node.spec?.unschedulable) {
-        return '❌';
-      }
-      return '✅';
-    },
+    id: 'schedulable',
+    label: 'Schedulable',
+    width: '1fr',
+    cell: ({ node }) => (
+      <CellText title={node.spec?.unschedulable ? '❌' : '✅'} />
+    ),
   },
   {
-    title: 'Status',
-    width: 'auto',
-    render: (node: INode) => {
-      // TODO add an icon
-      const readyCondition = node.status?.conditions?.find(c => {
-        return c.type === 'Ready';
-      });
-      if (!readyCondition) {
-        return 'Unknown';
-      }
-      return readyCondition.status === 'True' ? 'Ready' : 'Not Ready';
-    },
+    id: 'status',
+    label: 'Status',
+    width: '1fr',
+    cell: ({ node }) => <CellText title={getStatus(node)} />,
   },
   {
-    title: 'OS',
-    width: 'auto',
-    render: (node: INode) => {
-      return `${node.status?.nodeInfo?.operatingSystem ?? 'unknown'} (${
-        node.status?.nodeInfo?.architecture ?? '?'
-      })`;
-    },
+    id: 'os',
+    label: 'OS',
+    width: '1fr',
+    cell: ({ node }) => (
+      <CellText
+        title={`${node.status?.nodeInfo?.operatingSystem ?? 'unknown'} (${
+          node.status?.nodeInfo?.architecture ?? '?'
+        })`}
+      />
+    ),
   },
 ];
 
@@ -129,18 +140,34 @@ export const Nodes = () => {
     }
   }, [error, setErrorCallback]);
 
+  const { tableProps } = useTable({
+    mode: 'complete',
+    // The table shows its loading state only while there is no data
+    data:
+      !value && loading
+        ? undefined
+        : value?.items?.map((node, index) => ({
+            id: node.metadata?.name ?? String(index),
+            node,
+          })) ?? [],
+    paginationOptions: {
+      pageSize: 5,
+      pageSizeOptions: [5, 10, 20],
+      showFirstLastButtons: true,
+    },
+  });
+
   return (
-    <Table
-      title="Nodes"
-      options={{ paging: true, search: false, emptyRowsWhenPaging: false }}
-      isLoading={!value && loading}
-      data={value?.items ?? []}
-      emptyContent={
-        <Flex justify="center" p="4">
-          {error !== undefined ? 'Error loading nodes' : 'No nodes found'}
-        </Flex>
-      }
-      columns={defaultColumns}
-    />
+    <EntityInfoCard title="Nodes">
+      <Table
+        {...tableProps}
+        columnConfig={columns}
+        emptyState={
+          <Text>
+            {error !== undefined ? 'Error loading nodes' : 'No nodes found'}
+          </Text>
+        }
+      />
+    </EntityInfoCard>
   );
 };

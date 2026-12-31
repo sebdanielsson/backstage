@@ -15,9 +15,13 @@
  */
 import { renderInTestApp } from '@backstage/test-utils';
 import { Nodes } from './Nodes';
+import { useNodes } from './useNodes';
 import '@testing-library/jest-dom';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 jest.mock('@backstage/plugin-catalog-react', () => ({
+  ...jest.requireActual('@backstage/plugin-catalog-react'),
   useEntity: () => {
     return {
       entity: {
@@ -48,6 +52,7 @@ jest.mock('./useNodes', () => ({
             nodeInfo: {
               operatingSystem: 'linux',
               architecture: 'ARM',
+              kernelVersion: '6.1.0',
             },
           },
         },
@@ -102,5 +107,32 @@ describe('Nodes', () => {
     expect(getByText('❌')).toBeInTheDocument();
     expect(getByText('Not Ready')).toBeInTheDocument();
     expect(getByText('windows (x86)')).toBeInTheDocument();
+
+    // Details
+    await userEvent.click(getByText('some-node-name'));
+    expect(await screen.findByText('Node Info')).toBeInTheDocument();
+    expect(screen.getByText('Kernel Version')).toBeInTheDocument();
+    expect(screen.getByText('6.1.0')).toBeInTheDocument();
+
+    // The manifest only has the fields of the node
+    await userEvent.click(screen.getByLabelText('YAML'));
+    expect(screen.getByRole('presentation')).toHaveTextContent('metadata:');
+    expect(screen.getByRole('presentation')).not.toHaveTextContent('id:');
+  });
+
+  it('tells loading, empty and failed requests apart', async () => {
+    const mockHook = jest.mocked(useNodes);
+
+    mockHook.mockReturnValue({ loading: true });
+    const { rerender } = await renderInTestApp(<Nodes />);
+    expect(screen.queryByText('No nodes found')).not.toBeInTheDocument();
+
+    mockHook.mockReturnValue({ loading: false, value: {} as any });
+    rerender(<Nodes />);
+    expect(await screen.findByText('No nodes found')).toBeInTheDocument();
+
+    mockHook.mockReturnValue({ loading: false, error: new Error('failed') });
+    rerender(<Nodes />);
+    expect(await screen.findByText('Error loading nodes')).toBeInTheDocument();
   });
 });

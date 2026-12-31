@@ -55,7 +55,6 @@
   },
   "dependencies": {
     "@backstage/catalog-model": "workspace:^",
-    "@backstage/core-components": "workspace:^",
     "@backstage/core-plugin-api": "workspace:^",
     "@backstage/frontend-plugin-api": "workspace:^",
     "@backstage/plugin-catalog-react": "workspace:^",
@@ -63,6 +62,8 @@
     "@backstage/plugin-kubernetes-react": "workspace:^",
     "@backstage/plugin-permission-react": "workspace:^",
     "@backstage/ui": "workspace:^",
+    "@backstage/ui-devx": "workspace:^",
+    "lodash": "^4.17.21",
     "react-use": "^17.2.4"
   },
   "devDependencies": {
@@ -72,6 +73,8 @@
     "@testing-library/dom": "^10.0.0",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^16.0.0",
+    "@testing-library/user-event": "^14.0.0",
+    "@types/lodash": "^4.14.151",
     "@types/node": "^24.0.0",
     "@types/react": "^18.0.0",
     "kubernetes-models": "^4.1.0",

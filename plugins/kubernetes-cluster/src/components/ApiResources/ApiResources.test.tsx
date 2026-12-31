@@ -15,9 +15,13 @@
  */
 import { renderInTestApp } from '@backstage/test-utils';
 import { ApiResources } from './ApiResources';
+import { useApiResources } from './useApiResources';
 import '@testing-library/jest-dom';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 jest.mock('@backstage/plugin-catalog-react', () => ({
+  ...jest.requireActual('@backstage/plugin-catalog-react'),
   useEntity: () => {
     return {
       entity: {
@@ -59,5 +63,41 @@ describe('ApiResources', () => {
     // Row 1
     expect(getByText('some-apiVersion')).toBeInTheDocument();
     expect(getByText('some-group-version')).toBeInTheDocument();
+  });
+
+  it('can go to the last page', async () => {
+    jest.mocked(useApiResources).mockReturnValue({
+      loading: false,
+      value: {
+        groups: Array.from({ length: 12 }, (_, i) => ({ name: `group-${i}` })),
+      } as any,
+    });
+    await renderInTestApp(<ApiResources />);
+
+    await userEvent.click(screen.getByRole('button', { name: /last/i }));
+    expect(await screen.findByText('group-11')).toBeInTheDocument();
+    expect(screen.queryByText('group-0')).not.toBeInTheDocument();
+  });
+
+  it('tells loading, empty and failed requests apart', async () => {
+    const mockHook = jest.mocked(useApiResources);
+
+    mockHook.mockReturnValue({ loading: true });
+    const { rerender } = await renderInTestApp(<ApiResources />);
+    expect(
+      screen.queryByText('No API Resources found'),
+    ).not.toBeInTheDocument();
+
+    mockHook.mockReturnValue({ loading: false, value: {} as any });
+    rerender(<ApiResources />);
+    expect(
+      await screen.findByText('No API Resources found'),
+    ).toBeInTheDocument();
+
+    mockHook.mockReturnValue({ loading: false, error: new Error('failed') });
+    rerender(<ApiResources />);
+    expect(
+      await screen.findByText('Error loading API Resources'),
+    ).toBeInTheDocument();
   });
 });

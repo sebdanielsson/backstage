@@ -14,14 +14,13 @@
  * limitations under the License.
  */
 import { ApiResources } from '../ApiResources/ApiResources';
-import { Grid, GridItem, Text } from '@backstage/ui';
+import { Alert, Grid, GridItem } from '@backstage/ui';
 import { Nodes } from '../Nodes/Nodes';
 import { ClusterOverview } from '../ClusterOverview';
 import {
   KubernetesClusterErrorProvider,
   useKubernetesClusterError,
 } from '../KubernetesClusterErrorContext/KubernetesClusterErrorContext';
-import { WarningPanel } from '@backstage/core-components';
 import { kubernetesClustersReadPermission } from '@backstage/plugin-kubernetes-common';
 import { RequirePermission } from '@backstage/plugin-permission-react';
 import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
@@ -34,11 +33,13 @@ const ContentGrid = () => {
       <Grid columns="12" gap="4">
         {error && (
           <GridItem colSpan="12">
-            <WarningPanel title="Error loading Kubernetes Cluster Plugin">
-              <Text as="p" variant="body-large">
-                {error}
-              </Text>
-            </WarningPanel>
+            <Alert
+              role="alert"
+              status="warning"
+              icon
+              title="Error loading Kubernetes Cluster Plugin"
+              description={error}
+            />
           </GridItem>
         )}
         <GridItem colSpan="6">
@@ -62,9 +63,14 @@ export const KubernetesClusterContent = () => {
     <RequirePermission
       permission={kubernetesClustersReadPermission}
       errorPage={
-        <WarningPanel
+        <Alert
+          role="alert"
+          status="warning"
+          icon
           title={t('kubernetesClusterContentPage.permissionAlert.title')}
-          message={t('kubernetesClusterContentPage.permissionAlert.message')}
+          description={t(
+            'kubernetesClusterContentPage.permissionAlert.message',
+          )}
         />
       }
     >

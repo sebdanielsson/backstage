@@ -15,26 +15,32 @@
  */
 import { useApiResources } from './useApiResources';
 import { useCallback, useEffect } from 'react';
-import { useEntity } from '@backstage/plugin-catalog-react';
-import { Table, TableColumn } from '@backstage/core-components';
+import { EntityInfoCard, useEntity } from '@backstage/plugin-catalog-react';
 import type { IAPIGroup } from '@kubernetes-models/apimachinery/apis/meta/v1';
 import { useKubernetesClusterError } from '../KubernetesClusterErrorContext/KubernetesClusterErrorContext';
-import { Flex } from '@backstage/ui';
+import {
+  CellText,
+  Table,
+  Text,
+  useTable,
+  type ColumnConfig,
+} from '@backstage/ui';
 
-const defaultColumns: TableColumn<IAPIGroup>[] = [
+type ApiResourceRow = IAPIGroup & { id: string };
+
+const columns: ColumnConfig<ApiResourceRow>[] = [
   {
-    title: 'Name',
-    highlight: true,
-    render: (apiGroup: IAPIGroup) => {
-      return apiGroup.name;
-    },
+    id: 'name',
+    label: 'Name',
+    isRowHeader: true,
+    cell: apiGroup => <CellText title={apiGroup.name} />,
   },
   {
-    title: 'Preferred Version',
-    highlight: true,
-    render: (apiGroup: IAPIGroup) => {
-      return apiGroup.preferredVersion?.groupVersion;
-    },
+    id: 'preferredVersion',
+    label: 'Preferred Version',
+    cell: apiGroup => (
+      <CellText title={apiGroup.preferredVersion?.groupVersion ?? ''} />
+    ),
   },
 ];
 
@@ -52,20 +58,33 @@ export const ApiResources = () => {
     }
   }, [error, setErrorCallback]);
 
+  const { tableProps } = useTable({
+    mode: 'complete',
+    // The table shows its loading state only while there is no data
+    data:
+      !value && loading
+        ? undefined
+        : value?.groups?.map(group => ({ ...group, id: group.name })) ?? [],
+    paginationOptions: {
+      pageSize: 5,
+      pageSizeOptions: [5, 10, 20],
+      showFirstLastButtons: true,
+    },
+  });
+
   return (
-    <Table
-      title="API Resources"
-      options={{ paging: true, search: false, emptyRowsWhenPaging: false }}
-      isLoading={!value && loading}
-      data={value?.groups ?? []}
-      emptyContent={
-        <Flex justify="center" p="4">
-          {error !== undefined
-            ? 'Error loading API Resources'
-            : 'No API Resources found'}
-        </Flex>
-      }
-      columns={defaultColumns}
-    />
+    <EntityInfoCard title="API Resources">
+      <Table
+        {...tableProps}
+        columnConfig={columns}
+        emptyState={
+          <Text>
+            {error !== undefined
+              ? 'Error loading API Resources'
+              : 'No API Resources found'}
+          </Text>
+        }
+      />
+    </EntityInfoCard>
   );
 };
