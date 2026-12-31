@@ -13,15 +13,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Table, TableColumn, Progress } from '@backstage/core-components';
-import Alert from '@material-ui/lab/Alert';
 import useAsync from 'react-use/esm/useAsync';
 import {
   discoveryApiRef,
   fetchApiRef,
   useApi,
 } from '@backstage/core-plugin-api';
-import Button from '@material-ui/core/Button';
+import {
+  Alert,
+  Button,
+  Cell,
+  CellText,
+  Flex,
+  Table,
+  Text,
+  useTable,
+  type ColumnConfig,
+} from '@backstage/ui';
 
 export type Todo = {
   title: string;
@@ -31,7 +39,7 @@ export type Todo = {
 };
 
 type TodosTableProps = {
-  todos: Todo[];
+  todos?: Todo[];
   onEdit(todo: Todo): any;
 };
 
@@ -39,49 +47,82 @@ export const TodoList = ({ onEdit }: { onEdit(todo: Todo): any }) => {
   const discoveryApi = useApi(discoveryApiRef);
   const { fetch } = useApi(fetchApiRef);
 
-  const { value, loading, error } = useAsync(async (): Promise<Todo[]> => {
+  const { value, error } = useAsync(async (): Promise<Todo[]> => {
     const response = await fetch(
       `${await discoveryApi.getBaseUrl('todolist')}/todos`,
     );
     return response.json();
   }, []);
 
-  if (loading) {
-    return <Progress />;
-  } else if (error) {
-    return <Alert severity="error">{error.message}</Alert>;
+  if (error) {
+    return <Alert role="alert" status="danger" icon title={error.message} />;
   }
 
-  return <TodosTable todos={value || []} onEdit={onEdit} />;
+  return <TodosTable todos={value} onEdit={onEdit} />;
 };
 
 export function TodosTable({ todos, onEdit }: TodosTableProps) {
-  const columns: TableColumn<Todo>[] = [
-    { title: 'Title', field: 'title' },
-    { title: 'Author', field: 'author' },
+  const { tableProps } = useTable({
+    mode: 'complete',
+    data: todos,
+    paginationOptions: { type: 'none' },
+    sortFn: (data, { column, direction }) =>
+      [...data].sort((a, b) => {
+        const order =
+          column === 'timestamp'
+            ? a.timestamp - b.timestamp
+            : String(a[column as keyof Todo] ?? '').localeCompare(
+                String(b[column as keyof Todo] ?? ''),
+              );
+        return direction === 'descending' ? -order : order;
+      }),
+  });
+
+  const columns: ColumnConfig<Todo>[] = [
     {
-      title: 'Last edit',
-      field: 'timestamp',
-      render: e => new Date(e.timestamp).toLocaleString(),
+      id: 'title',
+      label: 'Title',
+      isSortable: true,
+      isRowHeader: true,
+      cell: todo => <CellText title={todo.title} />,
     },
     {
-      title: 'Action',
-      render: todo => {
-        return (
-          <Button variant="contained" onClick={() => onEdit(todo)}>
+      id: 'author',
+      label: 'Author',
+      isSortable: true,
+      cell: todo => <CellText title={todo.author ?? ''} />,
+    },
+    {
+      id: 'timestamp',
+      label: 'Last edit',
+      isSortable: true,
+      cell: todo => (
+        <CellText title={new Date(todo.timestamp).toLocaleString()} />
+      ),
+    },
+    {
+      id: 'action',
+      label: 'Action',
+      cell: todo => (
+        <Cell>
+          <Button variant="secondary" onPress={() => onEdit(todo)}>
             Edit
           </Button>
-        );
-      },
+        </Cell>
+      ),
     },
   ];
 
   return (
-    <Table
-      title="Todos"
-      options={{ search: false, paging: false }}
-      columns={columns}
-      data={todos}
-    />
+    <Flex direction="column" gap="2">
+      <Text as="h2" variant="title-small">
+        Todos
+      </Text>
+      <Table
+        {...tableProps}
+        columnConfig={columns}
+        emptyState={<Text>No todos yet</Text>}
+      />
+    </Flex>
   );
 }

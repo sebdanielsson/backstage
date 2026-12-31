@@ -38,43 +38,31 @@ import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
 /* highlight-add-end */
 
 function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
-  const title = useRef('');
+  const [title, setTitle] = useState('');
   /* highlight-add-next-line */
   const { loading: loadingPermission, allowed: canAddTodo } = usePermission({
     permission: todoListCreatePermission,
   });
 
   return (
-    <>
-      <Typography variant="body1">Add todo</Typography>
-      <Box
-        component="span"
-        alignItems="flex-end"
-        display="flex"
-        flexDirection="row"
-      >
-        <TextField
-          placeholder="Write something here..."
-          onChange={e => (title.current = e.target.value)}
-        />
-        {/* highlight-remove-start */}
-        <Button variant="contained" onClick={handleAdd}>
+    <Flex align="end" gap="2">
+      <TextField
+        label="Add todo"
+        placeholder="Write something here..."
+        value={title}
+        onChange={setTitle}
+      />
+      {/* highlight-remove-start */}
+      <Button onPress={() => onAdd(title)}>Add</Button>
+      {/* highlight-remove-end */}
+      {/* highlight-add-start */}
+      {!loadingPermission && (
+        <Button isDisabled={!canAddTodo} onPress={() => onAdd(title)}>
           Add
         </Button>
-        {/* highlight-remove-end */}
-        {/* highlight-add-start */}
-        {!loadingPermission && (
-          <Button
-            disabled={!canAddTodo}
-            variant="contained"
-            onClick={() => onAdd(title.current)}
-          >
-            Add
-          </Button>
-        )}
-        {/* highlight-add-end */}
-      </Box>
-    </>
+      )}
+      {/* highlight-add-end */}
+    </Flex>
   );
 }
 ```
@@ -115,63 +103,44 @@ import { todoListCreatePermission } from '@internal/plugin-todo-list-common';
 
 export const TodoListPage = () => {
   // ..
-  <Grid container spacing={3} direction="column">
-    {/* highlight-remove-start */}
-    <Grid item>
-      <AddTodo onAdd={handleAdd} />
-    </Grid>
-    {/* highlight-remove-end */}
+  <Flex direction="column" gap="6">
+    {/* highlight-remove-next-line */}
+    <AddTodo onAdd={handleAdd} />
     {/* highlight-add-start */}
     <RequirePermission permission={todoListCreatePermission} errorPage={<></>}>
-      <Grid item>
-        <AddTodo onAdd={handleAdd} />
-      </Grid>
+      <AddTodo onAdd={handleAdd} />
     </RequirePermission>
     {/* highlight-add-end */}
-    <Grid item>
-      <TodoList key={key} onEdit={setEdit} />
-    </Grid>
-  </Grid>;
+    <TodoList key={key} onEdit={setEdit} />
+  </Flex>;
 };
 
 function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
-  const title = useRef('');
+  const [title, setTitle] = useState('');
   /* highlight-remove-next-line */
   const { loading: loadingPermission, allowed: canAddTodo } = usePermission({
     permission: todoListCreatePermission,
   });
 
   return (
-    <>
-      <Typography variant="body1">Add todo</Typography>
-      <Box
-        component="span"
-        alignItems="flex-end"
-        display="flex"
-        flexDirection="row"
-      >
-        <TextField
-          placeholder="Write something here..."
-          onChange={e => (title.current = e.target.value)}
-        />
-        {/* highlight-remove-start */}
-        {!loadingPermission && (
-          <Button
-            disabled={!canAddTodo}
-            variant="contained"
-            onClick={() => onAdd(title.current)}
-          >
-            Add
-          </Button>
-        )}
-        {/* highlight-remove-end */}
-        {/* highlight-add-start */}
-        <Button variant="contained" onClick={() => onAdd(title.current)}>
+    <Flex align="end" gap="2">
+      <TextField
+        label="Add todo"
+        placeholder="Write something here..."
+        value={title}
+        onChange={setTitle}
+      />
+      {/* highlight-remove-start */}
+      {!loadingPermission && (
+        <Button isDisabled={!canAddTodo} onPress={() => onAdd(title)}>
           Add
         </Button>
-        {/* highlight-add-end */}
-      </Box>
-    </>
+      )}
+      {/* highlight-remove-end */}
+      {/* highlight-add-start */}
+      <Button onPress={() => onAdd(title)}>Add</Button>
+      {/* highlight-add-end */}
+    </Flex>
   );
 }
 ```

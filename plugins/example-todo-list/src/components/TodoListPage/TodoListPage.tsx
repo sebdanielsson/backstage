@@ -13,16 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useReducer, useRef, useState } from 'react';
-import Typography from '@material-ui/core/Typography';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
-import Button from '@material-ui/core/Button';
-import Dialog from '@material-ui/core/Dialog';
-import Box from '@material-ui/core/Box';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
+import { useReducer, useState } from 'react';
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  Flex,
+  TextField,
+} from '@backstage/ui';
 import {
   Header,
   Page,
@@ -112,14 +112,10 @@ export const TodoListPage = () => {
         <ContentHeader title="Todo List">
           <SupportButton>A description of your plugin goes here.</SupportButton>
         </ContentHeader>
-        <Grid container spacing={3} direction="column">
-          <Grid item>
-            <AddTodo onAdd={handleAdd} />
-          </Grid>
-          <Grid item>
-            <TodoList key={key} onEdit={setEdit} />
-          </Grid>
-        </Grid>
+        <Flex direction="column" gap="6">
+          <AddTodo onAdd={handleAdd} />
+          <TodoList key={key} onEdit={setEdit} />
+        </Flex>
       </Content>
       {!!editElement && (
         <EditModal
@@ -133,26 +129,18 @@ export const TodoListPage = () => {
 };
 
 function AddTodo({ onAdd }: { onAdd: (title: string) => any }) {
-  const title = useRef('');
+  const [title, setTitle] = useState('');
 
   return (
-    <>
-      <Typography variant="body1">Add todo</Typography>
-      <Box
-        component="span"
-        alignItems="flex-end"
-        display="flex"
-        flexDirection="row"
-      >
-        <TextField
-          placeholder="Write something here..."
-          onChange={e => (title.current = e.target.value)}
-        />
-        <Button variant="contained" onClick={() => onAdd(title.current)}>
-          Add
-        </Button>
-      </Box>
-    </>
+    <Flex align="end" gap="2">
+      <TextField
+        label="Add todo"
+        placeholder="Write something here..."
+        value={title}
+        onChange={setTitle}
+      />
+      <Button onPress={() => onAdd(title)}>Add</Button>
+    </Flex>
   );
 }
 
@@ -161,34 +149,29 @@ function EditModal({
   onCancel,
   onSubmit,
 }: {
-  todo?: Todo;
+  todo: Todo;
   onSubmit(t: Todo): any;
   onCancel(): any;
 }) {
-  const title = useRef('');
+  const [title, setTitle] = useState(todo.title);
+
   return (
-    <Dialog open>
-      <DialogTitle id="form-dialog-title">Edit item</DialogTitle>
-      <DialogContent>
+    <Dialog isOpen onOpenChange={onCancel}>
+      <DialogHeader>Edit item</DialogHeader>
+      <DialogBody>
         <TextField
+          aria-label="Title"
           placeholder="Write something here..."
-          defaultValue={todo?.title || ''}
-          onChange={e => (title.current = e.target.value)}
-          margin="dense"
-          fullWidth
+          value={title}
+          onChange={setTitle}
         />
-      </DialogContent>
-      <DialogActions>
-        <Button color="primary" onClick={onCancel}>
+      </DialogBody>
+      <DialogFooter>
+        <Button variant="secondary" onPress={onCancel}>
           Cancel
         </Button>
-        <Button
-          onClick={() => onSubmit({ ...todo!, title: title.current })}
-          color="primary"
-        >
-          Save
-        </Button>
-      </DialogActions>
+        <Button onPress={() => onSubmit({ ...todo, title })}>Save</Button>
+      </DialogFooter>
     </Dialog>
   );
 }
