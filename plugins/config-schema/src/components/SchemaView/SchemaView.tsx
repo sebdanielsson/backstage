@@ -15,20 +15,12 @@
  */
 
 import { JsonValue } from '@backstage/types';
-import Box from '@material-ui/core/Box';
-import Chip from '@material-ui/core/Chip';
-import { Separator } from '@backstage/ui';
-import Paper from '@material-ui/core/Paper';
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableRow from '@material-ui/core/TableRow';
-import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
+import { Badge, Box, Flex, Separator, Text } from '@backstage/ui';
 import { Schema } from 'jsonschema';
 import { useEffect, useRef } from 'react';
 import { useScrollTargets } from '../ScrollTargetsContext/ScrollTargetsContext';
 import { SchemaViewProps } from './types';
+import styles from './SchemaView.module.css';
 
 export function SchemaView(props: SchemaViewProps) {
   const { schema } = props;
@@ -77,15 +69,17 @@ function ArrayView({ path, depth, schema }: SchemaViewProps) {
 
   return (
     <>
-      <Box marginBottom={4}>
+      <Box mb="8">
         {schema.description && (
-          <Box marginBottom={4}>
-            <Typography variant="body1">{schema.description}</Typography>
+          <Box mb="8">
+            <Text as="p" variant="body-large">
+              {schema.description}
+            </Text>
           </Box>
         )}
         <MetadataView schema={schema} />
       </Box>
-      <Typography variant="overline">Items</Typography>
+      <SectionLabel>Items</SectionLabel>
       <ChildView
         lastChild
         path={itemPath}
@@ -94,7 +88,7 @@ function ArrayView({ path, depth, schema }: SchemaViewProps) {
       />
       {schema.additionalItems && schema.additionalItems !== true && (
         <>
-          <Typography variant="overline">Additional Items</Typography>
+          <SectionLabel>Additional Items</SectionLabel>
           <ChildView
             path={itemPath}
             depth={itemDepth}
@@ -124,10 +118,12 @@ function ObjectView({ path, depth, schema }: SchemaViewProps) {
   return (
     <>
       {depth > 0 && (
-        <Box marginBottom={4}>
+        <Box mb="8">
           {schema.description && (
-            <Box marginBottom={4}>
-              <Typography variant="body1">{schema.description}</Typography>
+            <Box mb="8">
+              <Text as="p" variant="body-large">
+                {schema.description}
+              </Text>
             </Box>
           )}
           <MetadataView schema={schema} />
@@ -135,7 +131,7 @@ function ObjectView({ path, depth, schema }: SchemaViewProps) {
       )}
       {properties.length > 0 && (
         <>
-          {depth > 0 && <Typography variant="overline">Properties</Typography>}
+          {depth > 0 && <SectionLabel>Properties</SectionLabel>}
           {properties.map(([name, propSchema], index) => (
             <ChildView
               key={name}
@@ -150,13 +146,11 @@ function ObjectView({ path, depth, schema }: SchemaViewProps) {
       )}
       {patternProperties.length > 0 && (
         <>
-          {depth > 0 && (
-            <Typography variant="overline">Pattern Properties</Typography>
-          )}
+          {depth > 0 && <SectionLabel>Pattern Properties</SectionLabel>}
           {patternProperties.map(([name, propSchema], index) => (
             <ChildView
               key={name}
-              path={path ? `${path}.<${name}>` : name}
+              path={path ? `${path}.<${name}>` : `<${name}>`}
               depth={depth + 1}
               schema={propSchema}
               lastChild={index === patternProperties.length - 1}
@@ -167,7 +161,7 @@ function ObjectView({ path, depth, schema }: SchemaViewProps) {
       )}
       {schema.additionalProperties && schema.additionalProperties !== true && (
         <>
-          <Typography variant="overline">Additional Properties</Typography>
+          <SectionLabel>Additional Properties</SectionLabel>
           <ChildView
             path={`${path}.*`}
             depth={depth + 1}
@@ -180,35 +174,26 @@ function ObjectView({ path, depth, schema }: SchemaViewProps) {
   );
 }
 
-interface MetadataViewRowProps {
-  label: string;
-  text?: string;
-  data?: JsonValue;
-}
-
-function titleVariant(depth: number) {
+function titleProps(depth: number) {
   if (depth <= 1) {
-    return 'h2';
+    return { as: 'h2', variant: 'title-medium' } as const;
   } else if (depth === 2) {
-    return 'h3';
+    return { as: 'h3', variant: 'title-small' } as const;
   } else if (depth === 3) {
-    return 'h4';
+    return { as: 'h4', variant: 'title-x-small' } as const;
   } else if (depth === 4) {
-    return 'h5';
+    return { as: 'h5', variant: 'body-large' } as const;
   }
-  return 'h6';
+  return { as: 'h6', variant: 'body-large' } as const;
 }
 
-const useChildViewStyles = makeStyles(theme => ({
-  title: {
-    marginBottom: 0,
-  },
-  chip: {
-    marginLeft: theme.spacing(1),
-    marginRight: 0,
-    marginBottom: 0,
-  },
-}));
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <Text as="p" variant="body-small" className={styles.sectionLabel}>
+      {children}
+    </Text>
+  );
+}
 
 function ChildView({
   path,
@@ -223,8 +208,7 @@ function ChildView({
   required?: boolean;
   lastChild?: boolean;
 }) {
-  const classes = useChildViewStyles();
-  const titleRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const scroll = useScrollTargets();
 
   useEffect(() => {
@@ -233,51 +217,26 @@ function ChildView({
     });
   }, [scroll, path]);
 
-  const chips = new Array<JSX.Element>();
-  const chipProps = { size: 'small' as const, classes: { root: classes.chip } };
-
-  if (required) {
-    chips.push(
-      <Chip label="required" color="default" key="required" {...chipProps} />,
-    );
-  }
-
   const visibility = (schema as { visibility?: string })?.visibility;
-  if (visibility === 'frontend') {
-    chips.push(
-      <Chip label="frontend" color="primary" key="visibility" {...chipProps} />,
-    );
-  } else if (visibility === 'secret') {
-    chips.push(
-      <Chip label="secret" color="secondary" key="visibility" {...chipProps} />,
-    );
-  }
 
   return (
-    <Box paddingBottom={lastChild ? 4 : 8} display="flex" flexDirection="row">
+    <Flex gap="0" pb={lastChild ? '8' : '10'}>
       <Separator orientation="vertical" />
-      <Box paddingLeft={2} flex={1}>
-        <Box
-          display="flex"
-          flexDirection="row"
-          marginBottom={2}
-          alignItems="center"
-        >
-          <Typography
-            ref={titleRef}
-            variant={titleVariant(depth)}
-            classes={{ root: classes.title }}
-          >
+      <Box pl="4" className={styles.child}>
+        <Flex align="center" gap="2" mb="4">
+          <Text ref={titleRef} weight="bold" {...titleProps(depth)}>
             {path}
-          </Typography>
-          {chips.length > 0 && <Box marginLeft={1} />}
-          {chips}
-        </Box>
-        {schema && (
-          <SchemaView path={path} depth={depth} schema={schema as Schema} />
-        )}
+          </Text>
+          {required && <Badge size="small">required</Badge>}
+          {(visibility === 'frontend' || visibility === 'secret') && (
+            <Badge size="small" className={styles[visibility]}>
+              {visibility}
+            </Badge>
+          )}
+        </Flex>
+        {schema && <SchemaView path={path} depth={depth} schema={schema} />}
       </Box>
-    </Box>
+    </Flex>
   );
 }
 
@@ -294,7 +253,7 @@ function MatchView({
 }) {
   return (
     <>
-      <Typography variant="overline">{label}</Typography>
+      <SectionLabel>{label}</SectionLabel>
       {schema.map((optionSchema, index) => (
         <ChildView
           key={index}
@@ -312,8 +271,10 @@ function ScalarView({ schema }: SchemaViewProps) {
   return (
     <>
       {schema.description && (
-        <Box marginBottom={4}>
-          <Typography variant="body1">{schema.description}</Typography>
+        <Box mb="8">
+          <Text as="p" variant="body-large">
+            {schema.description}
+          </Text>
         </Box>
       )}
       <MetadataView schema={schema} />
@@ -332,74 +293,64 @@ function MetadataViewRow({ label, text, data }: MetadataViewRowProps) {
     return null;
   }
   return (
-    <TableRow>
-      <TableCell style={{ width: 160 }}>
-        <Typography variant="body1" noWrap style={{ fontWeight: 900 }}>
-          {label}
-        </Typography>
-      </TableCell>
-      <TableCell>
-        <Typography variant="body1">
-          {data ? JSON.stringify(data) : text}
-        </Typography>
-      </TableCell>
-    </TableRow>
+    <tr>
+      <th scope="row">{label}</th>
+      <td>{data === undefined ? text : JSON.stringify(data)}</td>
+    </tr>
   );
 }
 
 function MetadataView({ schema }: { schema: Schema }) {
   return (
-    <Paper variant="outlined" square style={{ width: '100%' }}>
-      <Table size="small">
-        <TableBody>
-          <MetadataViewRow label="Type" data={schema.type} />
-          <MetadataViewRow label="Allowed values" data={schema.enum} />
-          {schema.additionalProperties === true && (
-            <MetadataViewRow label="Additional Properties" text="true" />
-          )}
-          {schema.additionalItems === true && (
-            <MetadataViewRow label="Additional Items" text="true" />
-          )}
-          <MetadataViewRow label="Format" text={schema.format} />
-          <MetadataViewRow
-            label="Pattern"
-            text={schema.pattern && String(schema.pattern)}
-          />
-          <MetadataViewRow label="Minimum" data={schema.minimum} />
-          <MetadataViewRow label="Maximum" data={schema.maximum} />
-          <MetadataViewRow
-            label="Exclusive minimum"
-            data={schema.exclusiveMinimum}
-          />
-          <MetadataViewRow
-            label="Exclusive maximum"
-            data={schema.exclusiveMaximum}
-          />
-          <MetadataViewRow label="Multiple of" data={schema.multipleOf} />
-          <MetadataViewRow
-            label="Maximum number of items"
-            data={schema.maxItems}
-          />
-          <MetadataViewRow
-            label="Minimum number of items"
-            data={schema.minItems}
-          />
-          <MetadataViewRow
-            label="Maximum number of properties"
-            data={schema.maxProperties}
-          />
-          <MetadataViewRow
-            label="Minimum number of properties"
-            data={schema.minProperties}
-          />
-          <MetadataViewRow label="Maximum Length" data={schema.maxLength} />
-          <MetadataViewRow label="Minimum Length" data={schema.minLength} />
-          <MetadataViewRow
-            label="Items must be unique"
-            data={schema.uniqueItems}
-          />
-        </TableBody>
-      </Table>
-    </Paper>
+    <table className={styles.metadata}>
+      <tbody>
+        <MetadataViewRow label="Type" data={schema.type} />
+        <MetadataViewRow label="Allowed values" data={schema.enum} />
+        {schema.additionalProperties === true && (
+          <MetadataViewRow label="Additional Properties" text="true" />
+        )}
+        {schema.additionalItems === true && (
+          <MetadataViewRow label="Additional Items" text="true" />
+        )}
+        <MetadataViewRow label="Format" text={schema.format} />
+        <MetadataViewRow
+          label="Pattern"
+          text={schema.pattern && String(schema.pattern)}
+        />
+        <MetadataViewRow label="Minimum" data={schema.minimum} />
+        <MetadataViewRow label="Maximum" data={schema.maximum} />
+        <MetadataViewRow
+          label="Exclusive minimum"
+          data={schema.exclusiveMinimum}
+        />
+        <MetadataViewRow
+          label="Exclusive maximum"
+          data={schema.exclusiveMaximum}
+        />
+        <MetadataViewRow label="Multiple of" data={schema.multipleOf} />
+        <MetadataViewRow
+          label="Maximum number of items"
+          data={schema.maxItems}
+        />
+        <MetadataViewRow
+          label="Minimum number of items"
+          data={schema.minItems}
+        />
+        <MetadataViewRow
+          label="Maximum number of properties"
+          data={schema.maxProperties}
+        />
+        <MetadataViewRow
+          label="Minimum number of properties"
+          data={schema.minProperties}
+        />
+        <MetadataViewRow label="Maximum Length" data={schema.maxLength} />
+        <MetadataViewRow label="Minimum Length" data={schema.minLength} />
+        <MetadataViewRow
+          label="Items must be unique"
+          data={schema.uniqueItems}
+        />
+      </tbody>
+    </table>
   );
 }

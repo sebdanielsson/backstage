@@ -17,7 +17,7 @@ import { useMemo } from 'react';
 import useObservable from 'react-use/esm/useObservable';
 import { configSchemaApiRef } from '../../api';
 import { SchemaViewer } from '../SchemaViewer';
-import Typography from '@material-ui/core/Typography';
+import { Text } from '@backstage/ui';
 
 import { Header, Page, Content, Progress } from '@backstage/core-components';
 import { useApi } from '@backstage/core-plugin-api';
@@ -34,7 +34,9 @@ export const ConfigSchemaPage = () => {
       content = <SchemaViewer schema={schemaResult.schema} />;
     } else {
       content = (
-        <Typography variant="h4">No configuration schema available</Typography>
+        <Text as="p" variant="title-small">
+          No configuration schema available
+        </Text>
       );
     }
   } else {

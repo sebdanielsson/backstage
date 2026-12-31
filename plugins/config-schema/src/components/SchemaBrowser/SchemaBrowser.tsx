@@ -14,185 +14,162 @@
  * limitations under the License.
  */
 
-import { alpha } from '@material-ui/core/styles';
-import { createStyles, withStyles } from '@material-ui/core/styles';
-import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import TreeItem, { TreeItemProps } from '@material-ui/lab/TreeItem';
-import TreeView from '@material-ui/lab/TreeView';
+import { RiArrowDownSLine, RiArrowRightSLine } from '@remixicon/react';
 import { Schema } from 'jsonschema';
-import { ReactNode, useMemo, useRef } from 'react';
+import { useMemo, useState } from 'react';
+import {
+  Button,
+  Key,
+  Tree,
+  TreeItem,
+  TreeItemContent,
+} from 'react-aria-components';
 import { useScrollTargets } from '../ScrollTargetsContext';
+import styles from './SchemaBrowser.module.css';
 
-const StyledTreeItem = withStyles(theme =>
-  createStyles({
-    label: {
-      userSelect: 'none',
-    },
-    group: {
-      marginLeft: 7,
-      paddingLeft: theme.spacing(1),
-      borderLeft: `1px solid ${alpha(theme.palette.text.primary, 0.15)}`,
-    },
-  }),
-)((props: TreeItemProps) => <TreeItem {...props} />);
+interface SchemaNode {
+  path: string;
+  label: string;
+  children: SchemaNode[];
+}
 
-export function createSchemaBrowserItems(
-  expanded: string[],
-  schema: Schema,
-  path: string = '',
-  depth: number = 0,
-): ReactNode {
-  let matchArr;
-  if (schema.anyOf) {
-    matchArr = schema.anyOf;
-  } else if (schema.oneOf) {
-    matchArr = schema.oneOf;
-  } else if (schema.allOf) {
-    matchArr = schema.allOf;
-  }
-  if (matchArr) {
-    return matchArr.map((childSchema, index) => {
-      const childPath = `${path}/${index + 1}`;
-      if (depth > 0) expanded.push(childPath);
-      return (
-        <StyledTreeItem
-          key={childPath}
-          nodeId={childPath}
-          label={`<Option ${index + 1}>`}
-        >
-          {createSchemaBrowserItems(
-            expanded,
-            childSchema,
-            childPath,
-            depth + 1,
-          )}
-        </StyledTreeItem>
-      );
-    });
+function createSchemaNodes(schema: Schema, path: string = ''): SchemaNode[] {
+  const createNode = (
+    childPath: string,
+    label: string,
+    childSchema?: Schema,
+  ): SchemaNode => ({
+    path: childPath,
+    label,
+    children: childSchema ? createSchemaNodes(childSchema, childPath) : [],
+  });
+
+  const options = schema.anyOf ?? schema.oneOf ?? schema.allOf;
+  if (options) {
+    return options.map((option, index) =>
+      createNode(`${path}/${index + 1}`, `<Option ${index + 1}>`, option),
+    );
   }
 
   switch (schema.type) {
-    case 'array': {
-      const childPath = `${path}[]`;
-      if (depth > 0) expanded.push(childPath);
-      return (
-        <StyledTreeItem nodeId={childPath} label="[]">
-          {schema.items &&
-            createSchemaBrowserItems(
-              expanded,
-              schema.items as Schema,
-              childPath,
-              depth + 1,
-            )}
-        </StyledTreeItem>
-      );
-    }
+    case 'array':
+      return [
+        createNode(`${path}[]`, '[]', schema.items as Schema | undefined),
+      ];
     case 'object':
     case undefined: {
-      const children = [];
-
-      if (schema.properties) {
-        children.push(
-          ...Object.entries(schema.properties).map(([name, childSchema]) => {
-            const childPath = path ? `${path}.${name}` : name;
-            if (depth > 0) expanded.push(childPath);
-            return (
-              <StyledTreeItem key={childPath} nodeId={childPath} label={name}>
-                {createSchemaBrowserItems(
-                  expanded,
-                  childSchema,
-                  childPath,
-                  depth + 1,
-                )}
-              </StyledTreeItem>
-            );
-          }),
-        );
-      }
-
-      if (schema.patternProperties) {
-        children.push(
-          ...Object.entries(schema.patternProperties).map(
-            ([name, childSchema]) => {
-              const childPath = `${path}.<${name}>`;
-              if (depth > 0) expanded.push(childPath);
-              return (
-                <StyledTreeItem
-                  key={childPath}
-                  nodeId={childPath}
-                  label={`<${name}>`}
-                >
-                  {createSchemaBrowserItems(
-                    expanded,
-                    childSchema,
-                    childPath,
-                    depth + 1,
-                  )}
-                </StyledTreeItem>
-              );
-            },
-          ),
-        );
-      }
-
+      const nodes = [
+        ...Object.entries(schema.properties ?? {}).map(([name, childSchema]) =>
+          createNode(path ? `${path}.${name}` : name, name, childSchema),
+        ),
+        ...Object.entries(schema.patternProperties ?? {}).map(
+          ([name, childSchema]) =>
+            createNode(
+              path ? `${path}.<${name}>` : `<${name}>`,
+              `<${name}>`,
+              childSchema,
+            ),
+        ),
+      ];
       if (schema.additionalProperties && schema.additionalProperties !== true) {
-        const childPath = `${path}.*`;
-        if (depth > 0) expanded.push(childPath);
-        children.push(
-          <StyledTreeItem key={childPath} nodeId={childPath} label="*">
-            {createSchemaBrowserItems(
-              expanded,
-              schema.additionalProperties,
-              childPath,
-              depth + 1,
-            )}
-          </StyledTreeItem>,
-        );
+        nodes.push(createNode(`${path}.*`, '*', schema.additionalProperties));
       }
-
-      return <>{children}</>;
+      return nodes;
     }
-
     default:
-      return null;
+      return [];
   }
+}
+
+// Only the top level starts out collapsed, so that opening a section shows all of it
+function getNestedPaths(nodes: SchemaNode[]): string[] {
+  return nodes.flatMap(node =>
+    node.children.flatMap(child => [child.path, ...getNestedPaths([child])]),
+  );
 }
 
 export function SchemaBrowser({ schema }: { schema: Schema }) {
   const scroll = useScrollTargets();
-  const expandedRef = useRef<string[]>([]);
-  const data = useMemo(() => {
-    const expanded = new Array<string>();
-
-    const items = createSchemaBrowserItems(expanded, schema);
-
-    return { items, expanded };
-  }, [schema]);
+  const nodes = useMemo(() => createSchemaNodes(schema), [schema]);
+  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(
+    () => new Set(getNestedPaths(nodes)),
+  );
+  const [currentPath, setCurrentPath] = useState<string>();
 
   if (!scroll) {
     throw new Error('No scroll handler available');
   }
 
-  const handleToggle = (_event: unknown, expanded: string[]) => {
-    expandedRef.current = expanded;
-  };
+  const handleAction = ({ path, children }: SchemaNode) => {
+    setCurrentPath(path);
 
-  const handleSelect = (_event: unknown, nodeId: string) => {
-    if (expandedRef.current.includes(nodeId)) {
-      scroll.scrollTo(nodeId);
+    // The tree toggles the section itself, after this handler has run
+    const isCollapsing = children.length > 0 && expandedKeys.has(path);
+    if (!isCollapsing) {
+      scroll.scrollTo(path);
     }
   };
 
-  return (
-    <TreeView
-      defaultExpanded={data.expanded}
-      defaultCollapseIcon={<ExpandMoreIcon />}
-      defaultExpandIcon={<ChevronRightIcon />}
-      onNodeToggle={handleToggle}
-      onNodeSelect={handleSelect}
+  const renderNode = (node: SchemaNode) => (
+    <TreeItem
+      key={node.path}
+      id={node.path}
+      textValue={node.label}
+      className={styles.item}
+      render={props => (
+        <div
+          {...props}
+          role="row"
+          tabIndex={props.tabIndex}
+          onKeyDown={event => {
+            // Space goes to the section without opening or closing it
+            if (event.key === ' ' && event.target === event.currentTarget) {
+              event.preventDefault();
+              setCurrentPath(node.path);
+              scroll.scrollTo(node.path);
+            } else {
+              props.onKeyDown?.(event);
+            }
+          }}
+          aria-current={node.path === currentPath ? 'true' : undefined}
+        />
+      )}
+      onAction={() => handleAction(node)}
     >
-      {data.items}
-    </TreeView>
+      <TreeItemContent>
+        {({ hasChildItems, isExpanded }) => (
+          <>
+            {hasChildItems ? (
+              <Button
+                slot="chevron"
+                className={styles.chevron}
+                onPress={() => handleAction(node)}
+              >
+                {isExpanded ? (
+                  <RiArrowDownSLine size={16} />
+                ) : (
+                  <RiArrowRightSLine size={16} />
+                )}
+              </Button>
+            ) : (
+              <span className={styles.chevron} />
+            )}
+            {node.label}
+          </>
+        )}
+      </TreeItemContent>
+      {node.children.map(renderNode)}
+    </TreeItem>
+  );
+
+  return (
+    <Tree
+      aria-label="Configuration schema"
+      className={styles.tree}
+      expandedKeys={expandedKeys}
+      onExpandedChange={setExpandedKeys}
+    >
+      {nodes.map(renderNode)}
+    </Tree>
   );
 }

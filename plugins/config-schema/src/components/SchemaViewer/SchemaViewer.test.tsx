@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Schema } from 'jsonschema';
 import { SchemaViewer } from './SchemaViewer';
 
@@ -131,5 +132,80 @@ describe('SchemaViewer', () => {
     expect(screen.getByText('Impossible 1')).toBeInTheDocument();
     expect(screen.getByText('b/2[]/3.deep/2')).toBeInTheDocument();
     expect(screen.getByText('Impossible 2')).toBeInTheDocument();
+  });
+
+  it('should browse the schema and scroll to the opened section', async () => {
+    const scrollIntoView = jest.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    render(
+      <SchemaViewer
+        schema={{
+          type: 'object',
+          properties: {
+            app: {
+              type: 'object',
+              properties: {
+                links: {
+                  type: 'array',
+                  items: { type: 'object', properties: { url: {} } },
+                },
+              },
+            },
+            title: { type: 'string', minLength: 0 },
+          },
+          patternProperties: { 'x-.*': { type: 'string' } },
+        }}
+      />,
+    );
+
+    const tree = within(screen.getByRole('treegrid'));
+    const labels = () => tree.getAllByRole('row').map(row => row.textContent);
+    expect(labels()).toEqual(['app', 'title', '<x-.*>']);
+
+    // Opening a section shows everything in it and scrolls to it
+    await userEvent.click(tree.getByText('app'));
+    expect(labels()).toEqual(['app', 'links', '[]', 'url', 'title', '<x-.*>']);
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toHaveTextContent(/^app$/);
+
+    await userEvent.click(tree.getByText('url'));
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+    expect(scrollIntoView.mock.contexts[1]).toHaveTextContent(
+      'app.links[].url',
+    );
+
+    expect(tree.getByRole('row', { current: true })).toHaveTextContent('url');
+
+    // Closing it doesn't scroll
+    await userEvent.click(tree.getByText('app'));
+    expect(labels()).toEqual(['app', 'title', '<x-.*>']);
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+
+    await userEvent.keyboard('{ArrowRight}');
+    expect(labels()).toEqual(['app', 'links', '[]', 'url', 'title', '<x-.*>']);
+
+    // The arrow does the same as the rest of the row
+    await userEvent.click(tree.getByRole('button', { name: /Collapse.*app/ }));
+    await userEvent.click(tree.getByRole('button', { name: /Expand.*app/ }));
+    expect(labels()).toEqual(['app', 'links', '[]', 'url', 'title', '<x-.*>']);
+    expect(scrollIntoView).toHaveBeenCalledTimes(3);
+    expect(tree.getByRole('row', { current: true })).toHaveTextContent('app');
+
+    await userEvent.click(tree.getByText('url'));
+    await userEvent.keyboard('{Home}');
+    scrollIntoView.mockClear();
+    await userEvent.keyboard(' ');
+    expect(labels()).toEqual(['app', 'links', '[]', 'url', 'title', '<x-.*>']);
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toHaveTextContent(/^app$/);
+
+    await userEvent.click(tree.getByText('<x-.*>'));
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+    expect(scrollIntoView.mock.contexts[1]).toHaveTextContent('<x-.*>');
+
+    expect(
+      screen.getByRole('row', { name: 'Minimum Length 0' }),
+    ).toBeInTheDocument();
   });
 });

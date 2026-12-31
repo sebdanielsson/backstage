@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-import Box from '@material-ui/core/Box';
-import Paper from '@material-ui/core/Paper';
+import { Box } from '@backstage/ui';
 import { Schema } from 'jsonschema';
 import { SchemaView } from '../SchemaView';
 import { SchemaBrowser } from '../SchemaBrowser';
 import { ScrollTargetsProvider } from '../ScrollTargetsContext/ScrollTargetsContext';
+import styles from './SchemaViewer.module.css';
 
 export interface SchemaViewerProps {
   schema: Schema;
@@ -27,27 +27,17 @@ export interface SchemaViewerProps {
 
 export const SchemaViewer = ({ schema }: SchemaViewerProps) => {
   return (
-    <Box flex="1" position="relative">
-      <Box
-        clone
-        position="absolute"
-        display="flex"
-        flexDirection="row"
-        flexWrap="nowrap"
-        maxHeight="100%"
-      >
-        <Paper elevation={3}>
-          <ScrollTargetsProvider>
-            <Box padding={1} overflow="auto" width={300}>
-              <SchemaBrowser schema={schema} />
-            </Box>
-
-            <Box flex="1" overflow="auto">
-              <SchemaView schema={schema} path="" depth={0} />
-            </Box>
-          </ScrollTargetsProvider>
-        </Paper>
+    <div className={styles.root}>
+      <Box bg="neutral" className={styles.panel}>
+        <ScrollTargetsProvider>
+          <div className={styles.browser}>
+            <SchemaBrowser schema={schema} />
+          </div>
+          <div className={styles.view}>
+            <SchemaView schema={schema} path="" depth={0} />
+          </div>
+        </ScrollTargetsProvider>
       </Box>
-    </Box>
+    </div>
   );
 };
