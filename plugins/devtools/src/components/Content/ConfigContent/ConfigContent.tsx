@@ -14,11 +14,12 @@
  * limitations under the License.
  */
 
-import { Progress, WarningPanel } from '@backstage/core-components';
-import { appThemeApiRef, useApi } from '@backstage/core-plugin-api';
+import {
+  CodeSnippet,
+  Progress,
+  WarningPanel,
+} from '@backstage/core-components';
 import { Alert, Box, Text } from '@backstage/ui';
-import useObservable from 'react-use/esm/useObservable';
-import ReactJson from 'react-json-view';
 import { useConfig } from '../../../hooks';
 import { ConfigError } from '@backstage/plugin-devtools-common';
 
@@ -42,15 +43,6 @@ export const WarningContent = ({ error }: { error: ConfigError }) => {
 
 /** @public */
 export const ConfigContent = () => {
-  const appThemeApi = useApi(appThemeApiRef);
-  const activeThemeId = useObservable(
-    appThemeApi.activeThemeId$(),
-    appThemeApi.getActiveThemeId(),
-  );
-  const activeTheme = appThemeApi
-    .getInstalledThemes()
-    .find(t => t.id === activeThemeId);
-  const isDark = activeTheme?.variant === 'dark';
   const { configInfo, loading, error } = useConfig();
 
   if (loading) {
@@ -73,11 +65,9 @@ export const ConfigContent = () => {
         </Box>
       )}
       <Box bg="neutral" p="4">
-        <ReactJson
-          src={configInfo.config as object}
-          name="config"
-          enableClipboard={false}
-          theme={isDark ? 'chalk' : 'rjv-default'}
+        <CodeSnippet
+          text={JSON.stringify(configInfo.config ?? {}, undefined, 2)}
+          language="json"
         />
       </Box>
     </Box>
