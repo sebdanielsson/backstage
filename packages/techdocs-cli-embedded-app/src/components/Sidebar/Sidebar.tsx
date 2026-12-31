@@ -13,8 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { makeStyles } from '@material-ui/core/styles';
-import LibraryBooks from '@material-ui/icons/LibraryBooks';
+import { RiArticleLine } from '@remixicon/react';
 import LogoFull from './LogoFull';
 import LogoIcon from './LogoIcon';
 
@@ -29,31 +28,29 @@ import {
 } from '@backstage/core-components';
 import { NavContentBlueprint } from '@backstage/plugin-app-react';
 
-const useSidebarLogoStyles = makeStyles({
-  root: {
-    width: sidebarConfig.drawerWidthClosed,
-    height: 3 * sidebarConfig.logoHeight,
-    display: 'flex',
-    flexFlow: 'row nowrap',
-    alignItems: 'center',
-    marginBottom: -14,
-  },
-  link: {
-    width: sidebarConfig.drawerWidthClosed,
-    marginLeft: 24,
-  },
-});
+const rootStyle = {
+  width: sidebarConfig.drawerWidthClosed,
+  height: 3 * sidebarConfig.logoHeight,
+  display: 'flex',
+  flexFlow: 'row nowrap',
+  alignItems: 'center',
+  marginBottom: -14,
+};
+
+const linkStyle = {
+  width: sidebarConfig.drawerWidthClosed,
+  marginLeft: 24,
+};
 
 const SidebarLogo = () => {
-  const classes = useSidebarLogoStyles();
   const { isOpen } = useSidebarOpenState();
 
   return (
-    <div className={classes.root}>
+    <div style={rootStyle}>
       <Link
         to="/docs/default/component/local/"
         underline="none"
-        className={classes.link}
+        style={linkStyle}
       >
         {isOpen ? <LogoFull /> : <LogoIcon />}
       </Link>
@@ -68,7 +65,7 @@ export const SidebarNav = (): React.ReactElement => (
       <SidebarDivider />
       {/* Global nav, not org-specific */}
       <SidebarItem
-        icon={LibraryBooks}
+        icon={() => <RiArticleLine />}
         to="/docs/default/component/local"
         text="Docs Preview"
       />

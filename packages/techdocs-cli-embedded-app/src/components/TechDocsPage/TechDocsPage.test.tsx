@@ -1,0 +1,47 @@
+/*
+ * Copyright 2027 The Backstage Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { appThemeApiRef } from '@backstage/frontend-plugin-api';
+import { renderInTestApp, TestApiProvider } from '@backstage/test-utils';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { TechDocsThemeToggle } from './TechDocsPage';
+
+describe('TechDocsThemeToggle', () => {
+  it('should toggle between the light and dark themes', async () => {
+    const setActiveThemeId = jest.fn();
+    const appThemeApi = {
+      getInstalledThemes: jest.fn(),
+      activeThemeId$: jest.fn(),
+      getActiveThemeId: () => 'light',
+      setActiveThemeId,
+    };
+
+    await renderInTestApp(
+      <TestApiProvider apis={[[appThemeApiRef, appThemeApi]]}>
+        <TechDocsThemeToggle />
+      </TestApiProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dark theme' }));
+    expect(setActiveThemeId).toHaveBeenLastCalledWith('dark');
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Light theme' }),
+    );
+    expect(setActiveThemeId).toHaveBeenLastCalledWith('light');
+  });
+});

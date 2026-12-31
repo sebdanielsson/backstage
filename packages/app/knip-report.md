@@ -27,16 +27,16 @@
 | @backstage/plugin-org                            | package.json:69:6 | error    |
 | @backstage/config                                | package.json:41:6 | error    |
 | @material-ui/lab                                 | package.json:85:6 | error    |
-| zen-observable                                   | package.json:92:6 | error    |
-| react-use                                        | package.json:91:6 | error    |
-| history                                          | package.json:86:6 | error    |
+| zen-observable                                   | package.json:93:6 | error    |
+| react-use                                        | package.json:92:6 | error    |
+| history                                          | package.json:87:6 | error    |
 
 ## Unused devDependencies (4)
 
 | Name                        | Location           | Severity |
 | :-------------------------- | :----------------- | :------- |
-| @testing-library/user-event | package.json:100:6 | error    |
-| @types/zen-observable       | package.json:104:6 | error    |
-| @types/jquery               | package.json:101:6 | error    |
-| cross-env                   | package.json:105:6 | error    |
+| @testing-library/user-event | package.json:101:6 | error    |
+| @types/zen-observable       | package.json:105:6 | error    |
+| @types/jquery               | package.json:102:6 | error    |
+| cross-env                   | package.json:106:6 | error    |
 

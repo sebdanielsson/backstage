@@ -16,14 +16,8 @@
 
 import { useState } from 'react';
 
-import { makeStyles } from '@material-ui/core/styles';
-import { Theme } from '@material-ui/core/styles/createTheme';
-
-import Box from '@material-ui/core/Box';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import LightIcon from '@material-ui/icons/Brightness7';
-import DarkIcon from '@material-ui/icons/Brightness4';
+import { ButtonIcon, Tooltip, TooltipTrigger } from '@backstage/ui';
+import { RiMoonLine, RiSunLine } from '@remixicon/react';
 
 import { appThemeApiRef, useApi } from '@backstage/frontend-plugin-api';
 
@@ -33,22 +27,6 @@ import {
   TechDocsReaderPageContent,
 } from '@backstage/plugin-techdocs';
 
-const useStyles = makeStyles((theme: Theme) => ({
-  headerIcon: {
-    color: theme.palette.common.white,
-    width: '32px',
-    height: '32px',
-  },
-  content: {
-    backgroundColor: theme.palette.background.default,
-  },
-  contentToolbar: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    padding: 0,
-  },
-}));
-
 const Themes = {
   LIGHT: 'light',
   DARK: 'dark',
@@ -56,18 +34,17 @@ const Themes = {
 
 export const TechDocsThemeToggle = () => {
   const appThemeApi = useApi(appThemeApiRef);
-  const classes = useStyles();
   const [theme, setTheme] = useState<(typeof Themes)[keyof typeof Themes]>(
     appThemeApi.getActiveThemeId() === Themes.DARK ? Themes.DARK : Themes.LIGHT,
   );
 
   const themes = {
     [Themes.LIGHT]: {
-      icon: DarkIcon,
+      icon: RiMoonLine,
       title: 'Dark theme',
     },
     [Themes.DARK]: {
-      icon: LightIcon,
+      icon: RiSunLine,
       title: 'Light theme',
     },
   };
@@ -83,13 +60,17 @@ export const TechDocsThemeToggle = () => {
   };
 
   return (
-    <Box display="flex" alignItems="center" mr={2}>
-      <Tooltip title={title} arrow>
-        <IconButton size="small" onClick={handleSetTheme}>
-          <Icon className={classes.headerIcon} />
-        </IconButton>
-      </Tooltip>
-    </Box>
+    <TooltipTrigger>
+      <ButtonIcon
+        aria-label={title}
+        variant="tertiary"
+        size="medium"
+        icon={<Icon />}
+        onPress={handleSetTheme}
+        style={{ marginRight: 'var(--bui-space-4)', alignSelf: 'center' }}
+      />
+      <Tooltip>{title}</Tooltip>
+    </TooltipTrigger>
   );
 };
 

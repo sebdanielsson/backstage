@@ -40,10 +40,7 @@ First, create the component and validation function:
 // packages/app/src/scaffolder/ValidateKebabCase/ValidateKebabCaseExtension.tsx
 import { FieldExtensionComponentProps } from '@backstage/plugin-scaffolder-react';
 import type { FieldValidation } from '@rjsf/utils';
-import FormControl from '@material-ui/core/FormControl';
-import FormHelperText from '@material-ui/core/FormHelperText';
-import Input from '@material-ui/core/Input';
-import InputLabel from '@material-ui/core/InputLabel';
+import { TextField } from '@backstage/ui';
 
 export const ValidateKebabCase = ({
   onChange,
@@ -52,21 +49,14 @@ export const ValidateKebabCase = ({
   formData,
 }: FieldExtensionComponentProps<string>) => {
   return (
-    <FormControl
-      margin="normal"
-      required={required}
-      error={rawErrors?.length > 0 && !formData}
-    >
-      <InputLabel htmlFor="validateName">Name</InputLabel>
-      <Input
-        id="validateName"
-        aria-describedby="entityName"
-        onChange={e => onChange(e.target?.value)}
-      />
-      <FormHelperText id="entityName">
-        Use only letters, numbers, hyphens and underscores
-      </FormHelperText>
-    </FormControl>
+    <TextField
+      label="Name"
+      description="Use only letters, numbers, hyphens and underscores"
+      isRequired={required}
+      isInvalid={rawErrors?.length > 0 && !formData}
+      value={formData ?? ''}
+      onChange={onChange}
+    />
   );
 };
 

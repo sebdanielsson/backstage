@@ -4,12 +4,11 @@
 
 | Name      | Location          | Severity |
 | :-------- | :---------------- | :------- |
-| react-use | package.json:55:6 | error    |
+| react-use | package.json:53:6 | error    |
 
-## Unused devDependencies (2)
+## Unused devDependencies (1)
 
-| Name                        | Location          | Severity |
-| :-------------------------- | :---------------- | :------- |
-| @testing-library/user-event | package.json:61:6 | error    |
-| cross-env                   | package.json:64:6 | error    |
+| Name      | Location          | Severity |
+| :-------- | :---------------- | :------- |
+| cross-env | package.json:62:6 | error    |
 
