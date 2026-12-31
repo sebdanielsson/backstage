@@ -14,13 +14,8 @@
  * limitations under the License.
  */
 
-import { MouseEvent, useState } from 'react';
-import IconButton from '@material-ui/core/IconButton';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import SignOutIcon from '@material-ui/icons/MeetingRoom';
-import MoreVertIcon from '@material-ui/icons/MoreVert';
+import { ButtonIcon, Menu, MenuItem, MenuTrigger } from '@backstage/ui';
+import { RiLogoutBoxRLine, RiMore2Line } from '@remixicon/react';
 import {
   identityApiRef,
   errorApiRef,
@@ -34,44 +29,29 @@ import { userSettingsTranslationRef } from '../../translation';
 export const UserSettingsMenu = () => {
   const errorApi = useApi(errorApiRef);
   const identityApi = useApi(identityApiRef);
-  const [open, setOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<undefined | HTMLElement>(undefined);
   const { t } = useTranslationRef(userSettingsTranslationRef);
   const analytics = useAnalytics();
 
-  const handleOpen = (event: MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setAnchorEl(undefined);
-    setOpen(false);
-  };
-
   return (
-    <>
-      <IconButton
+    <MenuTrigger>
+      <ButtonIcon
         data-testid="user-settings-menu"
         aria-label={t('signOutMenu.moreIconTitle')}
-        onClick={handleOpen}
-      >
-        <MoreVertIcon />
-      </IconButton>
-      <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
+        variant="tertiary"
+        icon={<RiMore2Line />}
+      />
+      <Menu placement="bottom end">
         <MenuItem
           data-testid="sign-out"
-          onClick={() => {
+          iconStart={<RiLogoutBoxRLine />}
+          onAction={() => {
             identityApi.signOut().catch(error => errorApi.post(error));
             analytics.captureEvent('signOut', 'success');
           }}
         >
-          <ListItemIcon>
-            <SignOutIcon />
-          </ListItemIcon>
           {t('signOutMenu.title')}
         </MenuItem>
       </Menu>
-    </>
+    </MenuTrigger>
   );
 };

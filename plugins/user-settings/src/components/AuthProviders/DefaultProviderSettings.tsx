@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import Star from '@material-ui/icons/Star';
+import { RiStarFill } from '@remixicon/react';
 import { ProviderSettingsItem } from './ProviderSettingsItem';
 import {
   githubAuthApiRef,
@@ -46,7 +46,7 @@ export const DefaultProviderSettings = (props: {
             provider: 'Google',
           })}
           apiRef={googleAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
       {configuredProviders.includes('microsoft') && (
@@ -56,7 +56,7 @@ export const DefaultProviderSettings = (props: {
             provider: 'Microsoft',
           })}
           apiRef={microsoftAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
       {configuredProviders.includes('github') && (
@@ -66,7 +66,7 @@ export const DefaultProviderSettings = (props: {
             provider: 'GitHub',
           })}
           apiRef={githubAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
       {configuredProviders.includes('gitlab') && (
@@ -76,7 +76,7 @@ export const DefaultProviderSettings = (props: {
             provider: 'GitLab',
           })}
           apiRef={gitlabAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
       {configuredProviders.includes('okta') && (
@@ -86,7 +86,7 @@ export const DefaultProviderSettings = (props: {
             provider: 'Okta',
           })}
           apiRef={oktaAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
       {configuredProviders.includes('bitbucket') && (
@@ -96,7 +96,7 @@ export const DefaultProviderSettings = (props: {
             provider: 'Bitbucket',
           })}
           apiRef={bitbucketAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
       {configuredProviders.includes('onelogin') && (
@@ -106,7 +106,7 @@ export const DefaultProviderSettings = (props: {
             provider: 'OneLogin',
           })}
           apiRef={oneloginAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
       {configuredProviders.includes('atlassian') && (
@@ -116,7 +116,7 @@ export const DefaultProviderSettings = (props: {
             provider: 'Atlassian',
           })}
           apiRef={atlassianAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
       {configuredProviders.includes('bitbucketServer') && (
@@ -126,7 +126,7 @@ export const DefaultProviderSettings = (props: {
             provider: 'Bitbucket Server',
           })}
           apiRef={bitbucketServerAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
       {configuredProviders.includes('openshift') && (
@@ -134,7 +134,7 @@ export const DefaultProviderSettings = (props: {
           title="OpenShift"
           description="Provides authentication towards OpenShift APIs and identities"
           apiRef={openshiftAuthApiRef}
-          icon={Star}
+          icon={<RiStarFill />}
         />
       )}
     </>

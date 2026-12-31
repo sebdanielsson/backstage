@@ -14,14 +14,13 @@
  * limitations under the License.
  */
 
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
 import { UserSettingsSignInAvatar } from './UserSettingsSignInAvatar';
 import { UserSettingsMenu } from './UserSettingsMenu';
 import { useUserProfile } from '../useUserProfileInfo';
-import { Card, CardBody, CardHeader, Text } from '@backstage/ui';
+import { Card, CardBody, CardHeader, Flex, Text } from '@backstage/ui';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { userSettingsTranslationRef } from '../../translation';
+import styles from './UserSettingsProfileCard.module.css';
 
 /** @public */
 export const UserSettingsProfileCard = () => {
@@ -36,28 +35,20 @@ export const UserSettingsProfileCard = () => {
         </Text>
       </CardHeader>
       <CardBody>
-        <Grid container style={{ gap: 'var(--bui-space-6)' }}>
-          <Grid item>
-            <UserSettingsSignInAvatar size={96} />
-          </Grid>
-          <Grid item xs={12} sm container>
-            <Grid item xs container direction="column" spacing={2}>
-              <Grid item xs>
-                <Typography variant="subtitle1" gutterBottom>
-                  {displayName}
-                </Typography>
-                {profile.email && (
-                  <Typography variant="body2" color="textSecondary">
-                    {profile.email}
-                  </Typography>
-                )}
-              </Grid>
-            </Grid>
-            <Grid item>
-              <UserSettingsMenu />
-            </Grid>
-          </Grid>
-        </Grid>
+        <Flex gap="6">
+          <UserSettingsSignInAvatar size={96} />
+          <div className={styles.details}>
+            <Text as="p" variant="body-large">
+              {displayName}
+            </Text>
+            {profile.email && (
+              <Text as="p" color="secondary">
+                {profile.email}
+              </Text>
+            )}
+          </div>
+          <UserSettingsMenu />
+        </Flex>
       </CardBody>
     </Card>
   );

@@ -14,10 +14,8 @@
  * limitations under the License.
  */
 
-import { Card, CardBody, CardHeader, Text } from '@backstage/ui';
+import { Card, CardBody, CardHeader, Flex, Text } from '@backstage/ui';
 import { EntityRefLinks } from '@backstage/plugin-catalog-react';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
 import { useUserProfile } from '../useUserProfileInfo';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { userSettingsTranslationRef } from '../../translation';
@@ -27,24 +25,24 @@ const Contents = () => {
   const { t } = useTranslationRef(userSettingsTranslationRef);
 
   if (!backstageIdentity) {
-    return <Typography>{t('identityCard.noIdentityTitle')}</Typography>;
+    return (
+      <Text as="p" variant="body-large">
+        {t('identityCard.noIdentityTitle')}
+      </Text>
+    );
   }
 
   return (
-    <Grid container spacing={1}>
-      <Grid item xs={12}>
-        <Typography variant="subtitle1" gutterBottom>
-          {t('identityCard.userEntity')}:{' '}
-          <EntityRefLinks entityRefs={[backstageIdentity.userEntityRef]} />
-        </Typography>
-      </Grid>
-      <Grid item xs={12}>
-        <Typography variant="subtitle1">
-          {t('identityCard.ownershipEntities')}:{' '}
-          <EntityRefLinks entityRefs={backstageIdentity.ownershipEntityRefs} />
-        </Typography>
-      </Grid>
-    </Grid>
+    <Flex direction="column" gap="4">
+      <Text as="p" variant="body-large">
+        {t('identityCard.userEntity')}:{' '}
+        <EntityRefLinks entityRefs={[backstageIdentity.userEntityRef]} />
+      </Text>
+      <Text as="p" variant="body-large">
+        {t('identityCard.ownershipEntities')}:{' '}
+        <EntityRefLinks entityRefs={backstageIdentity.ownershipEntityRefs} />
+      </Text>
+    </Flex>
   );
 };
 

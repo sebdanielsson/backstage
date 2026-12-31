@@ -19,7 +19,7 @@ import {
   TestApiRegistry,
   mockApis,
 } from '@backstage/test-utils';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { identityApiRef } from '@backstage/core-plugin-api';
 import { catalogApiRef, entityRouteRef } from '@backstage/plugin-catalog-react';
 import { catalogApiMock } from '@backstage/plugin-catalog-react/testUtils';
@@ -51,6 +51,22 @@ const apiRegistry = TestApiRegistry.from(
 );
 
 describe('<UserSettingsProfileCard />', () => {
+  const OriginalImage = global.Image;
+
+  beforeEach(() => {
+    // jsdom doesn't load images, so report every image as loaded
+    global.Image = class {
+      onload?: () => void;
+      set src(_: string) {
+        setTimeout(() => this.onload?.(), 0);
+      }
+    } as unknown as typeof Image;
+  });
+
+  afterEach(() => {
+    global.Image = OriginalImage;
+  });
+
   it('displays avatar if it exists in user entity', async () => {
     await renderInTestApp(
       <ApiProvider apis={apiRegistry}>
@@ -60,9 +76,12 @@ describe('<UserSettingsProfileCard />', () => {
         mountedRoutes: { '/catalog/:namespace/:kind/:name': entityRouteRef },
       },
     );
-    expect(screen.getByAltText('Profile picture')).toHaveAttribute(
-      'src',
-      'https://example.com/avatar.png',
+    const avatar = await screen.findByRole('img', { name: 'Profile picture' });
+    await waitFor(() =>
+      expect(avatar.querySelector('img')).toHaveAttribute(
+        'src',
+        'https://example.com/avatar.png',
+      ),
     );
   });
 });

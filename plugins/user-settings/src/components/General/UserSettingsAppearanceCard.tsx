@@ -16,12 +16,12 @@
 
 import { useSidebarPinState } from '@backstage/core-components';
 import { Card, CardBody, CardHeader, Text } from '@backstage/ui';
-import List from '@material-ui/core/List';
 import { UserSettingsPinToggle } from './UserSettingsPinToggle';
 import { UserSettingsThemeToggle } from './UserSettingsThemeToggle';
 import { UserSettingsLanguageToggle } from './UserSettingsLanguageToggle';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { userSettingsTranslationRef } from '../../translation';
+import styles from './UserSettingsAppearanceCard.module.css';
 
 /** @public */
 export const UserSettingsAppearanceCard = () => {
@@ -36,11 +36,11 @@ export const UserSettingsAppearanceCard = () => {
         </Text>
       </CardHeader>
       <CardBody>
-        <List dense>
+        <ul className={styles.list}>
           <UserSettingsThemeToggle />
           <UserSettingsLanguageToggle />
           {!isMobile && <UserSettingsPinToggle />}
-        </List>
+        </ul>
       </CardBody>
     </Card>
   );

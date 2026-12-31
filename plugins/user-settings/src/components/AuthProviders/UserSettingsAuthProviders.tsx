@@ -15,13 +15,13 @@
  */
 
 import { JSX } from 'react';
-import List from '@material-ui/core/List';
 import { EmptyProviders } from './EmptyProviders';
 import { DefaultProviderSettings } from './DefaultProviderSettings';
 import { configApiRef, useApi } from '@backstage/core-plugin-api';
 import { InfoCard } from '@backstage/core-components';
 import { userSettingsTranslationRef } from '../../translation';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
+import styles from './UserSettingsAuthProviders.module.css';
 
 /** @public */
 export const UserSettingsAuthProviders = (props: {
@@ -42,7 +42,7 @@ export const UserSettingsAuthProviders = (props: {
 
   return (
     <InfoCard title={t('authProviders.title')}>
-      <List dense>{providers}</List>
+      <ul className={styles.list}>{providers}</ul>
     </InfoCard>
   );
 };

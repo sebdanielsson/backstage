@@ -14,33 +14,20 @@
  * limitations under the License.
  */
 
-import Avatar from '@material-ui/core/Avatar';
-import { makeStyles, Theme } from '@material-ui/core/styles';
+import { UserAvatar } from '../UserAvatar';
 import { useUserProfile } from '../useUserProfileInfo';
-import { sidebarConfig } from '@backstage/core-components';
-
-const useStyles = makeStyles<Theme, { size: number }>(theme => ({
-  avatar: {
-    width: ({ size }) => size,
-    height: ({ size }) => size,
-    fontSize: ({ size }) => size * 0.7,
-    border: `1px solid ${theme.palette.textSubtle}`,
-  },
-}));
 
 /** @public */
 export const UserSettingsSignInAvatar = (props: { size?: number }) => {
   const { size } = props;
-
-  const { iconSize } = sidebarConfig;
-  const classes = useStyles(size ? { size } : { size: iconSize });
-  const { profile } = useUserProfile();
+  const { profile, displayName } = useUserProfile();
 
   return (
-    <Avatar
-      src={profile.picture}
-      className={classes.avatar}
-      alt="Profile picture"
+    <UserAvatar
+      size={size}
+      picture={profile.picture}
+      name={displayName}
+      label="Profile picture"
     />
   );
 };

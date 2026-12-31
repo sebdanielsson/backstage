@@ -19,53 +19,17 @@ import {
   useTranslationRef,
   appLanguageApiRef,
 } from '@backstage/core-plugin-api/alpha';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import { makeStyles } from '@material-ui/core/styles';
 import { userSettingsTranslationRef } from '../../translation';
 import { useApi } from '@backstage/core-plugin-api';
 import useObservable from 'react-use/esm/useObservable';
-import { Select } from '@backstage/core-components';
-
-const useStyles = makeStyles(theme => ({
-  container: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    width: '100%',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: 8,
-    paddingRight: 16,
-  },
-  list: {
-    width: 'initial',
-    [theme.breakpoints.down('xs')]: {
-      width: '100%',
-      padding: `0 0 12px`,
-    },
-  },
-  listItemText: {
-    paddingRight: 0,
-    paddingLeft: 0,
-  },
-  listItemSecondaryAction: {
-    position: 'relative',
-    transform: 'unset',
-    top: 'auto',
-    right: 'auto',
-    paddingLeft: 16,
-    [theme.breakpoints.down('xs')]: {
-      paddingLeft: 0,
-    },
-  },
-}));
+import { Select } from '@backstage/ui';
+import { UserSettingsRow } from './UserSettingsRow';
+import styles from './UserSettingsLanguageToggle.module.css';
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** @public */
 export const UserSettingsLanguageToggle = () => {
-  const classes = useStyles();
   const languageApi = useApi(appLanguageApiRef);
   const { t } = useTranslationRef(userSettingsTranslationRef);
 
@@ -98,26 +62,21 @@ export const UserSettingsLanguageToggle = () => {
   };
 
   return (
-    <ListItem
-      className={classes.list}
-      classes={{ container: classes.container }}
+    <UserSettingsRow
+      title={t('languageToggle.title')}
+      description={t('languageToggle.description')}
     >
-      <ListItemText
-        className={classes.listItemText}
-        primary={t('languageToggle.title')}
-        secondary={t('languageToggle.description')}
+      <Select
+        aria-label={t('languageToggle.title')}
+        className={styles.select}
+        selectionMode="single"
+        value={currentLanguage}
+        options={languages.map(language => ({
+          label: getLanguageDisplayName(language),
+          value: language,
+        }))}
+        onChange={language => handleSetLanguage(language as string)}
       />
-      <ListItemSecondaryAction className={classes.listItemSecondaryAction}>
-        <Select
-          label=""
-          selected={currentLanguage}
-          items={languages.map(language => ({
-            label: getLanguageDisplayName(language),
-            value: language,
-          }))}
-          onChange={selectedItems => handleSetLanguage(selectedItems as string)}
-        />
-      </ListItemSecondaryAction>
-    </ListItem>
+    </UserSettingsRow>
   );
 };

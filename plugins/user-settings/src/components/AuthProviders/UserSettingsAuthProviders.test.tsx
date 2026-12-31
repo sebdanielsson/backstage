@@ -15,11 +15,16 @@
  */
 
 import { TestApiRegistry, renderInTestApp } from '@backstage/test-utils';
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { UserSettingsAuthProviders } from './UserSettingsAuthProviders';
 
 import { ApiProvider, ConfigReader } from '@backstage/core-app-api';
-import { configApiRef, googleAuthApiRef } from '@backstage/core-plugin-api';
+import {
+  configApiRef,
+  googleAuthApiRef,
+  SessionState,
+} from '@backstage/core-plugin-api';
 
 const mockSignInHandler = jest.fn().mockReturnValue(Promise.resolve());
 const mockGoogleAuth = {
@@ -64,8 +69,57 @@ describe('<UserSettingsAuthProviders />', () => {
       ),
     ).toBeInTheDocument();
 
-    const button = screen.getByTitle('Sign in to Google');
-    fireEvent.click(button);
+    expect(screen.getByRole('list')).toContainElement(
+      screen.getByRole('listitem'),
+    );
+
+    await userEvent.tab();
+    expect(
+      screen.getByRole('button', { name: 'Sign in to Google' }),
+    ).toHaveFocus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Sign in to Google',
+    );
+    await userEvent.keyboard('{Enter}');
     expect(mockSignInHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the profile of a signed-in user and signs out on click', async () => {
+    const signOut = jest.fn().mockResolvedValue(undefined);
+    await renderInTestApp(
+      <ApiProvider
+        apis={TestApiRegistry.from(
+          [configApiRef, config],
+          [
+            googleAuthApiRef,
+            {
+              sessionState$: () => ({
+                [Symbol.observable]: jest.fn(),
+                subscribe: jest.fn(observer => {
+                  observer(SessionState.SignedIn);
+                  return { closed: false, unsubscribe: () => {} };
+                }),
+              }),
+              getProfile: async () => ({
+                email: 'jane.doe@example.com',
+                picture: 'https://example.com/jane.png',
+              }),
+              signOut,
+            },
+          ],
+        )}
+      >
+        <UserSettingsAuthProviders />
+      </ApiProvider>,
+    );
+
+    expect(await screen.findByText('jane.doe@example.com')).toBeInTheDocument();
+    // Shown while the picture is loading, taken from the email without a name
+    expect(screen.getByText('J')).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Sign out from Google' }),
+    );
+    expect(signOut).toHaveBeenCalledTimes(1);
   });
 });

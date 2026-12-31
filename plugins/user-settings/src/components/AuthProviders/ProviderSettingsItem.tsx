@@ -15,14 +15,7 @@
  */
 
 import { createElement, isValidElement, useEffect, useState } from 'react';
-import Button from '@material-ui/core/Button';
-import Grid from '@material-ui/core/Grid';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import ListItemText from '@material-ui/core/ListItemText';
-import Tooltip from '@material-ui/core/Tooltip';
-import Typography from '@material-ui/core/Typography';
+import { Button, Text, Tooltip, TooltipTrigger } from '@backstage/ui';
 import {
   ApiRef,
   SessionApi,
@@ -34,9 +27,10 @@ import {
   IconComponent,
 } from '@backstage/core-plugin-api';
 import { IconElement } from '@backstage/frontend-plugin-api';
-import { ProviderSettingsAvatar } from './ProviderSettingsAvatar';
+import { UserAvatar } from '../UserAvatar';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { userSettingsTranslationRef } from '../../translation';
+import styles from './ProviderSettingsItem.module.css';
 
 const emptyProfile: ProfileInfo = {};
 
@@ -92,69 +86,54 @@ export const ProviderSettingsItem = (props: {
       ? icon
       : createElement(icon as IconComponent);
 
+  const buttonTitle = signedIn
+    ? t('providerSettingsItem.title.signOut', { title })
+    : t('providerSettingsItem.title.signIn', { title });
+
   return (
-    <ListItem>
-      <ListItemIcon>{iconElement}</ListItemIcon>
-      <ListItemText
-        primary={title}
-        secondary={
-          <Tooltip placement="top" arrow title={description}>
-            <Grid container spacing={6}>
-              <Grid item>
-                <ProviderSettingsAvatar size={48} picture={profile.picture} />
-              </Grid>
-              <Grid item xs={12} sm container>
-                <Grid item xs container direction="column" spacing={2}>
-                  <Grid item xs>
-                    {profile.displayName && (
-                      <Typography
-                        variant="subtitle1"
-                        color="textPrimary"
-                        gutterBottom
-                      >
-                        {profile.displayName}
-                      </Typography>
-                    )}
-                    {profile.email && (
-                      <Typography variant="body2" color="textSecondary">
-                        {profile.email}
-                      </Typography>
-                    )}
-                    <Typography variant="body2" color="textSecondary">
-                      {description}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
-            </Grid>
-          </Tooltip>
-        }
-        secondaryTypographyProps={{ noWrap: true, style: { width: '80%' } }}
-      />
-      <ListItemSecondaryAction>
-        <Tooltip
-          placement="top"
-          arrow
-          title={
-            signedIn
-              ? t('providerSettingsItem.title.signOut', { title })
-              : t('providerSettingsItem.title.signIn', { title })
-          }
+    <li className={styles.item}>
+      <div className={styles.icon}>{iconElement}</div>
+      <div className={styles.content}>
+        <Text as="div">{title}</Text>
+        <div className={styles.profile} title={description}>
+          <UserAvatar
+            size={48}
+            picture={profile.picture}
+            name={profile.displayName || profile.email || title}
+          />
+          <div className={styles.details}>
+            {profile.displayName && (
+              <Text as="div" variant="body-large" truncate>
+                {profile.displayName}
+              </Text>
+            )}
+            {profile.email && (
+              <Text as="div" color="secondary" truncate>
+                {profile.email}
+              </Text>
+            )}
+            <Text as="div" color="secondary" truncate>
+              {description}
+            </Text>
+          </div>
+        </div>
+      </div>
+      <TooltipTrigger>
+        <Button
+          variant="secondary"
+          className={styles.button}
+          aria-label={buttonTitle}
+          onPress={() => {
+            const action = signedIn ? api.signOut() : api.signIn();
+            action.catch(error => errorApi.post(error));
+          }}
         >
-          <Button
-            variant="outlined"
-            color="primary"
-            onClick={() => {
-              const action = signedIn ? api.signOut() : api.signIn();
-              action.catch(error => errorApi.post(error));
-            }}
-          >
-            {signedIn
-              ? t('providerSettingsItem.buttonTitle.signOut')
-              : t('providerSettingsItem.buttonTitle.signIn')}
-          </Button>
-        </Tooltip>
-      </ListItemSecondaryAction>
-    </ListItem>
+          {signedIn
+            ? t('providerSettingsItem.buttonTitle.signOut')
+            : t('providerSettingsItem.buttonTitle.signIn')}
+        </Button>
+        <Tooltip>{buttonTitle}</Tooltip>
+      </TooltipTrigger>
+    </li>
   );
 };

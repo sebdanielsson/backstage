@@ -14,9 +14,8 @@
  * limitations under the License.
  */
 
-import Button from '@material-ui/core/Button';
-import Typography from '@material-ui/core/Typography';
 import { CodeSnippet, EmptyState } from '@backstage/core-components';
+import { ButtonLink, Text } from '@backstage/ui';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { userSettingsTranslationRef } from '../../translation';
 
@@ -37,9 +36,9 @@ export const EmptyProviders = () => {
       description={t('emptyProviders.description')}
       action={
         <>
-          <Typography variant="body1">
+          <Text as="p" variant="body-large">
             {t('emptyProviders.action.title')}
-          </Typography>
+          </Text>
           <CodeSnippet
             text={EXAMPLE}
             language="yaml"
@@ -47,13 +46,13 @@ export const EmptyProviders = () => {
             highlightedNumbers={[3, 4, 5, 6, 7, 8]}
             customStyle={{ background: 'inherit', fontSize: '115%' }}
           />
-          <Button
-            variant="contained"
-            color="primary"
+          <ButtonLink
+            variant="primary"
+            size="medium"
             href="https://backstage.io/docs/auth/add-auth-provider"
           >
             {t('emptyProviders.action.readMoreButtonTitle')}
-          </Button>
+          </ButtonLink>
         </>
       }
     />

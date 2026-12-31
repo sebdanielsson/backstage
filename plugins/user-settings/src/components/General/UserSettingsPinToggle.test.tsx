@@ -15,7 +15,8 @@
  */
 
 import { renderInTestApp } from '@backstage/test-utils';
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { UserSettingsPinToggle } from './UserSettingsPinToggle';
 import { SidebarPinStateProvider } from '@backstage/core-components';
 
@@ -36,7 +37,9 @@ describe('<UserSettingsPinToggle />', () => {
     expect(screen.getByText('Pin Sidebar')).toBeInTheDocument();
 
     const pinButton = screen.getByLabelText('Pin Sidebar Switch');
-    fireEvent.click(pinButton);
+    await userEvent.hover(pinButton.closest('label')!);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Pin Sidebar');
+    await userEvent.click(pinButton);
     expect(mockToggleFn).toHaveBeenCalled();
   });
 });

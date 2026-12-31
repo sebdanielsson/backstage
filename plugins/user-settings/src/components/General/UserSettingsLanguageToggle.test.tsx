@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 
-import { screen, fireEvent } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { UserSettingsLanguageToggle } from './UserSettingsLanguageToggle';
 import { TestApiProvider, renderInTestApp } from '@backstage/test-utils';
 import { appLanguageApiRef } from '@backstage/core-plugin-api/alpha';
@@ -71,12 +72,10 @@ describe('UserSettingsLanguageToggle', () => {
 
     expect(screen.getByText('Change the language')).toBeInTheDocument();
 
-    await renderInTestApp(<UserSettingsLanguageToggle />);
-
-    // open the select control
-    fireEvent.mouseDown(screen.getByText('English'));
-    // select the new language
-    fireEvent.click(screen.getByText('Deutsch'));
+    await userEvent.click(screen.getByRole('button', { name: /Language/ }));
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Deutsch' }),
+    );
 
     expect(mockLanguageApi.setLanguage).toHaveBeenCalledWith('de');
   });

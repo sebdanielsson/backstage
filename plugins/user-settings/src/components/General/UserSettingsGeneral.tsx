@@ -14,24 +14,25 @@
  * limitations under the License.
  */
 
-import Grid from '@material-ui/core/Grid';
+import { Grid, GridItem } from '@backstage/ui';
 import { UserSettingsProfileCard } from './UserSettingsProfileCard';
 import { UserSettingsAppearanceCard } from './UserSettingsAppearanceCard';
 import { UserSettingsIdentityCard } from './UserSettingsIdentityCard';
+import styles from './UserSettingsGeneral.module.css';
 
 /** @public */
 export const UserSettingsGeneral = () => {
   return (
-    <Grid container direction="row" spacing={3}>
-      <Grid item xs={12} md={6}>
+    <Grid columns="12" gap="6">
+      <GridItem className={styles.column}>
         <UserSettingsProfileCard />
-      </Grid>
-      <Grid item xs={12} md={6}>
+      </GridItem>
+      <GridItem className={styles.column}>
         <UserSettingsAppearanceCard />
-      </Grid>
-      <Grid item xs={12} md={6}>
+      </GridItem>
+      <GridItem className={styles.column}>
         <UserSettingsIdentityCard />
-      </Grid>
+      </GridItem>
     </Grid>
   );
 };

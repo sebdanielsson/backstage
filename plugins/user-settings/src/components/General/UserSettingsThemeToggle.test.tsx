@@ -19,7 +19,8 @@ import { TestApiRegistry, renderInTestApp } from '@backstage/test-utils';
 import { lightTheme } from '@backstage/theme';
 import { ThemeProvider } from '@material-ui/core/styles';
 import CssBaseline from '@material-ui/core/CssBaseline';
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { UserSettingsThemeToggle } from './UserSettingsThemeToggle';
 import { ApiProvider, AppThemeSelector } from '@backstage/core-app-api';
 
@@ -53,8 +54,14 @@ describe('<UserSettingsThemeToggle />', () => {
 
     const themeButton = screen.getByText('Mock Theme');
     expect(themeApi?.getActiveThemeId()).toBe(undefined);
-    fireEvent.click(themeButton);
+    await userEvent.click(themeButton);
     expect(themeApi?.getActiveThemeId()).toBe('light-theme');
+    expect(screen.getByRole('radio', { name: 'Mock Theme' })).toBeChecked();
+
+    // Selecting the active theme again goes back to the automatic theme
+    await userEvent.click(themeButton);
+    expect(themeApi?.getActiveThemeId()).toBe(undefined);
+    expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
   });
 
   it('uses translated name instead of theme.title for built-in light/dark themes', async () => {
