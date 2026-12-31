@@ -15,7 +15,7 @@
  */
 
 import { ApiEntity, RELATION_HAS_PART } from '@backstage/catalog-model';
-import Typography from '@material-ui/core/Typography';
+import { Text } from '@backstage/ui';
 import {
   EntityTable,
   useEntity,
@@ -116,16 +116,16 @@ function HasApisCardLegacy(props: HasApisCardLegacyProps) {
       variant={variant}
       emptyContent={
         <div style={{ textAlign: 'center' }}>
-          <Typography variant="body1">
+          <Text as="p" variant="body-large">
             {t('hasApisCard.emptyContent.title', {
               entity: entity.kind.toLowerCase(),
             })}
-          </Typography>
-          <Typography variant="body2">
+          </Text>
+          <Text as="p" variant="body-medium">
             <Link to="https://backstage.io/docs/features/software-catalog/descriptor-format#kind-api">
               {t('apisCardHelpLinkTitle')}
             </Link>
-          </Typography>
+          </Text>
         </div>
       }
       columns={columns}

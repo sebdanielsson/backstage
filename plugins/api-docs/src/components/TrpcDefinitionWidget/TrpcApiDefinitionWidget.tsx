@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 import { CodeSnippet } from '@backstage/core-components';
-import { useTheme } from '@material-ui/core/styles';
 
 /** @public */
 export type TrpcApiDefinitionWidgetProps = {
@@ -26,10 +25,9 @@ export const TrpcApiDefinitionWidget = (
   props: TrpcApiDefinitionWidgetProps,
 ) => {
   const { definition } = props;
-  const theme = useTheme();
   return (
     <CodeSnippet
-      customStyle={{ backgroundColor: theme.palette.background.default }}
+      customStyle={{ backgroundColor: 'var(--bui-bg-app)' }}
       text={definition}
       language="typescript"
       showCopyCodeButton

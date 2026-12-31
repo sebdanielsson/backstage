@@ -15,7 +15,6 @@
  */
 
 import { CodeSnippet } from '@backstage/core-components';
-import { useTheme } from '@material-ui/core/styles';
 
 export type GrpcApiDefinitionWidgetProps = {
   definition: string;
@@ -24,10 +23,9 @@ export type GrpcApiDefinitionWidgetProps = {
 export const GrpcApiDefinitionWidget = (
   props: GrpcApiDefinitionWidgetProps,
 ) => {
-  const theme = useTheme();
   return (
     <CodeSnippet
-      customStyle={{ backgroundColor: theme.palette.background.default }}
+      customStyle={{ backgroundColor: 'var(--bui-bg-app)' }}
       text={props.definition}
       language="protobuf"
       showCopyCodeButton

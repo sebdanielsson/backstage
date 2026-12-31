@@ -17,86 +17,23 @@
 import { ApiEntity } from '@backstage/catalog-model';
 import { useApi } from '@backstage/core-plugin-api';
 import { EntityDisplayName } from '@backstage/plugin-catalog-react';
-import Box from '@material-ui/core/Box';
-import Button from '@material-ui/core/Button';
-import Dialog from '@material-ui/core/Dialog';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Tab from '@material-ui/core/Tab';
-import Tabs from '@material-ui/core/Tabs';
-import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
-import { ReactNode, useState, useEffect } from 'react';
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  Text,
+} from '@backstage/ui';
 import { apiDocsConfigRef } from '../../config';
 import { PlainApiDefinitionWidget } from '../PlainApiDefinitionWidget';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { apiDocsTranslationRef } from '../../translation';
-
-const useStyles = makeStyles(theme => ({
-  fullHeightDialog: {
-    height: 'calc(100% - 64px)',
-  },
-  root: {
-    display: 'flex',
-    flexGrow: 1,
-    width: '100%',
-    height: '100%',
-  },
-  tabs: {
-    borderRight: `1px solid ${theme.palette.divider}`,
-    flexShrink: 0,
-  },
-  tabContents: {
-    flexGrow: 1,
-    overflowX: 'auto',
-  },
-  title: {
-    color: theme.palette.text.primary,
-    wordBreak: 'break-word',
-    fontSize: theme.typography.h3.fontSize,
-    marginBottom: 0,
-  },
-  type: {
-    textTransform: 'uppercase',
-    fontSize: 11,
-    opacity: 0.8,
-    marginBottom: theme.spacing(1),
-    color: theme.palette.text.primary,
-  },
-}));
-
-function TabPanel(props: {
-  children?: ReactNode;
-  index: number;
-  value: number;
-}) {
-  const { children, value, index, ...other } = props;
-  const classes = useStyles();
-  return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`vertical-tabpanel-${index}`}
-      aria-labelledby={`vertical-tab-${index}`}
-      className={classes.tabContents}
-      {...other}
-    >
-      {value === index && (
-        <Box pl={3} pr={3}>
-          {children}
-        </Box>
-      )}
-    </div>
-  );
-}
-
-function a11yProps(index: number) {
-  return {
-    id: `vertical-tab-${index}`,
-    'aria-controls': `vertical-tabpanel-${index}`,
-  };
-}
+import styles from './ApiDefinitionDialog.module.css';
 
 /**
  * A dialog that lets users inspect the API definition.
@@ -109,73 +46,58 @@ export function ApiDefinitionDialog(props: {
   onClose: () => void;
 }) {
   const { open, entity, onClose } = props;
-  const [activeTab, setActiveTab] = useState(0);
-  const classes = useStyles();
   const { t } = useTranslationRef(apiDocsTranslationRef);
-
-  useEffect(() => {
-    setActiveTab(0);
-  }, [open]);
 
   const config = useApi(apiDocsConfigRef);
   const definitionWidget = config.getApiDefinitionWidget(entity);
 
-  let tabIndex = 0;
-  let tabPanelIndex = 0;
-
   return (
     <Dialog
-      fullWidth
-      maxWidth="xl"
-      open={open}
-      onClose={onClose}
-      aria-labelledby="api-definition-dialog-title"
-      PaperProps={{ className: classes.fullHeightDialog }}
+      isOpen={open}
+      onOpenChange={isOpen => !isOpen && onClose()}
+      width="1920px"
+      height="100vh"
     >
-      <DialogTitle id="api-definition-dialog-title" disableTypography>
-        <Typography className={classes.type}>
+      <DialogHeader>
+        <Text as="span" variant="body-x-small" className={styles.type}>
           API -{' '}
           {definitionWidget?.title ?? t('apiDefinitionDialog.rawButtonTitle')}
-        </Typography>
-        <Typography className={classes.title} variant="h1">
-          <EntityDisplayName entityRef={entity} />
-        </Typography>
-      </DialogTitle>
-      <DialogContent dividers className={classes.root}>
-        <Tabs
-          orientation="vertical"
-          variant="scrollable"
-          value={activeTab}
-          onChange={(_, newValue) => setActiveTab(newValue)}
-          aria-label={t('apiDefinitionDialog.tabsAriaLabel')}
-          className={classes.tabs}
+        </Text>
+        <Text
+          as="span"
+          variant="title-medium"
+          weight="bold"
+          className={styles.title}
         >
+          <EntityDisplayName entityRef={entity} />
+        </Text>
+      </DialogHeader>
+      <DialogBody>
+        <Tabs className={styles.tabs}>
+          <TabList aria-label={t('apiDefinitionDialog.tabsAriaLabel')}>
+            {definitionWidget ? (
+              <Tab id="definition">{definitionWidget.title}</Tab>
+            ) : null}
+            <Tab id="raw">{t('apiDefinitionDialog.rawButtonTitle')}</Tab>
+          </TabList>
           {definitionWidget ? (
-            <Tab label={definitionWidget.title} {...a11yProps(tabIndex++)} />
+            <TabPanel id="definition" className={styles.tabPanel}>
+              {definitionWidget.component(entity.spec.definition)}
+            </TabPanel>
           ) : null}
-          <Tab
-            label={t('apiDefinitionDialog.rawButtonTitle')}
-            {...a11yProps(tabIndex++)}
-          />
-        </Tabs>
-
-        {definitionWidget ? (
-          <TabPanel value={activeTab} index={tabPanelIndex++}>
-            {definitionWidget.component(entity.spec.definition)}
+          <TabPanel id="raw" className={styles.tabPanel}>
+            <PlainApiDefinitionWidget
+              definition={entity.spec.definition}
+              language={definitionWidget?.rawLanguage ?? entity.spec.type}
+            />
           </TabPanel>
-        ) : null}
-        <TabPanel value={activeTab} index={tabPanelIndex++}>
-          <PlainApiDefinitionWidget
-            definition={entity.spec.definition}
-            language={definitionWidget?.rawLanguage ?? entity.spec.type}
-          />
-        </TabPanel>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} color="primary">
+        </Tabs>
+      </DialogBody>
+      <DialogFooter>
+        <Button variant="secondary" slot="close">
           {t('apiDefinitionDialog.closeButtonTitle')}
         </Button>
-      </DialogActions>
+      </DialogFooter>
     </Dialog>
   );
 }
