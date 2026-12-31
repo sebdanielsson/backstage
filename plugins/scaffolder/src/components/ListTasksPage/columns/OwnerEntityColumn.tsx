@@ -14,11 +14,15 @@
  * limitations under the License.
  */
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
-import Typography from '@material-ui/core/Typography';
+import { Text } from '@backstage/ui';
 
 export const OwnerEntityColumn = ({ entityRef }: { entityRef?: string }) => {
   if (!entityRef) {
-    return <Typography>Unknown</Typography>;
+    return (
+      <Text as="p" variant="body-large">
+        Unknown
+      </Text>
+    );
   }
 
   return <EntityRefLink entityRef={entityRef} />;

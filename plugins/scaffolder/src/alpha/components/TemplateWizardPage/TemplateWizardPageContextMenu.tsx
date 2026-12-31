@@ -14,25 +14,10 @@
  * limitations under the License.
  */
 
-import IconButton from '@material-ui/core/IconButton';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import MenuItem from '@material-ui/core/MenuItem';
-import MenuList from '@material-ui/core/MenuList';
-import Popover from '@material-ui/core/Popover';
-import { makeStyles } from '@material-ui/core/styles';
-import Edit from '@material-ui/icons/Edit';
-import MoreVert from '@material-ui/icons/MoreVert';
-import { SyntheticEvent, useState } from 'react';
+import { ButtonIcon, Menu, MenuItem, MenuTrigger } from '@backstage/ui';
+import { RiEditLine, RiMore2Line } from '@remixicon/react';
 import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
 import { scaffolderTranslationRef } from '../../../translation';
-import { Link } from '@backstage/core-components';
-
-const useStyles = makeStyles(theme => ({
-  button: {
-    color: theme.page.fontColor,
-  },
-}));
 
 export type TemplateWizardPageContextMenuProps = {
   editUrl?: string;
@@ -42,59 +27,39 @@ export function TemplateWizardPageContextMenu(
   props: TemplateWizardPageContextMenuProps,
 ) {
   const { editUrl } = props;
-  const classes = useStyles();
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement>();
   const { t } = useTranslationRef(scaffolderTranslationRef);
 
   if (!editUrl) {
     return null;
   }
 
-  const onOpen = (event: SyntheticEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const onClose = () => {
-    setAnchorEl(undefined);
-  };
+  // Menu items open external links in a new tab
+  const opensInNewTab = /^([a-z][a-z\d+.-]*:|\/\/)/i.test(editUrl);
 
   return (
-    <>
-      <IconButton
-        id="long-menu"
+    <MenuTrigger>
+      <ButtonIcon
+        variant="secondary"
+        icon={<RiMore2Line />}
         aria-label="more"
-        aria-controls="long-menu"
-        aria-expanded={!!anchorEl}
-        aria-haspopup="true"
-        role="button"
-        onClick={onOpen}
+        style={{ marginRight: 'var(--bui-space-4)' }}
         data-testid="menu-button"
-        color="inherit"
-        className={classes.button}
-      >
-        <MoreVert />
-      </IconButton>
-      <Popover
-        aria-labelledby="long-menu"
-        open={Boolean(anchorEl)}
-        onClose={onClose}
-        anchorEl={anchorEl}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      >
-        <MenuList>
-          <MenuItem component={Link} to={editUrl}>
-            <ListItemIcon>
-              <Edit fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary={t(
-                'templateWizardPage.pageContextMenu.editConfigurationTitle',
-              )}
-            />
-          </MenuItem>
-        </MenuList>
-      </Popover>
-    </>
+      />
+      <Menu placement="bottom end">
+        <MenuItem
+          href={editUrl}
+          iconStart={<RiEditLine />}
+          aria-label={
+            opensInNewTab
+              ? t(
+                  'templateWizardPage.pageContextMenu.editConfigurationNewTabLabel',
+                )
+              : undefined
+          }
+        >
+          {t('templateWizardPage.pageContextMenu.editConfigurationTitle')}
+        </MenuItem>
+      </Menu>
+    </MenuTrigger>
   );
 }

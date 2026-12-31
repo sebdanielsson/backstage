@@ -1,0 +1,44 @@
+/*
+ * Copyright 2027 The Backstage Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    margin-block: var(--bui-space-2);
+    border-radius: var(--bui-radius-2);
+    background-color: rgba(0, 0, 0, 0.11);
+  }
+
+  .title.title {
+    margin: var(--bui-space-2) 0 0 var(--bui-space-2);
+    text-transform: uppercase;
+  }
+
+  .group {
+    margin: var(--bui-space-2) var(--bui-space-2) var(--bui-space-4);
+    border-radius: var(--bui-radius-2);
+  }
+
+  /* The default selected color blends in with the gray around the list */
+  .item[data-selected] {
+    --bui-bg-neutral-2-pressed: color-mix(
+      in srgb,
+      var(--bui-fg-primary) 8%,
+      transparent
+    );
+  }
+}

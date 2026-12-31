@@ -13,59 +13,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { IconComponent } from '@backstage/core-plugin-api';
-import Card from '@material-ui/core/Card';
-import List from '@material-ui/core/List';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import MenuItem from '@material-ui/core/MenuItem';
-import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
-import SettingsIcon from '@material-ui/icons/Settings';
-import { Fragment } from 'react';
+import { Box, List, ListRow, Text } from '@backstage/ui';
+import { RiInputMethodFill, RiSettings3Fill } from '@remixicon/react';
+import { Fragment, ReactElement } from 'react';
 import {
   TranslationFunction,
   useTranslationRef,
 } from '@backstage/core-plugin-api/alpha';
 import { scaffolderTranslationRef } from '../../translation';
 
-import AllIcon from '@material-ui/icons/FontDownload';
-
-const useStyles = makeStyles(
-  theme => ({
-    root: {
-      backgroundColor: 'rgba(0, 0, 0, .11)',
-      boxShadow: 'none',
-      margin: theme.spacing(1, 0, 1, 0),
-    },
-    title: {
-      margin: theme.spacing(1, 0, 0, 1),
-      textTransform: 'uppercase',
-      fontSize: 12,
-      fontWeight: 'bold',
-    },
-    listIcon: {
-      minWidth: 30,
-      color: theme.palette.text.primary,
-    },
-    menuItem: {
-      minHeight: theme.spacing(6),
-    },
-    groupWrapper: {
-      margin: theme.spacing(1, 1, 2, 1),
-    },
-  }),
-  {
-    name: 'ScaffolderReactOwnerListPicker',
-  },
-);
+import styles from './OwnerListPicker.module.css';
 
 export type ButtonGroup = {
   name: string;
   items: {
     id: 'owned' | 'starred' | 'all';
     label: string;
-    icon?: IconComponent;
+    icon?: ReactElement;
   }[];
 };
 
@@ -79,12 +43,12 @@ function getFilterGroups(
         {
           id: 'owned',
           label: t('ownerListPicker.options.owned'),
-          icon: SettingsIcon,
+          icon: <RiSettings3Fill />,
         },
         {
           id: 'all',
           label: t('ownerListPicker.options.all'),
-          icon: AllIcon,
+          icon: <RiInputMethodFill />,
         },
       ],
     },
@@ -96,47 +60,43 @@ export const OwnerListPicker = (props: {
   onSelectOwner: (id: 'owned' | 'all') => void;
 }) => {
   const { filter, onSelectOwner } = props;
-  const classes = useStyles();
   const { t } = useTranslationRef(scaffolderTranslationRef);
 
   const filterGroups = getFilterGroups(t);
   return (
-    <Card className={classes.root}>
+    <div className={styles.root}>
       {filterGroups.map(group => (
         <Fragment key={group.name}>
-          <Typography
-            variant="subtitle2"
-            component="span"
-            className={classes.title}
-          >
+          <Text variant="body-small" weight="bold" className={styles.title}>
             {group.name}
-          </Typography>
-          <Card className={classes.groupWrapper}>
-            <List disablePadding dense role="menu">
-              {group.items.map((item, index) => (
-                <MenuItem
+          </Text>
+          <Box bg="neutral" className={styles.group}>
+            <List
+              aria-label={group.name}
+              selectionMode="single"
+              selectionBehavior="toggle"
+              disallowEmptySelection
+              selectedKeys={[filter]}
+              onSelectionChange={selection => {
+                const [id] = selection;
+                onSelectOwner(id as 'owned' | 'all');
+              }}
+            >
+              {group.items.map(item => (
+                <ListRow
                   key={item.id}
-                  divider={index !== group.items.length - 1}
-                  ContainerProps={{ role: 'menuitem' }}
-                  onClick={() => onSelectOwner(item.id as 'owned' | 'all')}
-                  selected={item.id === filter}
-                  className={classes.menuItem}
+                  id={item.id}
+                  icon={item.icon}
+                  className={styles.item}
                   data-testid={`owner-picker-${item.id}`}
                 >
-                  {item.icon && (
-                    <ListItemIcon className={classes.listIcon}>
-                      <item.icon fontSize="small" />
-                    </ListItemIcon>
-                  )}
-                  <ListItemText>
-                    <Typography variant="body1">{item.label}</Typography>
-                  </ListItemText>
-                </MenuItem>
+                  {item.label}
+                </ListRow>
               ))}
             </List>
-          </Card>
+          </Box>
         </Fragment>
       ))}
-    </Card>
+    </div>
   );
 };

@@ -14,20 +14,15 @@
  * limitations under the License.
  */
 
-import IconButton from '@material-ui/core/IconButton';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import MenuItem from '@material-ui/core/MenuItem';
-import MenuList from '@material-ui/core/MenuList';
-import Popover from '@material-ui/core/Popover';
-import { makeStyles, Theme, useTheme } from '@material-ui/core/styles';
-import Cancel from '@material-ui/icons/Cancel';
-import Repeat from '@material-ui/icons/Repeat';
-import Replay from '@material-ui/icons/Replay';
-import Toc from '@material-ui/icons/Toc';
-import ControlPointIcon from '@material-ui/icons/ControlPoint';
-import MoreVert from '@material-ui/icons/MoreVert';
-import { SyntheticEvent, useState } from 'react';
+import { ButtonIcon, Menu, MenuItem, MenuTrigger } from '@backstage/ui';
+import {
+  RiAddCircleLine,
+  RiCloseCircleLine,
+  RiFileListLine,
+  RiMore2Line,
+  RiRepeatLine,
+  RiRestartLine,
+} from '@remixicon/react';
 import { usePermission } from '@backstage/plugin-permission-react';
 import {
   taskReadPermission,
@@ -36,7 +31,7 @@ import {
 import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
 import { scaffolderTranslationRef } from '../../translation';
 
-type ContextMenuProps = {
+export type ContextMenuProps = {
   cancelEnabled?: boolean;
   canRetry: boolean;
   isRetryableTask: boolean;
@@ -49,13 +44,9 @@ type ContextMenuProps = {
   taskId?: string;
   isCancelButtonDisabled: boolean;
   onCancel: () => void;
+  /** Set when the menu isn't placed on a colored page header */
+  plain?: boolean;
 };
-
-const useStyles = makeStyles<Theme, { fontColor: string }>(() => ({
-  button: {
-    color: ({ fontColor }) => fontColor,
-  },
-}));
 
 export const ContextMenu = (props: ContextMenuProps) => {
   const {
@@ -69,11 +60,8 @@ export const ContextMenu = (props: ContextMenuProps) => {
     onToggleLogs,
     onToggleButtonBar,
     taskId,
+    plain,
   } = props;
-  const { getPageTheme } = useTheme();
-  const pageTheme = getPageTheme({ themeId: 'website' });
-  const classes = useStyles({ fontColor: pageTheme.fontColor });
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement>();
   const { t } = useTranslationRef(scaffolderTranslationRef);
 
   const { allowed: canReadTask } = usePermission({
@@ -89,85 +77,59 @@ export const ContextMenu = (props: ContextMenuProps) => {
   const canStartOver = canReadTask && canCreateTask;
 
   return (
-    <>
-      <IconButton
-        aria-label="more"
-        aria-controls="long-menu"
-        aria-haspopup="true"
-        onClick={(event: SyntheticEvent<HTMLButtonElement>) => {
-          setAnchorEl(event.currentTarget);
-        }}
+    <MenuTrigger>
+      <ButtonIcon
+        variant={plain ? 'tertiary' : 'secondary'}
+        icon={<RiMore2Line />}
+        aria-label={t('ongoingTask.contextMenu.moreOptions')}
+        style={plain ? undefined : { marginRight: 'var(--bui-space-4)' }}
         data-testid="menu-button"
-        className={classes.button}
-      >
-        <MoreVert />
-      </IconButton>
-      <Popover
-        open={Boolean(anchorEl)}
-        onClose={() => setAnchorEl(undefined)}
-        anchorEl={anchorEl}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      >
-        <MenuList>
-          <MenuItem onClick={() => onToggleLogs?.(!logsVisible)}>
-            <ListItemIcon>
-              <Toc fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                logsVisible
-                  ? t('ongoingTask.contextMenu.hideLogs')
-                  : t('ongoingTask.contextMenu.showLogs')
-              }
-            />
-          </MenuItem>
-          <MenuItem onClick={() => onToggleButtonBar?.(!buttonBarVisible)}>
-            <ListItemIcon>
-              <ControlPointIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                buttonBarVisible
-                  ? t('ongoingTask.contextMenu.hideButtonBar')
-                  : t('ongoingTask.contextMenu.showButtonBar')
-              }
-            />
-          </MenuItem>
+      />
+      <Menu placement="bottom end">
+        <MenuItem
+          onAction={() => onToggleLogs?.(!logsVisible)}
+          iconStart={<RiFileListLine />}
+        >
+          {logsVisible
+            ? t('ongoingTask.contextMenu.hideLogs')
+            : t('ongoingTask.contextMenu.showLogs')}
+        </MenuItem>
+        <MenuItem
+          onAction={() => onToggleButtonBar?.(!buttonBarVisible)}
+          iconStart={<RiAddCircleLine />}
+        >
+          {buttonBarVisible
+            ? t('ongoingTask.contextMenu.hideButtonBar')
+            : t('ongoingTask.contextMenu.showButtonBar')}
+        </MenuItem>
+        <MenuItem
+          onAction={onStartOver}
+          isDisabled={cancelEnabled || !canStartOver}
+          iconStart={<RiRepeatLine />}
+          data-testid="start-over-task"
+        >
+          {t('ongoingTask.contextMenu.startOver')}
+        </MenuItem>
+        {isRetryableTask && (
           <MenuItem
-            onClick={onStartOver}
-            disabled={cancelEnabled || !canStartOver}
-            data-testid="start-over-task"
+            onAction={onRetry}
+            isDisabled={cancelEnabled || !canRetry}
+            iconStart={<RiRestartLine />}
+            data-testid="retry-task"
           >
-            <ListItemIcon>
-              <Repeat fontSize="small" />
-            </ListItemIcon>
-            <ListItemText primary={t('ongoingTask.contextMenu.startOver')} />
+            {t('ongoingTask.contextMenu.retry')}
           </MenuItem>
-          {isRetryableTask && (
-            <MenuItem
-              onClick={onRetry}
-              disabled={cancelEnabled || !canRetry}
-              data-testid="retry-task"
-            >
-              <ListItemIcon>
-                <Replay fontSize="small" />
-              </ListItemIcon>
-              <ListItemText primary={t('ongoingTask.contextMenu.retry')} />
-            </MenuItem>
-          )}
-          <MenuItem
-            onClick={props.onCancel}
-            disabled={props.isCancelButtonDisabled}
-            data-testid="cancel-task"
-          >
-            <ListItemIcon>
-              <Cancel fontSize="small" />
-            </ListItemIcon>
-            <ListItemText primary={t('ongoingTask.contextMenu.cancel')} />
-          </MenuItem>
-        </MenuList>
-      </Popover>
-    </>
+        )}
+        <MenuItem
+          onAction={props.onCancel}
+          isDisabled={props.isCancelButtonDisabled}
+          iconStart={<RiCloseCircleLine />}
+          color="danger"
+          data-testid="cancel-task"
+        >
+          {t('ongoingTask.contextMenu.cancel')}
+        </MenuItem>
+      </Menu>
+    </MenuTrigger>
   );
 };

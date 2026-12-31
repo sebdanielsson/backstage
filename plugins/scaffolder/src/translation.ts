@@ -387,6 +387,7 @@ export const scaffolderTranslationRef = createTranslationRef({
       breadcrumbFallbackTitle: 'Template',
       pageContextMenu: {
         editConfigurationTitle: 'Edit Configuration',
+        editConfigurationNewTabLabel: 'Edit Configuration, opens in a new tab',
       },
     },
     templateEditorToolbar: {

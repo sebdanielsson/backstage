@@ -1150,6 +1150,7 @@ export const scaffolderTranslationRef: import('@backstage/frontend-plugin-api').
     readonly 'templateListPage.title': 'Create a new component';
     readonly 'templateTypePicker.title': 'Categories';
     readonly 'templateWizardPage.breadcrumbFallbackTitle': 'Template';
+    readonly 'templateWizardPage.pageContextMenu.editConfigurationNewTabLabel': 'Edit Configuration, opens in a new tab';
     readonly 'templateWizardPage.pageContextMenu.editConfigurationTitle': 'Edit Configuration';
     readonly 'templateWizardPage.pageTitle': 'Create a new component';
     readonly 'templateWizardPage.subtitle': 'Create new software components using standard templates in your organization';

@@ -16,7 +16,8 @@
 
 import { renderInTestApp } from '@backstage/test-utils';
 import { OwnerListPicker } from './OwnerListPicker';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 describe('<OwnerListPicker />', () => {
   it('should render the tasks owner filter', async () => {
@@ -41,5 +42,25 @@ describe('<OwnerListPicker />', () => {
 
     fireEvent.click(getByText('All'));
     expect(props.onSelectOwner).toHaveBeenCalledWith('all');
+  });
+
+  it('should show the selected owner and select with the keyboard', async () => {
+    const onSelectOwner = jest.fn();
+
+    await renderInTestApp(
+      <OwnerListPicker filter="owned" onSelectOwner={onSelectOwner} />,
+    );
+
+    const owned = await screen.findByRole('row', { name: 'Owned' });
+    const all = await screen.findByRole('row', { name: 'All' });
+    expect(owned).toHaveAttribute('aria-selected', 'true');
+    expect(all).toHaveAttribute('aria-selected', 'false');
+
+    await userEvent.click(owned);
+    expect(onSelectOwner).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(onSelectOwner).toHaveBeenCalledTimes(1);
+    expect(onSelectOwner).toHaveBeenCalledWith('all');
   });
 });

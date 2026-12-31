@@ -15,38 +15,46 @@
  */
 import { CodeSnippet, MarkdownContent } from '@backstage/core-components';
 import { ScaffolderUsageExample } from '@backstage/plugin-scaffolder-react';
-import Box from '@material-ui/core/Box';
-import Grid from '@material-ui/core/Grid';
+import { Grid, GridItem } from '@backstage/ui';
 import { Fragment } from 'react';
 
 export const ScaffolderUsageExamplesTable = (props: {
   examples: ScaffolderUsageExample[];
 }) => {
   return (
-    <Grid data-testid="examples" container>
+    <Grid
+      data-testid="examples"
+      columns={{ initial: '1', lg: '12' }}
+      gap="8"
+      p="2"
+    >
       {props.examples.map((example, index) => {
         return (
           <Fragment key={`example-${index}`}>
-            <Grid data-testid={`example_desc${index}`} item lg={3}>
-              <Box padding={1} style={{ overflowX: 'auto' }}>
-                {example.description && (
-                  <MarkdownContent content={example.description} />
-                )}
-                {example.notes?.length && (
-                  <MarkdownContent content={example.notes} />
-                )}
-              </Box>
-            </Grid>
-            <Grid data-testid={`example_code${index}`} item lg={9}>
-              <Box padding={1}>
-                <CodeSnippet
-                  text={example.example?.trim()}
-                  showLineNumbers
-                  showCopyCodeButton
-                  language="yaml"
-                />
-              </Box>
-            </Grid>
+            <GridItem
+              data-testid={`example_desc${index}`}
+              colSpan={{ initial: '1', lg: '3' }}
+              style={{ overflowX: 'auto' }}
+            >
+              {example.description && (
+                <MarkdownContent content={example.description} />
+              )}
+              {example.notes?.length && (
+                <MarkdownContent content={example.notes} />
+              )}
+            </GridItem>
+            <GridItem
+              data-testid={`example_code${index}`}
+              colSpan={{ initial: '1', lg: '9' }}
+              style={{ minWidth: 0 }}
+            >
+              <CodeSnippet
+                text={example.example?.trim()}
+                showLineNumbers
+                showCopyCodeButton
+                language="yaml"
+              />
+            </GridItem>
           </Fragment>
         );
       })}

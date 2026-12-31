@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { DateTime } from 'luxon';
-import Typography from '@material-ui/core/Typography';
+import { Text } from '@backstage/ui';
 
 interface CreatedAtColumnProps {
   createdAt: string;
@@ -30,5 +30,9 @@ export function CreatedAtColumn({ createdAt, locale }: CreatedAtColumnProps) {
     ...DateTime.DATETIME_SHORT_WITH_SECONDS,
   });
 
-  return <Typography paragraph>{formatted}</Typography>;
+  return (
+    <Text as="p" variant="body-large">
+      {formatted}
+    </Text>
+  );
 }
