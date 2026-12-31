@@ -20,6 +20,7 @@ import {
   mockApis,
 } from '@backstage/test-utils';
 import { act, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { configApiRef } from '@backstage/core-plugin-api';
 import { toastApiRef } from '@backstage/frontend-plugin-api';
 import { permissionApiRef } from '@backstage/plugin-permission-react';
@@ -268,6 +269,74 @@ describe('ScheduledTasksContent', () => {
     );
   });
 
+  it('sorts and searches the tasks', async () => {
+    mockDevToolsApi.getScheduledTasksByPlugin.mockResolvedValue({
+      scheduledTasks: [
+        mockTaskB,
+        {
+          ...mockTaskA,
+          taskState: { status: 'running', startedAt: new Date().toISOString() },
+        },
+      ],
+    });
+    await renderComponent();
+
+    await screen.findByText('task-a');
+    const taskIds = () =>
+      screen.getAllByText(/^task-/).map(element => element.textContent);
+    expect(taskIds()).toEqual(['task-b', 'task-a']);
+
+    await userEvent.click(
+      screen.getByRole('columnheader', { name: 'Task ID' }),
+    );
+    await waitFor(() => expect(taskIds()).toEqual(['task-a', 'task-b']));
+    await userEvent.click(
+      screen.getByRole('columnheader', { name: 'Task ID' }),
+    );
+    await waitFor(() => expect(taskIds()).toEqual(['task-b', 'task-a']));
+    await userEvent.click(screen.getByRole('columnheader', { name: 'Status' }));
+    await waitFor(() => expect(taskIds()).toEqual(['task-b', 'task-a']));
+
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'Search' }),
+      'runn',
+    );
+    await waitFor(() => expect(taskIds()).toEqual(['task-a']));
+  });
+
+  it('shows tasks with the same ID', async () => {
+    mockDevToolsApi.getScheduledTasksByPlugin.mockResolvedValue({
+      scheduledTasks: [mockTaskA, mockTaskA],
+    });
+    await renderComponent();
+    expect(await screen.findAllByText('task-a')).toHaveLength(2);
+  });
+
+  it('shows the details of a task', async () => {
+    mockDevToolsApi.getScheduledTasksByPlugin.mockResolvedValue({
+      scheduledTasks: [
+        {
+          ...mockTaskA,
+          taskState: {
+            status: 'idle',
+            startsAt: new Date().toISOString(),
+            lastRunError: 'It broke',
+          },
+        },
+      ],
+    });
+
+    await renderComponent();
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Expand.*task-a/ }),
+    );
+    expect(screen.getByText('It broke')).toBeInTheDocument();
+    expect(screen.getByText('Scope:').nextSibling).toHaveTextContent(
+      mockTaskA.scope,
+    );
+  });
+
   it('exposes the permission indicator without a nonfunctional button', async () => {
     mockDevToolsApi.getScheduledTasksByPlugin.mockResolvedValue({
       scheduledTasks: [mockTaskA],
@@ -281,7 +350,9 @@ describe('ScheduledTasksContent', () => {
     expect(
       screen.queryByRole('button', { name: 'Trigger' }),
     ).not.toBeInTheDocument();
-    act(() => indicator.focus());
+    // Focus enters the table on the row, arrow keys then move within it
+    act(() => screen.getByRole('row', { name: /task-a/ }).focus());
+    await userEvent.keyboard('{ArrowLeft}');
     expect(indicator).toHaveFocus();
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'You are not allowed to perform this action',
@@ -344,7 +415,7 @@ describe('ScheduledTasksContent', () => {
     await renderComponent();
     expect(await screen.findByText('task-a')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByRole('textbox', { name: /search/i }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: /search/i }), {
       target: { value: 'no-matching-task' },
     });
     expect(

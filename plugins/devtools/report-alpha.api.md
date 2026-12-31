@@ -341,6 +341,9 @@ export const devToolsTranslationRef: import('@backstage/frontend-plugin-api').Tr
     readonly 'infoTab.title': 'Info';
     readonly 'page.title': 'DevTools';
     readonly 'scheduledTasksTab.title': 'Scheduled Tasks';
+    readonly 'scheduledTasksTable.noSearchResults': 'No records to display';
+    readonly 'scheduledTasksTable.searchLabel': 'Search';
+    readonly 'scheduledTasksTable.searchPlaceholder': 'Filter';
   }
 >;
 

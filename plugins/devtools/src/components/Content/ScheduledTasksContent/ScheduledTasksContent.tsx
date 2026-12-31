@@ -16,24 +16,25 @@
 
 import { useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import {
-  ErrorPanel,
-  Progress,
-  Table,
-  TableColumn,
-} from '@backstage/core-components';
+import { ErrorPanel, Progress } from '@backstage/core-components';
 import { ResponseError } from '@backstage/errors';
 import {
   Alert,
   Box,
   ButtonIcon,
+  Cell,
+  CellText,
   Combobox,
   Flex,
+  SearchField,
+  Table,
   Text,
   Tooltip,
   TooltipTrigger,
   VisuallyHidden,
   useBgConsumer,
+  useTable,
+  type ColumnConfig,
 } from '@backstage/ui';
 import { Focusable } from 'react-aria-components';
 import { useScheduledTasks, useScheduledTasksOperations } from '../../../hooks';
@@ -52,7 +53,8 @@ import {
 } from '@remixicon/react';
 import { ScheduledTaskDetailPanel } from './ScheduledTaskDetailedPanel';
 import { RequirePermission } from '@backstage/plugin-permission-react';
-import { toastApiRef } from '@backstage/frontend-plugin-api';
+import { toastApiRef, useTranslationRef } from '@backstage/frontend-plugin-api';
+import { devToolsTranslationRef } from '../../../translation';
 import styles from './ScheduledTasksContent.module.css';
 
 const StatusDisplay = ({ icon, text }: { icon: ReactNode; text: string }) => (
@@ -79,6 +81,101 @@ const CreateNotAllowed = () => {
       </Focusable>
       <Tooltip>You are not allowed to perform this action</Tooltip>
     </TooltipTrigger>
+  );
+};
+
+type ScheduledTaskRow = TaskApiTasksResponse & { id: string };
+
+const getLastRun = (task: TaskApiTasksResponse) =>
+  task.taskState?.lastRunEndedAt
+    ? new Date(task.taskState.lastRunEndedAt).toLocaleString()
+    : 'N/A';
+
+const getNextRun = (task: TaskApiTasksResponse) =>
+  task.taskState?.status === 'idle' && task.taskState.startsAt
+    ? new Date(task.taskState.startsAt).toLocaleString()
+    : 'N/A';
+
+const getSortValue = (task: TaskApiTasksResponse, column: string | number) => {
+  switch (column) {
+    case 'status':
+      return task.taskState?.status ?? '';
+    case 'lastRun':
+      return task.taskState?.lastRunEndedAt ?? '';
+    default:
+      return task.taskId;
+  }
+};
+
+const ScheduledTasksTable = ({
+  plugin,
+  tasks,
+  columns,
+}: {
+  plugin: string;
+  tasks: TaskApiTasksResponse[];
+  columns: ColumnConfig<ScheduledTaskRow>[];
+}) => {
+  const { t } = useTranslationRef(devToolsTranslationRef);
+  const { tableProps, search } = useTable({
+    mode: 'complete',
+    data: tasks.map((task, index) => ({
+      ...task,
+      // The scheduler can return the same task ID more than once
+      id:
+        tasks.findIndex(({ taskId }) => taskId === task.taskId) === index
+          ? task.taskId
+          : `${task.taskId}:${index}`,
+    })),
+    paginationOptions: { pageSize: 5, pageSizeOptions: [5, 10, 20] },
+    sortFn: (data, { column, direction }) =>
+      [...data].sort(
+        (a, b) =>
+          getSortValue(a, column).localeCompare(getSortValue(b, column)) *
+          (direction === 'descending' ? -1 : 1),
+      ),
+    searchFn: (data, query) => {
+      const q = query.toLocaleLowerCase('en-US');
+      return data.filter(task =>
+        [task.taskId, task.taskState?.status].some(value =>
+          value?.toLocaleLowerCase('en-US').includes(q),
+        ),
+      );
+    },
+  });
+
+  return (
+    <>
+      <Flex justify="between" align="center" mb="2">
+        <Text variant="title-small" as="h2">
+          Scheduled Tasks ({plugin})
+        </Text>
+        <SearchField
+          aria-label={t('scheduledTasksTable.searchLabel')}
+          placeholder={t('scheduledTasksTable.searchPlaceholder')}
+          className={styles.search}
+          {...search}
+        />
+      </Flex>
+      <Table
+        {...tableProps}
+        columnConfig={columns}
+        rowConfig={{
+          renderDetails: task => <ScheduledTaskDetailPanel rowData={task} />,
+        }}
+        emptyState={
+          tasks.length === 0 ? (
+            <Alert
+              status="info"
+              icon
+              description={`No scheduled tasks found for ${plugin}.`}
+            />
+          ) : (
+            <Text>{t('scheduledTasksTable.noSearchResults')}</Text>
+          )
+        }
+      />
+    </>
   );
 };
 
@@ -143,137 +240,143 @@ export const ScheduledTasksContent = () => {
     );
   }
 
-  const columns: TableColumn<TaskApiTasksResponse>[] = [
+  const columns: ColumnConfig<ScheduledTaskRow>[] = [
     {
-      title: 'Task ID',
-      field: 'taskId',
-      width: '35%',
-      render: (rowData: TaskApiTasksResponse) => (
-        <Flex align="center" gap="2">
-          {rowData.taskState?.lastRunError && (
-            <RiErrorWarningFill
-              size={20}
-              className={styles.errorIcon}
-              aria-label="Last run failed"
-              role="img"
-            />
-          )}
-          <Text variant="body-medium">{rowData.taskId}</Text>
-        </Flex>
+      id: 'taskId',
+      label: 'Task ID',
+      isRowHeader: true,
+      isSortable: true,
+      width: '3.5fr',
+      cell: task => (
+        <CellText
+          title={task.taskId}
+          leadingIcon={
+            task.taskState?.lastRunError && (
+              <RiErrorWarningFill
+                size={20}
+                className={styles.errorIcon}
+                aria-label="Last run failed"
+                role="img"
+              />
+            )
+          }
+        />
       ),
     },
     {
-      title: 'Status',
-      field: 'taskState.status',
-      width: '15%',
-      render: (rowData: TaskApiTasksResponse) => {
-        const status = rowData.taskState?.status;
+      id: 'status',
+      label: 'Status',
+      isSortable: true,
+      width: '1.5fr',
+      cell: task => {
+        const status = task.taskState?.status;
 
         if (status === 'idle') {
           return (
-            <StatusDisplay icon={<RiMoonClearLine size={20} />} text="Idle" />
+            <Cell>
+              <StatusDisplay icon={<RiMoonClearLine size={20} />} text="Idle" />
+            </Cell>
           );
         }
 
         if (status === 'running') {
           return (
-            <StatusDisplay
-              icon={
-                <RiLoader4Line
-                  size={20}
-                  className={styles.spinner}
-                  aria-hidden
-                />
-              }
-              text="Running"
-            />
+            <Cell>
+              <StatusDisplay
+                icon={
+                  <RiLoader4Line
+                    size={20}
+                    className={styles.spinner}
+                    aria-hidden
+                  />
+                }
+                text="Running"
+              />
+            </Cell>
           );
         }
 
-        return <Text variant="body-small">{status || 'N/A'}</Text>;
+        return <CellText title={status || 'N/A'} />;
       },
     },
     {
-      title: 'Last Run',
-      field: 'taskState.lastRunEndedAt',
-      width: '25%',
-      render: (rowData: TaskApiTasksResponse) =>
-        rowData.taskState?.lastRunEndedAt
-          ? new Date(rowData.taskState.lastRunEndedAt).toLocaleString()
-          : 'N/A',
+      id: 'lastRun',
+      label: 'Last Run',
+      isSortable: true,
+      width: '2fr',
+      cell: task => <CellText title={getLastRun(task)} />,
     },
     {
-      title: 'Next Run',
-      width: '15%',
-      render: (rowData: TaskApiTasksResponse) =>
-        rowData.taskState?.status === 'idle' && rowData.taskState.startsAt
-          ? new Date(rowData.taskState.startsAt).toLocaleString()
-          : 'N/A',
+      id: 'nextRun',
+      label: 'Next Run',
+      width: '2fr',
+      cell: task => <CellText title={getNextRun(task)} />,
     },
     {
-      title: 'Actions',
-      render: (rowData: TaskApiTasksResponse) => (
-        <RequirePermission
-          permission={devToolsTaskSchedulerCreatePermission}
-          errorPage={<CreateNotAllowed />}
-        >
-          <Flex justify="center" gap="1">
-            <TooltipTrigger>
-              <ButtonIcon
-                aria-label="Trigger"
-                variant="tertiary"
-                icon={<RiRefreshLine />}
-                isDisabled={isLoading}
-                onPress={async () => {
-                  try {
-                    await triggerTask(selectedPlugin, rowData.taskId);
-                    toastApi.post({
-                      title: `Successfully triggered task ${rowData.taskId}`,
-                      status: 'success',
-                    });
-                  } catch (e) {
-                    toastApi.post({
-                      title: `Error triggering task ${rowData.taskId}: ${e.message}`,
-                      status: 'danger',
-                    });
-                  } finally {
-                    refresh();
-                  }
-                }}
-              />
-              <Tooltip>Run Task</Tooltip>
-            </TooltipTrigger>
-            <TooltipTrigger>
-              <ButtonIcon
-                aria-label="Cancel"
-                variant="tertiary"
-                icon={<RiStopFill />}
-                isDisabled={isLoading}
-                onPress={async () => {
-                  try {
-                    await cancelTask(selectedPlugin, rowData.taskId);
-                    toastApi.post({
-                      title: `Successfully cancelled task ${rowData.taskId}`,
-                      status: 'success',
-                    });
-                  } catch (e) {
-                    toastApi.post({
-                      title: `Error cancelling task ${rowData.taskId}: ${e.message}`,
-                      status: 'danger',
-                    });
-                  } finally {
-                    refresh();
-                  }
-                }}
-              />
-              <Tooltip>Cancel Task</Tooltip>
-            </TooltipTrigger>
-          </Flex>
-        </RequirePermission>
+      id: 'actions',
+      label: 'Actions',
+      width: 100,
+      cell: task => (
+        <Cell>
+          <RequirePermission
+            permission={devToolsTaskSchedulerCreatePermission}
+            errorPage={<CreateNotAllowed />}
+          >
+            <Flex gap="1">
+              <TooltipTrigger>
+                <ButtonIcon
+                  aria-label="Trigger"
+                  variant="tertiary"
+                  icon={<RiRefreshLine />}
+                  isDisabled={isLoading}
+                  onPress={async () => {
+                    try {
+                      await triggerTask(selectedPlugin, task.taskId);
+                      toastApi.post({
+                        title: `Successfully triggered task ${task.taskId}`,
+                        status: 'success',
+                      });
+                    } catch (e) {
+                      toastApi.post({
+                        title: `Error triggering task ${task.taskId}: ${e.message}`,
+                        status: 'danger',
+                      });
+                    } finally {
+                      refresh();
+                    }
+                  }}
+                />
+                <Tooltip>Run Task</Tooltip>
+              </TooltipTrigger>
+              <TooltipTrigger>
+                <ButtonIcon
+                  aria-label="Cancel"
+                  variant="tertiary"
+                  icon={<RiStopFill />}
+                  isDisabled={isLoading}
+                  onPress={async () => {
+                    try {
+                      await cancelTask(selectedPlugin, task.taskId);
+                      toastApi.post({
+                        title: `Successfully cancelled task ${task.taskId}`,
+                        status: 'success',
+                      });
+                    } catch (e) {
+                      toastApi.post({
+                        title: `Error cancelling task ${task.taskId}: ${e.message}`,
+                        status: 'danger',
+                      });
+                    } finally {
+                      refresh();
+                    }
+                  }}
+                />
+                <Tooltip>Cancel Task</Tooltip>
+              </TooltipTrigger>
+            </Flex>
+          </RequirePermission>
+        </Cell>
       ),
-      sorting: false,
-      width: '10%',
-      align: 'center',
     },
   ];
 
@@ -348,27 +451,10 @@ export const ScheduledTasksContent = () => {
       )}
 
       {!isLoadingDifferentPlugin && !error && scheduledTasks && (
-        <Table
-          title={`Scheduled Tasks (${selectedPlugin})`}
-          options={{
-            paging: true,
-            search: true,
-            sorting: true,
-            searchFieldAlignment: 'right',
-            padding: 'dense',
-          }}
+        <ScheduledTasksTable
+          plugin={selectedPlugin}
+          tasks={scheduledTasks}
           columns={columns}
-          data={scheduledTasks || []}
-          emptyContent={
-            <Alert
-              status="info"
-              icon
-              description={`No scheduled tasks found for ${selectedPlugin}.`}
-            />
-          }
-          detailPanel={({ rowData }) => {
-            return <ScheduledTaskDetailPanel rowData={rowData} />;
-          }}
         />
       )}
     </Box>

@@ -1,4 +1,8 @@
 @layer components {
+  .search {
+    max-width: 280px;
+  }
+
   .pluginSelect {
     min-width: 240px;
   }
@@ -45,7 +49,7 @@
 
   .errorIcon {
     flex-shrink: 0;
-    color: var(--bui-fg-danger);
+    fill: var(--bui-fg-danger);
   }
 
   .spinner {

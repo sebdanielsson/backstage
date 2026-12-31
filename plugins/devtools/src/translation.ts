@@ -35,5 +35,10 @@ export const devToolsTranslationRef = createTranslationRef({
     scheduledTasksTab: {
       title: 'Scheduled Tasks',
     },
+    scheduledTasksTable: {
+      searchLabel: 'Search',
+      searchPlaceholder: 'Filter',
+      noSearchResults: 'No records to display',
+    },
   },
 });
