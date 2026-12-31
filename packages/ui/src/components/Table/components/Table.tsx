@@ -26,26 +26,42 @@ import { TableWrapperDefinition } from '../definition';
 import { TableRoot } from './TableRoot';
 import { TableHeader } from './TableHeader';
 import { TableBody } from './TableBody';
-import { Row } from './Row';
+import { RowWithDetails } from './Row';
+import { Cell } from './Cell';
 import { Column } from './Column';
 import { TablePagination } from '../../TablePagination';
+import { ButtonIcon } from '../../ButtonIcon';
+import { RiArrowRightSLine } from '@remixicon/react';
 import type {
   TableProps,
   TableItem,
+  ColumnConfig,
   RowConfig,
   RowRenderFn,
   TablePaginationType,
 } from '../types';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { VisuallyHidden } from '../../VisuallyHidden';
 import { Flex } from '../../Flex';
 import { TableBodySkeleton } from './TableBodySkeleton';
 import { Text } from '../../Text';
 
+const EXPAND_COLUMN_ID = 'bui-table-expand';
+
 function isRowRenderFn<T extends TableItem>(
   rowConfig: RowConfig<T> | RowRenderFn<T> | undefined,
 ): rowConfig is RowRenderFn<T> {
   return typeof rowConfig === 'function';
+}
+
+// The values that React renders nothing for
+function hasDetailsContent(details: ReactNode): boolean {
+  return (
+    details !== undefined &&
+    details !== null &&
+    details !== '' &&
+    typeof details !== 'boolean'
+  );
 }
 
 function useDisabledRows<T extends TableItem>({
@@ -127,10 +143,44 @@ export function Table<T extends TableItem>({
   } = useDefinition(TableWrapperDefinition, { className });
   const liveRegionId = useId();
 
-  const visibleColumns = useMemo(
-    () => columnConfig.filter(col => !col.isHidden),
-    [columnConfig],
-  );
+  const renderDetails = isRowRenderFn(rowConfig)
+    ? undefined
+    : rowConfig?.renderDetails;
+  const hasDetails = !!renderDetails;
+
+  const visibleColumns = useMemo(() => {
+    const columns = columnConfig.filter(col => !col.isHidden);
+    if (!hasDetails) {
+      return columns;
+    }
+    const expandColumn: ColumnConfig<T> = {
+      id: EXPAND_COLUMN_ID,
+      label: '',
+      header: () => (
+        <Column
+          id={EXPAND_COLUMN_ID}
+          width={48}
+          minWidth={48}
+          maxWidth={48}
+          className={classes.headExpand}
+        >
+          <VisuallyHidden>Details</VisuallyHidden>
+        </Column>
+      ),
+      cell: () => (
+        <Cell>
+          <ButtonIcon
+            slot="chevron"
+            size="small"
+            variant="tertiary"
+            icon={<RiArrowRightSLine />}
+            className={classes.expandButton}
+          />
+        </Cell>
+      ),
+    };
+    return [expandColumn, ...columns];
+  }, [columnConfig, hasDetails, classes.headExpand, classes.expandButton]);
   const disabledRows = useDisabledRows({ data, rowConfig });
 
   const {
@@ -213,6 +263,7 @@ export function Table<T extends TableItem>({
               stale={isStale}
               isPending={isInitialLoading}
               aria-describedby={liveRegionId}
+              treeColumn={hasDetails ? EXPAND_COLUMN_ID : undefined}
             >
               <TableHeader columns={visibleColumns}>
                 {column =>
@@ -239,7 +290,7 @@ export function Table<T extends TableItem>({
               ) : (
                 <TableBody
                   items={data}
-                  dependencies={[visibleColumns]}
+                  dependencies={[visibleColumns, renderDetails]}
                   renderEmptyState={
                     emptyState
                       ? () => <Flex p="3">{emptyState}</Flex>
@@ -256,8 +307,11 @@ export function Table<T extends TableItem>({
                       });
                     }
 
+                    const details = renderDetails?.(item);
+                    const hasContent = hasDetailsContent(details);
+
                     return (
-                      <Row
+                      <RowWithDetails
                         id={String(item.id)}
                         columns={visibleColumns}
                         href={rowConfig?.getHref?.(item)}
@@ -266,9 +320,23 @@ export function Table<T extends TableItem>({
                             ? () => rowConfig?.onClick?.(item)
                             : undefined
                         }
+                        details={
+                          hasContent
+                            ? {
+                                columnCount: visibleColumns.length,
+                                content: details,
+                              }
+                            : undefined
+                        }
                       >
-                        {column => column.cell(item)}
-                      </Row>
+                        {column =>
+                          column.id === EXPAND_COLUMN_ID && !hasContent ? (
+                            <Cell />
+                          ) : (
+                            column.cell(item)
+                          )
+                        }
+                      </RowWithDetails>
                     );
                   }}
                 </TableBody>

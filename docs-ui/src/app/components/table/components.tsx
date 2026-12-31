@@ -325,6 +325,29 @@ export function RowActionsExample() {
 }
 
 // =============================================================================
+// Row Details Example
+// =============================================================================
+
+export function RowDetailsExample() {
+  const { tableProps } = useTable({
+    mode: 'complete',
+    getData: () => catalogData.slice(0, 5),
+  });
+
+  return (
+    <MemoryRouter>
+      <Table
+        columnConfig={selectionColumns}
+        rowConfig={{
+          renderDetails: item => <Text>{item.description}</Text>,
+        }}
+        {...tableProps}
+      />
+    </MemoryRouter>
+  );
+}
+
+// =============================================================================
 // Empty State Example
 // =============================================================================
 

@@ -3239,6 +3239,7 @@ export interface RowConfig<T extends TableItem> {
   getHref?: (item: T) => string | undefined;
   onClick?: (item: T) => void;
   getIsDisabled?: (item: T) => boolean;
+  renderDetails?: (item: T) => import('react').ReactNode;
 }
 
 // @public

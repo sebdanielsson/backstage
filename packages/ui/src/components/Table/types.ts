@@ -240,6 +240,20 @@ export interface RowConfig<T extends TableItem> {
   getHref?: (item: T) => string | undefined;
   onClick?: (item: T) => void;
   getIsDisabled?: (item: T) => boolean;
+  /**
+   * Renders extra content for a row, such as the errors of a failed item. Adds
+   * a button to each row that shows and hides the content below it, unless the
+   * function returns nothing for the row.
+   *
+   * The button doesn't work in rows that `getIsDisabled` disables.
+   *
+   * All rows render again when the function changes, so keep it stable in large
+   * tables, for example with `useCallback`.
+   *
+   * With `virtualized`, use `estimatedRowHeight` so that the content can have
+   * its own height.
+   */
+  renderDetails?: (item: T) => ReactNode;
 }
 
 /**

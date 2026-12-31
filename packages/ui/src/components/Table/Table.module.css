@@ -68,6 +68,21 @@
     width: 40px;
   }
 
+  .bui-TableHeadExpand {
+    width: 48px;
+  }
+
+  .bui-TableExpandButton {
+    margin-block: calc(-1 * var(--bui-space-2));
+
+    & svg {
+      transition: transform 0.1s ease-in-out;
+    }
+    .bui-TableRow[data-expanded] & svg {
+      transform: rotate(90deg);
+    }
+  }
+
   .bui-TableHeadContent {
     display: flex;
     flex-direction: row;
@@ -229,6 +244,15 @@
       background-color: var(--bui-bg-neutral-1-disabled);
       cursor: not-allowed;
     }
+  }
+
+  /* Holds content of its own, so it doesn't react to the pointer like a row */
+  .bui-TableRowDetails {
+    border-bottom: 1px solid var(--bui-border-2);
+  }
+
+  .bui-TableCellDetails {
+    white-space: normal;
   }
 
   .bui-TableCell {

@@ -27,6 +27,7 @@ import type { RowProps } from '../types';
 import { isExternalLink } from '../../../utils/linkUtils';
 import clsx from 'clsx';
 import { Flex } from '../../Flex';
+import type { ReactNode } from 'react';
 
 /**
  * A table row that can optionally act as a navigation link or trigger an action when clicked, with analytics tracking.
@@ -34,6 +35,19 @@ import { Flex } from '../../Flex';
  * @public
  */
 export function Row<T extends object>(props: RowProps<T>) {
+  return <RowWithDetails {...props} />;
+}
+
+/**
+ * A row with an optional nested row for extra content, which is only rendered
+ * while the row is expanded.
+ *
+ * @internal
+ */
+export function RowWithDetails<T extends object>({
+  details,
+  ...props
+}: RowProps<T> & { details?: { columnCount: number; content: ReactNode } }) {
   const { ownProps, restProps, dataAttributes, analytics } = useDefinition(
     RowDefinition,
     props,
@@ -72,10 +86,12 @@ export function Row<T extends object>(props: RowProps<T>) {
     : undefined;
 
   let { selectionBehavior, selectionMode } = useTableOptions();
+  const hasSelectionColumn =
+    selectionBehavior === 'toggle' && selectionMode === 'multiple';
 
   const content = (
     <>
-      {selectionBehavior === 'toggle' && selectionMode === 'multiple' && (
+      {hasSelectionColumn && (
         <ReactAriaCell className={clsx(classes.cell, classes.cellSelection)}>
           <Flex justify="center" align="center">
             <Checkbox slot="selection" aria-label="Select row" />
@@ -83,6 +99,21 @@ export function Row<T extends object>(props: RowProps<T>) {
         </ReactAriaCell>
       )}
       <Collection items={columns}>{children}</Collection>
+      {details && (
+        <ReactAriaRow
+          id={`bui-table-details:${restProps.id}`}
+          className={classes.details}
+          isDisabled
+          disabledBehavior="selection"
+        >
+          <ReactAriaCell
+            colSpan={details.columnCount + (hasSelectionColumn ? 1 : 0)}
+            className={clsx(classes.cell, classes.detailsCell)}
+          >
+            {details.content}
+          </ReactAriaCell>
+        </ReactAriaRow>
+      )}
     </>
   );
 

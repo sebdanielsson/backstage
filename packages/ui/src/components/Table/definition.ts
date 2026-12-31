@@ -36,6 +36,8 @@ export const TableWrapperDefinition = defineComponent<{
     root: 'bui-TableWrapper',
     resizableContainer: 'bui-TableResizableContainer',
     scrollContainer: 'bui-TableScrollContainer',
+    headExpand: 'bui-TableHeadExpand',
+    expandButton: 'bui-TableExpandButton',
   },
   propDefs: {
     className: {},
@@ -98,6 +100,8 @@ export const RowDefinition = defineComponent<RowOwnProps>()({
     root: 'bui-TableRow',
     cell: 'bui-TableCell',
     cellSelection: 'bui-TableCellSelection',
+    details: 'bui-TableRowDetails',
+    detailsCell: 'bui-TableCellDetails',
   },
   propDefs: {
     columns: {},

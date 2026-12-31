@@ -32,6 +32,7 @@ import {
 import { Button } from '../../Button';
 import { Select } from '../../Select';
 import { Flex } from '../../Flex';
+import { Text } from '../../Text';
 import { data as data1 } from './mocked-data1';
 import { data as data4 } from './mocked-data4';
 import { selectionData, selectionColumns, tableStoriesMeta } from './utils';
@@ -677,6 +678,36 @@ export const RowClick: Story = {
         {...tableProps}
         columnConfig={columns}
         rowConfig={{ onClick: item => alert(`Clicked: ${item.name}`) }}
+      />
+    );
+  },
+};
+
+export const RowDetails: Story = {
+  render: () => {
+    const [selected, setSelected] = useState<Set<string | number> | 'all'>(
+      new Set(),
+    );
+
+    const { tableProps } = useTable({
+      mode: 'complete',
+      getData: () => selectionData,
+      paginationOptions: { pageSize: 10 },
+    });
+
+    return (
+      <Table
+        {...tableProps}
+        columnConfig={selectionColumns}
+        rowConfig={{
+          renderDetails: item => <Text>More about {item.name}</Text>,
+        }}
+        selection={{
+          mode: 'multiple',
+          behavior: 'toggle',
+          selected,
+          onSelectionChange: setSelected,
+        }}
       />
     );
   },

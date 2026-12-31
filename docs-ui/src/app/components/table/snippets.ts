@@ -177,6 +177,14 @@ export const tableRowActionsDisabledSnippet = `<Table
   {...tableProps}
 />`;
 
+export const tableRowDetailsSnippet = `<Table
+  columnConfig={columns}
+  rowConfig={{
+    renderDetails: item => <Text>{item.description}</Text>
+  }}
+  {...tableProps}
+/>`;
+
 export const tableEmptyStateSnippet = `const { tableProps, search } = useTable({
   mode: 'complete',
   data,

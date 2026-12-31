@@ -300,7 +300,8 @@ export const tablePropDefs: Record<string, PropDef> = {
     description: (
       <>
         Row configuration object with <Chip>getHref</Chip>, <Chip>onClick</Chip>
-        , <Chip>getIsDisabled</Chip>, or a render function for custom rows.
+        , <Chip>getIsDisabled</Chip>, <Chip>renderDetails</Chip>, or a render
+        function for custom rows.
       </>
     ),
   },

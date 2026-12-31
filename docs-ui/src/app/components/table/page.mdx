@@ -7,6 +7,7 @@ import {
   SearchExample,
   SelectionExample,
   RowActionsExample,
+  RowDetailsExample,
   EmptyStateExample,
   ColumnWidthsWithFrExample,
   ColumnWidthsWithConstraintsExample,
@@ -39,6 +40,7 @@ import {
   tableRowActionsHrefSnippet,
   tableRowActionsClickSnippet,
   tableRowActionsDisabledSnippet,
+  tableRowDetailsSnippet,
   tableEmptyStateSnippet,
   tableOffsetPaginationSnippet,
   tableCursorPaginationSnippet,
@@ -185,6 +187,12 @@ You can also disable specific rows from being clicked using `getIsDisabled`:
 <CodeBlock code={tableRowActionsDisabledSnippet} />
 
 <Snippet preview={<RowActionsExample />} code={tableRowActionsHrefSnippet} />
+
+### Row Details
+
+Use `renderDetails` when rows have more to show than fits in the columns, such as an error message or a log. Each row gets a button that shows and hides the content below it, unless `renderDetails` returns nothing for that row. The button doesn't work in rows that are disabled with `getIsDisabled`.
+
+<Snippet preview={<RowDetailsExample />} code={tableRowDetailsSnippet} />
 
 ### Empty State
 
