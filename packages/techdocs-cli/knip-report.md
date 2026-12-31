@@ -1,8 +1,9 @@
 # Knip report
 
-## Unused devDependencies (1)
+## Unused dependencies (2)
 
-| Name               | Location          | Severity |
-| :----------------- | :---------------- | :------- |
-| @types/webpack-env | package.json:65:6 | error    |
+| Name                          | Location          | Severity |
+| :---------------------------- | :---------------- | :------- |
+| @backstage/backend-plugin-api | package.json:49:6 | error    |
+| entities                      | package.json:56:6 | error    |
 

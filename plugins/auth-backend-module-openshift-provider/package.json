@@ -48,8 +48,7 @@
     "@backstage/config": "workspace:^",
     "@backstage/plugin-auth-backend": "workspace:^",
     "express": "^4.22.0",
-    "msw": "^3.0.4",
-    "supertest": "^7.1.0"
+    "msw": "^3.0.4"
   },
   "configSchema": "config.d.ts"
 }

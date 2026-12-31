@@ -1,10 +1,8 @@
 # Knip report
 
-## Unused devDependencies (3)
+## Unused devDependencies (1)
 
-| Name                          | Location          | Severity |
-| :---------------------------- | :---------------- | :------- |
-| @backstage/backend-test-utils | package.json:55:6 | error    |
-| @types/http-proxy-middleware  | package.json:58:6 | error    |
-| @backstage/config             | package.json:57:6 | error    |
+| Name                         | Location          | Severity |
+| :--------------------------- | :---------------- | :------- |
+| @types/http-proxy-middleware | package.json:56:6 | error    |
 

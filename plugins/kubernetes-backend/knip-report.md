@@ -4,4 +4,5 @@
 
 | Name                         | Location          | Severity |
 | :--------------------------- | :---------------- | :------- |
-| @types/http-proxy-middleware | package.json:65:6 | error    |
+| @types/http-proxy-middleware | package.json:64:6 | error    |
+

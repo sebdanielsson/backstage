@@ -39,6 +39,7 @@ import {
 } from '@backstage/core-app-api';
 
 import {
+  AnyApiFactory,
   createApiFactory,
   alertApiRef,
   analyticsApiRef,
@@ -99,7 +100,7 @@ const toastStatusToSeverity = (message: ToastApiMessage) => {
   }
 };
 
-export const apis = [
+export const apis: AnyApiFactory[] = [
   createApiFactory({
     api: discoveryApiRef,
     deps: { configApi: configApiRef },

@@ -49,13 +49,10 @@
     "test": "backstage-cli package test"
   },
   "dependencies": {
-    "@backstage/config": "workspace:^",
     "@backstage/errors": "workspace:^",
     "@backstage/frontend-plugin-api": "workspace:^",
-    "@backstage/types": "workspace:^",
     "@backstage/version-bridge": "workspace:^",
-    "history": "^5.0.0",
-    "zod": "^3.25.76 || ^4.0.0"
+    "history": "^5.0.0"
   },
   "devDependencies": {
     "@backstage/cli": "workspace:^",
@@ -65,7 +62,6 @@
     "@testing-library/dom": "^10.0.0",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^16.0.0",
-    "@testing-library/user-event": "^14.0.0",
     "@types/react": "^18.0.0",
     "react": "^18.0.2",
     "react-dom": "^18.0.2",

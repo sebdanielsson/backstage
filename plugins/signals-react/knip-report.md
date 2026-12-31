@@ -1,9 +1,8 @@
 # Knip report
 
-## Unused devDependencies (2)
+## Unused dependencies (1)
 
-| Name                   | Location          | Severity |
-| :--------------------- | :---------------- | :------- |
-| @testing-library/react | package.json:49:6 | error    |
-| @backstage/test-utils  | package.json:47:6 | error    |
+| Name                           | Location          | Severity |
+| :----------------------------- | :---------------- | :------- |
+| @backstage/frontend-plugin-api | package.json:43:6 | error    |
 

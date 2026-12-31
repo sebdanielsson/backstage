@@ -1,8 +1,8 @@
 # Knip report
 
-## Unused devDependencies (1)
+## Unused dependencies (1)
 
-| Name                        | Location          | Severity |
-| :-------------------------- | :---------------- | :------- |
-| @backstage/backend-defaults | package.json:54:6 | error    |
+| Name | Location          | Severity |
+| :-- | :---------------- | :------- |
+| zod | package.json:54:6 | error    |
 

@@ -218,7 +218,6 @@
     "@types/pg-format": "^1.0.5",
     "@types/yauzl": "^2.10.0",
     "better-sqlite3": "^13.2.0",
-    "get-port": "^5.1.1",
     "http-errors": "^2.0.0",
     "logform": "^2.3.2",
     "msw": "^3.0.4",

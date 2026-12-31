@@ -43,8 +43,6 @@
     "@backstage/plugin-notifications-common": "workspace:^",
     "@backstage/plugin-notifications-node": "workspace:^",
     "@backstage/types": "workspace:^",
-    "@slack/bolt": "^3.21.4",
-    "@slack/types": "^2.14.0",
     "@slack/web-api": "^7.5.0",
     "dataloader": "^2.0.0",
     "knex": "^3.0.0",
@@ -52,9 +50,7 @@
   },
   "devDependencies": {
     "@backstage/backend-test-utils": "workspace:^",
-    "@backstage/cli": "workspace:^",
-    "@backstage/test-utils": "workspace:^",
-    "@faker-js/faker": "^10.5.0"
+    "@backstage/cli": "workspace:^"
   },
   "configSchema": "config.d.ts"
 }

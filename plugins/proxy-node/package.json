@@ -52,9 +52,7 @@
     "http-proxy-middleware": "^2.0.0"
   },
   "devDependencies": {
-    "@backstage/backend-test-utils": "workspace:^",
     "@backstage/cli": "workspace:^",
-    "@backstage/config": "workspace:^",
     "@types/http-proxy-middleware": "^1.0.0"
   }
 }

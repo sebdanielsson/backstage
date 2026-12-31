@@ -36,10 +36,7 @@
     "test": "backstage-cli package test"
   },
   "dependencies": {
-    "@backstage/config": "workspace:^",
-    "@backstage/errors": "workspace:^",
-    "@backstage/types": "workspace:^",
-    "@module-federation/runtime": "~2.9.0"
+    "@backstage/errors": "workspace:^"
   },
   "devDependencies": {
     "@backstage/cli": "workspace:^"

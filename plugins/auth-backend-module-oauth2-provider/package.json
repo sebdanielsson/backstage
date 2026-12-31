@@ -36,7 +36,6 @@
   "dependencies": {
     "@backstage/backend-plugin-api": "workspace:^",
     "@backstage/plugin-auth-node": "workspace:^",
-    "passport": "^0.7.0",
     "passport-oauth2": "^1.6.1",
     "zod": "^4.2.0"
   },

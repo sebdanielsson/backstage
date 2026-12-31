@@ -69,7 +69,6 @@
     "@types/http-proxy": "^1.17.4",
     "@types/node": "^24.0.0",
     "@types/serve-handler": "^6.1.0",
-    "@types/webpack-env": "^1.15.3",
     "@types/ws": "^8.0.0",
     "find-process": "^2.0.0",
     "nodemon": "^3.0.1",

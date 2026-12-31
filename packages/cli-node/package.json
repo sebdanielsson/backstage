@@ -74,7 +74,6 @@
     "@backstage/test-utils": "workspace:^",
     "@swc/core": "^1.15.6",
     "@types/proper-lockfile": "^4",
-    "@types/shell-quote": "^1.7.5",
     "@types/yarnpkg__lockfile": "^1.1.4"
   },
   "peerDependencies": {

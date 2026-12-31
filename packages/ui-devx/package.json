@@ -51,7 +51,6 @@
   },
   "devDependencies": {
     "@backstage/cli": "workspace:^",
-    "@storybook/react-vite": "^10.4.0",
     "@testing-library/dom": "^10.0.0",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^16.0.0",

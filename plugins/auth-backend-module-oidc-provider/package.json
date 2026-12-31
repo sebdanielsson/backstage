@@ -40,17 +40,12 @@
     "@backstage/plugin-auth-node": "workspace:^",
     "@backstage/types": "workspace:^",
     "express": "^4.22.0",
-    "openid-client": "^5.5.0",
-    "passport": "^0.7.0",
-    "zod": "^3.25.76 || ^4.0.0"
+    "openid-client": "^5.5.0"
   },
   "devDependencies": {
     "@backstage/backend-defaults": "workspace:^",
     "@backstage/backend-test-utils": "workspace:^",
     "@backstage/cli": "workspace:^",
-    "cookie-parser": "^1.4.6",
-    "express-promise-router": "^4.1.1",
-    "express-session": "^1.17.3",
     "jose": "^6.1.0",
     "msw": "^3.0.4",
     "supertest": "^7.0.0"

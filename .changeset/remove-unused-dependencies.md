@@ -1,0 +1,54 @@
+---
+'@backstage/backend-dynamic-feature-service': patch
+'@backstage/backend-openapi-utils': patch
+'@backstage/backend-plugin-api': patch
+'@backstage/backend-test-utils': patch
+'@backstage/cli': patch
+'@backstage/cli-module-catalog': patch
+'@backstage/core-components': patch
+'@backstage/core-plugin-api': patch
+'@backstage/frontend-defaults': patch
+'@backstage/frontend-test-utils': patch
+'@backstage/integration-aws-node': patch
+'@backstage/module-federation-common': patch
+'@backstage/plugin-app': patch
+'@backstage/plugin-app-backend': patch
+'@backstage/plugin-app-react': patch
+'@backstage/plugin-app-visualizer': patch
+'@backstage/plugin-auth-backend-module-aws-alb-provider': patch
+'@backstage/plugin-auth-backend-module-azure-easyauth-provider': patch
+'@backstage/plugin-auth-backend-module-bitbucket-server-provider': patch
+'@backstage/plugin-auth-backend-module-guest-provider': patch
+'@backstage/plugin-auth-backend-module-oauth2-provider': patch
+'@backstage/plugin-auth-backend-module-oidc-provider': patch
+'@backstage/plugin-auth-backend-module-vmware-cloud-provider': patch
+'@backstage/plugin-catalog-backend': patch
+'@backstage/plugin-catalog-backend-module-unprocessed': patch
+'@backstage/plugin-catalog-graph': patch
+'@backstage/plugin-catalog-node': patch
+'@backstage/plugin-catalog-unprocessed-entities': patch
+'@backstage/plugin-devtools': patch
+'@backstage/plugin-devtools-backend': patch
+'@backstage/plugin-devtools-react': patch
+'@backstage/plugin-events-node': patch
+'@backstage/plugin-home': patch
+'@backstage/plugin-home-react': patch
+'@backstage/plugin-mcp-actions-backend': patch
+'@backstage/plugin-notifications-backend-module-slack': patch
+'@backstage/plugin-org-react': patch
+'@backstage/plugin-permission-backend-module-allow-all-policy': patch
+'@backstage/plugin-scaffolder': patch
+'@backstage/plugin-scaffolder-backend-module-gcp': patch
+'@backstage/plugin-scaffolder-backend-module-rails': patch
+'@backstage/plugin-scaffolder-react': patch
+'@backstage/plugin-search-backend': patch
+'@backstage/plugin-techdocs-addons-test-utils': patch
+'@backstage/plugin-techdocs-backend': patch
+'@backstage/plugin-techdocs-node': patch
+'@backstage/plugin-techdocs-react': patch
+'@backstage/plugin-user-settings-backend': patch
+'@backstage/repo-tools': patch
+'@backstage/ui': patch
+---
+
+Removed unused dependencies.

@@ -42,7 +42,6 @@
     "@backstage/types": "workspace:^"
   },
   "devDependencies": {
-    "@backstage/cli": "workspace:^",
-    "@types/express": "^4.17.21"
+    "@backstage/cli": "workspace:^"
   }
 }

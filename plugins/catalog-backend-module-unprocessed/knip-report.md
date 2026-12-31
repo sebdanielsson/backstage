@@ -1,9 +1,8 @@
 # Knip report
 
-## Unused dependencies (2)
+## Unused devDependencies (1)
 
-| Name                           | Location          | Severity |
-| :----------------------------- | :---------------- | :------- |
-| @backstage/plugin-catalog-node | package.json:40:6 | error    |
-| @backstage/plugin-auth-node    | package.json:39:6 | error    |
+| Name           | Location          | Severity |
+| :------------- | :---------------- | :------- |
+| better-sqlite3 | package.json:50:6 | error    |
 

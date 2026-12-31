@@ -37,15 +37,11 @@
   "dependencies": {
     "@backstage/backend-defaults": "workspace:^",
     "@backstage/backend-plugin-api": "workspace:^",
-    "@backstage/catalog-client": "workspace:^",
-    "@backstage/config": "workspace:^",
     "@backstage/connections": "workspace:^",
     "@backstage/errors": "workspace:^",
     "@backstage/plugin-catalog-node": "workspace:^",
-    "@backstage/types": "workspace:^",
     "express": "^4.22.0",
-    "express-promise-router": "^4.1.0",
-    "zod": "^3.25.76 || ^4.0.0"
+    "express-promise-router": "^4.1.0"
   },
   "devDependencies": {
     "@backstage/backend-test-utils": "workspace:^",
