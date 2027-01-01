@@ -15,30 +15,11 @@
  */
 
 import { useElementFilter } from '@backstage/core-plugin-api';
-import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
+import { Text } from '@backstage/ui';
 import { ReactNode } from 'react';
 import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
 import { catalogTranslationRef } from '../../alpha/translation';
-
-const useStyles = makeStyles(theme => ({
-  value: {
-    fontWeight: 'bold',
-    overflow: 'hidden',
-    lineHeight: '24px',
-    wordBreak: 'break-word',
-  },
-  label: {
-    color: theme.palette.text.secondary,
-    textTransform: 'uppercase',
-    fontSize: '10px',
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    marginBottom: theme.spacing(1),
-  },
-}));
+import styles from './AboutField.module.css';
 
 /**
  * Props for {@link AboutField}.
@@ -55,7 +36,6 @@ export interface AboutFieldProps {
 /** @public */
 export function AboutField(props: AboutFieldProps) {
   const { label, value, children, className } = props;
-  const classes = useStyles();
   const { t } = useTranslationRef(catalogTranslationRef);
 
   const childElements = useElementFilter(children, c => c.getElements());
@@ -65,15 +45,13 @@ export function AboutField(props: AboutFieldProps) {
     childElements.length > 0 ? (
       childElements
     ) : (
-      <Typography variant="body2" className={classes.value}>
+      <Text as="p" variant="body-medium" weight="bold" className={styles.value}>
         {value || t('aboutCard.unknown')}
-      </Typography>
+      </Text>
     );
   return (
     <div className={className}>
-      <Typography variant="inherit" component="h2" className={classes.label}>
-        {label}
-      </Typography>
+      <h2 className={styles.label}>{label}</h2>
       {content}
     </div>
   );

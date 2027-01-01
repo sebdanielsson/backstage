@@ -40,6 +40,7 @@ export const catalogTranslationRef = createTranslationRef({
       createSimilarButtonTitle: 'Create something similar',
       refreshScheduledMessage: 'Refresh scheduled',
       refreshButtonAriaLabel: 'Refresh',
+      newWindowAriaLabel: '{{label}}, Opens in a new window',
       launchTemplate: 'Launch Template',
       viewTechdocs: 'View TechDocs',
       viewSource: 'View Source',

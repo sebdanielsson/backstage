@@ -25,20 +25,13 @@ import {
   getEntityRelations,
 } from '@backstage/plugin-catalog-react';
 import { JsonArray } from '@backstage/types';
-import Chip from '@material-ui/core/Chip';
-import { makeStyles } from '@material-ui/core/styles';
-import { Grid, GridItem } from '@backstage/ui';
+import { Badge, Flex, Grid, GridItem, Text } from '@backstage/ui';
 import { MarkdownContent } from '@backstage/core-components';
 import { AboutField } from './AboutField';
 import { LinksGridList } from '../EntityLinksCard/LinksGridList';
 import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
 import { catalogTranslationRef } from '../../alpha/translation';
-
-const useStyles = makeStyles({
-  description: {
-    wordBreak: 'break-word',
-  },
-});
+import styles from './AboutContent.module.css';
 
 /**
  * Props for {@link AboutContent}.
@@ -76,7 +69,6 @@ function getLocationTargetHref(
 /** @public */
 export function AboutContent(props: AboutContentProps) {
   const { entity } = props;
-  const classes = useStyles();
   const { t } = useTranslationRef(catalogTranslationRef);
 
   const isSystem = entity.kind.toLowerCase() === 'system';
@@ -114,6 +106,7 @@ export function AboutContent(props: AboutContentProps) {
     entitySourceLocation = undefined;
   }
 
+  const tags = entity?.metadata?.tags ?? [];
   const columns = { initial: '1', sm: '2', lg: '3' } as const;
 
   return (
@@ -121,7 +114,7 @@ export function AboutContent(props: AboutContentProps) {
       <GridItem colSpan={columns}>
         <AboutField label={t('aboutCard.descriptionField.label')}>
           <MarkdownContent
-            className={classes.description}
+            className={styles.description}
             content={
               entity?.metadata?.description ||
               t('aboutCard.descriptionField.value')
@@ -132,7 +125,7 @@ export function AboutContent(props: AboutContentProps) {
       <AboutField
         label={t('aboutCard.ownerField.label')}
         value={t('aboutCard.ownerField.value')}
-        className={classes.description}
+        className={styles.description}
       >
         {ownedByRelations.length > 0 && (
           <EntityRefLinks entityRefs={ownedByRelations} defaultKind="group" />
@@ -182,9 +175,17 @@ export function AboutContent(props: AboutContentProps) {
         label={t('aboutCard.tagsField.label')}
         value={t('aboutCard.tagsField.value')}
       >
-        {(entity?.metadata?.tags || []).map(tag => (
-          <Chip key={tag} size="small" label={tag} />
-        ))}
+        {tags.length > 0 && (
+          <Flex gap="2" className={styles.tags}>
+            {tags.map(tag => (
+              <Badge key={tag} className={styles.tag} title={tag}>
+                <Text as="span" variant="body-x-small" truncate>
+                  {tag}
+                </Text>
+              </Badge>
+            ))}
+          </Flex>
+        )}
       </AboutField>
       <AboutField label={t('aboutCard.kindField.label')} value={entity.kind} />
       {(isAPI ||

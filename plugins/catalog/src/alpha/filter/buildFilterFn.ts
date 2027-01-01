@@ -15,8 +15,6 @@
  */
 
 import { Entity } from '@backstage/catalog-model';
-import Grid from '@material-ui/core/Grid';
-import { JSX, useMemo } from 'react';
 import { parseFilterExpression } from './parseFilterExpression';
 
 // Keeps track of what filter expression strings that we've seen duplicates of
@@ -64,25 +62,4 @@ export function buildFilterFn(
   }
 
   return result.filterFn;
-}
-
-// Handles the memoized parsing of filter expressions
-export function FilterWrapper(props: {
-  entity: Entity;
-  element: JSX.Element;
-  filterFunction?: (entity: Entity) => boolean;
-  filterExpression?: string;
-}) {
-  const { entity, element, filterFunction, filterExpression } = props;
-
-  const filterFn = useMemo(
-    () => buildFilterFn(filterFunction, filterExpression),
-    [filterFunction, filterExpression],
-  );
-
-  return filterFn(entity) ? (
-    <Grid item md={6} xs={12}>
-      {element}
-    </Grid>
-  ) : null;
 }

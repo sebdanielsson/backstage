@@ -15,7 +15,6 @@
  */
 
 import { Entity } from '@backstage/catalog-model';
-import Typography from '@material-ui/core/Typography';
 import {
   EntityTable,
   useEntity,
@@ -30,6 +29,7 @@ import {
   TableColumn,
   TableOptions,
 } from '@backstage/core-components';
+import { Text } from '@backstage/ui';
 import {
   asComponentEntities,
   asDomainEntities,
@@ -116,12 +116,14 @@ export const RelatedEntitiesCard = <T extends Entity>(
       variant={variant}
       emptyContent={
         <div style={{ textAlign: 'center' }}>
-          <Typography variant="body1">{emptyMessage}</Typography>
-          <Typography variant="body2">
+          <Text as="p" variant="body-large">
+            {emptyMessage}
+          </Text>
+          <Text as="p" variant="body-medium">
             <Link to={emptyHelpLink} externalLinkIcon>
               {t('relatedEntitiesCard.emptyHelpLinkTitle')}
             </Link>
-          </Typography>
+          </Text>
         </div>
       }
       columns={columns}

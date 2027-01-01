@@ -26,7 +26,7 @@ import {
 } from '@backstage/core-components';
 import { useEntity } from '@backstage/plugin-catalog-react';
 import { Entity } from '@backstage/catalog-model';
-import { buildFilterFn } from './filter/FilterWrapper';
+import { buildFilterFn } from './filter/buildFilterFn';
 
 type EntityIconLink = {
   id: string;

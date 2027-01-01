@@ -23,7 +23,7 @@ import {
   EntityContentBlueprint,
   EntityContentLayoutBlueprint,
 } from '@backstage/plugin-catalog-react/alpha';
-import { buildFilterFn } from './filter/FilterWrapper';
+import { buildFilterFn } from './filter/buildFilterFn';
 
 export const catalogOverviewEntityContent =
   EntityContentBlueprint.makeWithOverrides({

@@ -212,11 +212,63 @@ describe('<AboutCard />', () => {
       },
     );
 
-    const editLink = screen.getByTitle('Edit Metadata').closest('a');
+    const editLink = screen.getByRole('link', {
+      name: 'Edit, Opens in a new window',
+    });
     expect(editLink).toHaveAttribute(
       'href',
       'https://github.com/backstage/backstage/edit/master/software.yaml',
     );
+    expect(editLink).toHaveAttribute('target', '_blank');
+    expect(editLink).toHaveAttribute('rel', 'noopener');
+
+    await userEvent.tab();
+    expect(editLink).toHaveFocus();
+    expect(
+      await screen.findByRole('tooltip', { name: 'Edit Metadata' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renders "edit metadata" button for a relative url, and disabled without a url', async () => {
+    const createEntity = (annotations: Record<string, string>) => ({
+      apiVersion: 'v1',
+      kind: 'Component',
+      metadata: { name: 'software', annotations },
+    });
+
+    await renderInTestApp(
+      <TestApiProvider
+        apis={[
+          [
+            scmIntegrationsApiRef,
+            ScmIntegrationsApi.fromConfig(new ConfigReader({})),
+          ],
+          [catalogApiRef, catalogApi],
+          [permissionApiRef, {}],
+        ]}
+      >
+        <EntityProvider
+          entity={createEntity({ 'backstage.io/edit-url': '/edit/software' })}
+        >
+          <AboutCard />
+        </EntityProvider>
+        <EntityProvider entity={createEntity({})}>
+          <AboutCard />
+        </EntityProvider>
+      </TestApiProvider>,
+      {
+        mountedRoutes: {
+          '/catalog/:namespace/:kind/:name': entityRouteRef,
+        },
+      },
+    );
+
+    const [relative, disabled] = screen.getAllByRole('link', { name: 'Edit' });
+    expect(relative).toHaveAttribute('href', '/edit/software');
+    expect(relative).not.toHaveAttribute('target');
+    expect(relative).not.toHaveAttribute('aria-disabled');
+    expect(disabled).toHaveAttribute('aria-disabled', 'true');
+    expect(disabled).not.toHaveAttribute('href');
   });
 
   it('renders disabled "view source" link', async () => {
@@ -317,9 +369,9 @@ describe('<AboutCard />', () => {
     );
 
     await waitFor(() => {
-      const createSimilarLink = screen
-        .getByTitle('Create something similar')
-        .closest('a');
+      const createSimilarLink = screen.getByRole('link', {
+        name: 'Create something similar',
+      });
       expect(createSimilarLink).toHaveAttribute(
         'href',
         '/create/templates/default/foo-template',
@@ -386,7 +438,7 @@ describe('<AboutCard />', () => {
     );
 
     expect(
-      screen.queryByTitle('Create something similar'),
+      screen.queryByRole('link', { name: 'Create something similar' }),
     ).not.toBeInTheDocument();
   });
 
@@ -436,7 +488,7 @@ describe('<AboutCard />', () => {
       'component:default/software',
     );
 
-    await userEvent.click(screen.getByTitle('Schedule entity refresh'));
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
 
     expect(catalogApi.refreshEntity).toHaveBeenCalledWith(
       'component:default/software',
@@ -487,7 +539,7 @@ describe('<AboutCard />', () => {
     );
 
     expect(
-      screen.queryByTitle('Schedule entity refresh'),
+      screen.queryByRole('button', { name: 'Refresh' }),
     ).not.toBeInTheDocument();
   });
 
@@ -528,7 +580,7 @@ describe('<AboutCard />', () => {
     );
 
     expect(
-      screen.queryByTitle('Schedule entity refresh'),
+      screen.queryByRole('button', { name: 'Refresh' }),
     ).not.toBeInTheDocument();
   });
 

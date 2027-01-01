@@ -33,7 +33,7 @@ import {
 import CategoryIcon from '@material-ui/icons/Category';
 import { rootRouteRef } from '../routes';
 import { catalogTranslationRef } from './translation';
-import { buildFilterFn } from './filter/FilterWrapper';
+import { buildFilterFn } from './filter/buildFilterFn';
 import type { CatalogExportSettings } from '../components/CatalogExportButton';
 import { catalogExportConfigDataRef } from '../CatalogExportConfigBlueprint';
 

@@ -15,7 +15,7 @@
  */
 
 import { Fragment } from 'react';
-import { makeStyles, Theme } from '@material-ui/core/styles';
+import classNames from 'classnames';
 import { EntityContentLayoutProps } from '@backstage/plugin-catalog-react/alpha';
 import { EntitySwitch } from '../components/EntitySwitch';
 import {
@@ -30,85 +30,17 @@ import {
   EntityProcessingErrorsPanel,
   hasCatalogProcessingErrors,
 } from '../components/EntityProcessingErrorsPanel';
-
-const useStyles = makeStyles<Theme, { infoCards: boolean }>(theme => ({
-  root: {
-    display: 'flex',
-    flexFlow: 'column nowrap',
-    gap: theme.spacing(3),
-  },
-  warningArea: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(2),
-    marginBottom: theme.spacing(3),
-    '&:empty': {
-      marginBottom: 0,
-      display: 'none',
-    },
-  },
-  infoArea: {
-    display: 'flex',
-    flexFlow: 'column nowrap',
-    alignItems: 'stretch',
-    gap: theme.spacing(3),
-    minWidth: 0,
-    '& > *': {
-      flexShrink: 0,
-      flexGrow: 0,
-    },
-  },
-  contentArea: {
-    display: 'flex',
-    flexFlow: 'column',
-    gap: theme.spacing(3),
-    alignItems: 'stretch',
-    minWidth: 0,
-  },
-  [theme.breakpoints.up('md')]: {
-    root: {
-      display: 'grid',
-      gap: theme.spacing(3),
-      gridTemplateAreas: ({ infoCards }) =>
-        infoCards ? '"content info"' : '"content"',
-      gridTemplateColumns: ({ infoCards }) => (infoCards ? '2fr 1fr' : '1fr'),
-      alignItems: 'start',
-    },
-    contentArea: {
-      gridArea: 'content',
-    },
-    infoArea: {
-      gridArea: 'info',
-      position: 'sticky',
-      top: theme.spacing(3),
-      // this is a little unfortunate, but it's required to make the info cards scrollable
-      // in a fixed container of the full height when it's stuck.
-      // 100% doesn't work as that's the height of the entire layout, which is what powers the card scrolling.
-      maxHeight: '100vh',
-      overflowY: 'auto',
-      alignSelf: 'start',
-      alignItems: 'stretch',
-      // Hide the scrollbar for the inner info cards
-      // kind of an accessibility nightmare, but we see.
-      scrollbarWidth: 'none',
-      msOverflowStyle: 'none',
-      '&::-webkit-scrollbar': {
-        display: 'none',
-      },
-    },
-  },
-}));
+import styles from './DefaultEntityContentLayout.module.css';
 
 export function DefaultEntityContentLayout(props: EntityContentLayoutProps) {
   const { cards } = props;
 
   const infoCards = cards.filter(card => card.type === 'info');
   const contentCards = cards.filter(card => card.type !== 'info');
-  const classes = useStyles({ infoCards: !!infoCards.length });
 
   return (
     <>
-      <div className={classes.warningArea}>
+      <div className={styles.warningArea}>
         <EntitySwitch>
           <EntitySwitch.Case if={isOrphan}>
             <EntityOrphanWarning />
@@ -127,9 +59,13 @@ export function DefaultEntityContentLayout(props: EntityContentLayoutProps) {
           </EntitySwitch.Case>
         </EntitySwitch>
       </div>
-      <div className={classes.root}>
+      <div
+        className={classNames(styles.root, {
+          [styles.withInfoCards]: infoCards.length > 0,
+        })}
+      >
         {infoCards.length > 0 ? (
-          <div className={classes.infoArea}>
+          <div className={styles.infoArea}>
             {infoCards.map((card, index) => (
               <Fragment key={card.element.key ?? index}>
                 {card.element}
@@ -138,7 +74,7 @@ export function DefaultEntityContentLayout(props: EntityContentLayoutProps) {
           </div>
         ) : null}
         {contentCards.length > 0 ? (
-          <div className={classes.contentArea}>
+          <div className={styles.contentArea}>
             {contentCards.map((card, index) => (
               <Fragment key={card.element.key ?? index}>
                 {card.element}

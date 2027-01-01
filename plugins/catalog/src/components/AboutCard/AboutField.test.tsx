@@ -18,27 +18,32 @@ import { renderInTestApp } from '@backstage/test-utils';
 import { screen } from '@testing-library/react';
 import { AboutField } from './AboutField';
 
-// jsdom does not apply the plugin's style sheet over MUI's own in
-// getComputedStyle, so the assertion reads the margin declared by the
-// component's own class instead of the computed value.
-function marginBottomDeclaredByOwnClass(element: Element): string | undefined {
-  const ownClasses = Array.from(element.classList)
-    .filter(cls => !cls.startsWith('Mui'))
-    .map(cls => `.${cls}`);
-  return Array.from(document.styleSheets)
-    .flatMap(sheet => Array.from(sheet.cssRules))
-    .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
-    .filter(rule => ownClasses.includes(rule.selectorText))
-    .map(rule => rule.style.getPropertyValue('margin-bottom'))
-    .find(Boolean);
-}
-
 describe('<AboutField />', () => {
-  it('keeps a gap between the label and its value', async () => {
-    await renderInTestApp(<AboutField label="Owner" value="team-a" />);
-
-    expect(marginBottomDeclaredByOwnClass(screen.getByText('Owner'))).toBe(
-      '8px',
+  it('renders the label as a heading, followed by its children or value', async () => {
+    await renderInTestApp(
+      <>
+        <AboutField label="Owner" value="team-a" />
+        <AboutField label="System" value="No System">
+          <a href="/system">my-system</a>
+        </AboutField>
+        <AboutField label="Domain" value="No Domain">
+          {false}
+        </AboutField>
+        <AboutField label="Lifecycle" />
+      </>,
     );
+
+    for (const [label, content] of [
+      ['Owner', 'team-a'],
+      ['System', 'my-system'],
+      ['Domain', 'No Domain'],
+      ['Lifecycle', 'unknown'],
+    ]) {
+      expect(
+        screen.getByRole('heading', { level: 2, name: label }).nextSibling,
+      ).toHaveTextContent(content);
+    }
+    expect(screen.getByRole('link', { name: 'my-system' })).toBeInTheDocument();
+    expect(screen.queryByText('No System')).not.toBeInTheDocument();
   });
 });

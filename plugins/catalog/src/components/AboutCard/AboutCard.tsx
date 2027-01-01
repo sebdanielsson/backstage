@@ -16,17 +16,18 @@
 
 import { useCallback } from 'react';
 
-import IconButton from '@material-ui/core/IconButton';
-import CachedIcon from '@material-ui/icons/Cached';
-import EditIcon from '@material-ui/icons/Edit';
-import DocsIcon from '@material-ui/icons/Description';
-import CreateComponentIcon from '@material-ui/icons/AddCircleOutline';
+import { ButtonIcon, ButtonLink, Tooltip, TooltipTrigger } from '@backstage/ui';
+import {
+  RiAddCircleLine,
+  RiEditLine,
+  RiFileTextLine,
+  RiRefreshLine,
+} from '@remixicon/react';
 
 import {
   AppIcon,
   HeaderIconLinkRow,
   IconLinkVerticalProps,
-  Link,
 } from '@backstage/core-components';
 import { EntityInfoCard } from '@backstage/plugin-catalog-react';
 import {
@@ -63,17 +64,8 @@ import { createFromTemplateRouteRef, viewTechDocRouteRef } from '../../routes';
 import { catalogTranslationRef } from '../../alpha/translation';
 import { useSourceTemplateCompoundEntityRef } from './hooks';
 import { AboutContent } from './AboutContent';
-import { makeStyles } from '@material-ui/core/styles';
 import { useCatalogSourceIconLinkProps } from './useCatalogSourceIconLinkProps';
-
-const useStyles = makeStyles({
-  linkContainer: {
-    border: '1px solid var(--bui-border-1)',
-    borderLeft: 'none',
-    borderRight: 'none',
-    marginBottom: 'var(--bui-space-6)',
-  },
-});
+import styles from './AboutCard.module.css';
 
 // TODO: This hook is duplicated from the TechDocs plugin for backwards compatibility
 // Remove it when the legacy frontend system support is dropped.
@@ -89,7 +81,7 @@ function useTechdocsReaderIconLinkProps(): IconLinkVerticalProps {
         entity.metadata.annotations?.[TECHDOCS_ANNOTATION] ||
         entity.metadata.annotations?.[TECHDOCS_EXTERNAL_ANNOTATION]
       ) || !viewTechdocLink,
-    icon: <DocsIcon />,
+    icon: <RiFileTextLine />,
     href: buildTechDocsURL(entity, viewTechdocLink),
   };
 }
@@ -101,7 +93,7 @@ function useScaffolderTemplateIconLinkProps(): IconLinkVerticalProps {
   const { entity } = useEntity();
   const templateRoute = useRouteRef(createFromTemplateRouteRef);
   const { t } = useTranslationRef(catalogTranslationRef);
-  const Icon = app.getSystemIcon('scaffolder') ?? CreateComponentIcon;
+  const Icon = app.getSystemIcon('scaffolder') ?? RiAddCircleLine;
   const { allowed: canCreateTemplateTask } = usePermission({
     permission: taskCreatePermission,
   });
@@ -140,7 +132,6 @@ export interface InternalAboutCardProps {
 
 export function InternalAboutCard(props: InternalAboutCardProps) {
   const { iconLinks } = props;
-  const classes = useStyles();
   const { entity } = useEntity();
   const catalogApi = useApi(catalogApiRef);
   const alertApi = useApi(alertApiRef);
@@ -156,6 +147,8 @@ export function InternalAboutCard(props: InternalAboutCardProps) {
     entity.metadata.annotations?.[ANNOTATION_EDIT_URL];
 
   const entityLocation = entity.metadata.annotations?.[ANNOTATION_LOCATION];
+  const editOpensNewWindow = /^https?:/.test(entityMetadataEditUrl ?? '');
+
   // Limiting the ability to manually refresh to the less expensive locations
   const allowRefresh =
     entityLocation?.startsWith('url:') || entityLocation?.startsWith('file:');
@@ -178,39 +171,57 @@ export function InternalAboutCard(props: InternalAboutCardProps) {
       headerActions={
         <>
           {allowRefresh && canRefresh && (
-            <IconButton
-              aria-label={t('aboutCard.refreshButtonAriaLabel')}
-              title={t('aboutCard.refreshButtonTitle')}
-              onClick={refreshEntity}
-            >
-              <CachedIcon />
-            </IconButton>
+            <TooltipTrigger>
+              <ButtonIcon
+                variant="tertiary"
+                size="medium"
+                aria-label={t('aboutCard.refreshButtonAriaLabel')}
+                icon={<RiRefreshLine />}
+                onPress={refreshEntity}
+              />
+              <Tooltip>{t('aboutCard.refreshButtonTitle')}</Tooltip>
+            </TooltipTrigger>
           )}
-          <IconButton
-            component={Link}
-            aria-label={t('aboutCard.editButtonAriaLabel')}
-            disabled={!entityMetadataEditUrl}
-            title={t('aboutCard.editButtonTitle')}
-            to={entityMetadataEditUrl ?? '#'}
-          >
-            <EditIcon />
-          </IconButton>
-          {sourceTemplateRef && templateRoute && (
-            <IconButton
-              component={Link}
-              title={t('aboutCard.createSimilarButtonTitle')}
-              to={templateRoute({
-                namespace: sourceTemplateRef.namespace,
-                templateName: sourceTemplateRef.name,
+          <TooltipTrigger>
+            <ButtonLink
+              variant="tertiary"
+              size="medium"
+              aria-label={
+                editOpensNewWindow
+                  ? t('aboutCard.newWindowAriaLabel', {
+                      label: t('aboutCard.editButtonAriaLabel'),
+                    })
+                  : t('aboutCard.editButtonAriaLabel')
+              }
+              iconStart={<RiEditLine />}
+              isDisabled={!entityMetadataEditUrl}
+              href={entityMetadataEditUrl}
+              {...(editOpensNewWindow && {
+                target: '_blank',
+                rel: 'noopener',
               })}
-            >
-              <AppIcon id="scaffolder" />
-            </IconButton>
+            />
+            <Tooltip>{t('aboutCard.editButtonTitle')}</Tooltip>
+          </TooltipTrigger>
+          {sourceTemplateRef && templateRoute && (
+            <TooltipTrigger>
+              <ButtonLink
+                variant="tertiary"
+                size="medium"
+                aria-label={t('aboutCard.createSimilarButtonTitle')}
+                iconStart={<AppIcon id="scaffolder" fontSize="small" />}
+                href={templateRoute({
+                  namespace: sourceTemplateRef.namespace,
+                  templateName: sourceTemplateRef.name,
+                })}
+              />
+              <Tooltip>{t('aboutCard.createSimilarButtonTitle')}</Tooltip>
+            </TooltipTrigger>
           )}
         </>
       }
     >
-      <div className={classes.linkContainer}>
+      <div className={styles.linkContainer}>
         {iconLinks ?? <DefaultAboutCardSubheader />}
       </div>
       <AboutContent entity={entity} />

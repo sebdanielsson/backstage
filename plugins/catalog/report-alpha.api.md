@@ -116,6 +116,7 @@ export const catalogTranslationRef: import('@backstage/frontend-plugin-api').Tra
     readonly 'aboutCard.kindField.label': 'Kind';
     readonly 'aboutCard.launchTemplate': 'Launch Template';
     readonly 'aboutCard.lifecycleField.label': 'Lifecycle';
+    readonly 'aboutCard.newWindowAriaLabel': '{{label}}, Opens in a new window';
     readonly 'aboutCard.ownerField.label': 'Owner';
     readonly 'aboutCard.ownerField.value': 'No Owner';
     readonly 'aboutCard.parentComponentField.label': 'Parent Component';

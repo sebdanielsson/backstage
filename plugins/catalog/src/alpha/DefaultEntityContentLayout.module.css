@@ -1,0 +1,94 @@
+/*
+ * Copyright 2027 The Backstage Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@layer components {
+  .root {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: var(--bui-space-6);
+  }
+
+  .warningArea {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bui-space-4);
+    margin-bottom: var(--bui-space-6);
+  }
+
+  .warningArea:empty {
+    margin-bottom: 0;
+    display: none;
+  }
+
+  .infoArea {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: var(--bui-space-6);
+    min-width: 0;
+  }
+
+  .infoArea > * {
+    flex-shrink: 0;
+    flex-grow: 0;
+  }
+
+  .contentArea {
+    display: flex;
+    flex-flow: column;
+    gap: var(--bui-space-6);
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  @media (min-width: 960px) {
+    .root {
+      display: grid;
+      grid-template-areas: 'content';
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .withInfoCards {
+      grid-template-areas: 'content info';
+      grid-template-columns: 2fr 1fr;
+    }
+
+    .contentArea {
+      grid-area: content;
+    }
+
+    .infoArea {
+      grid-area: info;
+      position: sticky;
+      top: var(--bui-space-6);
+      /* this is a little unfortunate, but it's required to make the info cards scrollable
+       * in a fixed container of the full height when it's stuck.
+       * 100% doesn't work as that's the height of the entire layout, which is what powers the card scrolling. */
+      max-height: 100vh;
+      overflow-y: auto;
+      align-self: start;
+      /* Hide the scrollbar for the inner info cards
+       * kind of an accessibility nightmare, but we see. */
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .infoArea::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
