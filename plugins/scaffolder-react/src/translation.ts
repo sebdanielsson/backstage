@@ -48,6 +48,9 @@ export const scaffolderReactTranslationRef = createTranslationRef({
     cardHeader: {
       detailBtnTitle: 'Show template entity details',
     },
+    taskLogStream: {
+      downloadButtonTitle: 'Download logs',
+    },
     templateOutputs: {
       title: 'Text Output',
     },

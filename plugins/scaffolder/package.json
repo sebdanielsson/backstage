@@ -78,6 +78,7 @@
     "@backstage/plugin-techdocs-react": "workspace:^",
     "@backstage/types": "workspace:^",
     "@backstage/ui": "workspace:^",
+    "@backstage/ui-log-viewer": "workspace:^",
     "@cfworker/json-schema": "^4.1.7",
     "@codemirror/language": "^6.0.0",
     "@codemirror/legacy-modes": "^6.1.0",

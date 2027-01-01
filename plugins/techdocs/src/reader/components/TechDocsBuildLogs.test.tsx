@@ -14,72 +14,38 @@
  * limitations under the License.
  */
 
-import { ReactNode } from 'react';
 import { renderInTestApp } from '@backstage/test-utils';
-import {
-  TechDocsBuildLogs,
-  TechDocsBuildLogsDrawerContent,
-} from './TechDocsBuildLogs';
+import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-
-// The <AutoSizer> inside <LogViewer> needs mocking to render in jsdom
-jest.mock('react-virtualized-auto-sizer', () => ({
-  __esModule: true,
-  default: (props: {
-    children: (size: { width: number; height: number }) => ReactNode;
-  }) => <>{props.children({ width: 400, height: 200 })}</>,
-}));
+import { TechDocsBuildLogs } from './TechDocsBuildLogs';
 
 describe('<TechDocsBuildLogs />', () => {
-  it('should render with button', async () => {
-    const rendered = await renderInTestApp(<TechDocsBuildLogs buildLog={[]} />);
-    expect(rendered.getByText(/Show Build Logs/i)).toBeInTheDocument();
-    expect(rendered.queryByText(/Build Details/i)).not.toBeInTheDocument();
-  });
-
-  it('should open drawer', async () => {
-    const rendered = await renderInTestApp(<TechDocsBuildLogs buildLog={[]} />);
-    await userEvent.click(rendered.getByText(/Show Build Logs/i));
-    expect(rendered.getByText(/Build Details/i)).toBeInTheDocument();
-  });
-});
-
-describe('<TechDocsBuildLogsDrawerContent />', () => {
-  it('should render with empty log', async () => {
-    const onClose = jest.fn();
-    const rendered = await renderInTestApp(
-      <TechDocsBuildLogsDrawerContent buildLog={[]} onClose={onClose} />,
+  it('should show the logs in a dialog', async () => {
+    await renderInTestApp(
+      <TechDocsBuildLogs buildLog={['Line 1', 'Line 2']} />,
     );
-    expect(rendered.getByText(/Build Details/i)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show Build Logs' }),
+    );
     expect(
-      await rendered.findByText(/Waiting for logs.../i),
+      await screen.findByRole('dialog', { name: 'Build Details' }),
     ).toBeInTheDocument();
+    expect(await screen.findByText('Line 1')).toBeInTheDocument();
+    expect(screen.getByText('Line 2')).toBeInTheDocument();
 
-    expect(onClose).toHaveBeenCalledTimes(0);
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
   });
 
-  it('should render logs', async () => {
-    const onClose = jest.fn();
-    const rendered = await renderInTestApp(
-      <TechDocsBuildLogsDrawerContent
-        buildLog={['Line 1', 'Line 2']}
-        onClose={onClose}
-      />,
+  it('should say when there are no logs yet', async () => {
+    await renderInTestApp(<TechDocsBuildLogs buildLog={[]} />);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show Build Logs' }),
     );
-    expect(rendered.getByText(/Build Details/i)).toBeInTheDocument();
-    expect(await rendered.findByText(/Line 1/i)).toBeInTheDocument();
-    expect(await rendered.findByText(/Line 2/i)).toBeInTheDocument();
-
-    expect(onClose).toHaveBeenCalledTimes(0);
-  });
-
-  it('should call onClose', async () => {
-    const onClose = jest.fn();
-    const rendered = await renderInTestApp(
-      <TechDocsBuildLogsDrawerContent buildLog={[]} onClose={onClose} />,
-    );
-    rendered.getByTitle('Close the drawer').click();
-
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('Waiting for logs...')).toBeInTheDocument();
   });
 });

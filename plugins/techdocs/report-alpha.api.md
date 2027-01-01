@@ -657,7 +657,7 @@ export const techdocsTranslationRef: import('@backstage/frontend-plugin-api').Tr
   'techdocs',
   {
     readonly 'aboutCard.viewTechdocs': 'View TechDocs';
-    readonly 'buildLogs.closeDrawer': 'Close the drawer';
+    readonly 'buildLogs.closeDrawer': 'Close';
     readonly 'buildLogs.showBuildLogs': 'Show Build Logs';
     readonly 'buildLogs.title': 'Build Details';
     readonly 'buildLogs.waitingForLogs': 'Waiting for logs...';

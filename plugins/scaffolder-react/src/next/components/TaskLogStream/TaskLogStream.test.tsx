@@ -14,17 +14,8 @@
  * limitations under the License.
  */
 import { renderInTestApp } from '@backstage/test-utils';
-import { ReactNode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { TaskLogStream } from './TaskLogStream';
-
-// The <AutoSizer> inside <LogViewer> needs mocking to render in jsdom
-jest.mock('react-virtualized-auto-sizer', () => ({
-  __esModule: true,
-  default: (props: {
-    children: (size: { width: number; height: number }) => ReactNode;
-  }) => <>{props.children({ width: 400, height: 200 })}</>,
-}));
 
 beforeAll(() => {
   Reflect.defineProperty(window.URL, 'createObjectURL', {
@@ -58,11 +49,13 @@ describe('TaskLogStream', () => {
   it('should filter out empty log lines', async () => {
     const logs = { step: ['line 1', 'line 2'], step2: [] };
 
-    const { findAllByRole } = await renderInTestApp(
+    const { findByText, queryByRole } = await renderInTestApp(
       <TaskLogStream logs={logs} />,
     );
 
-    await expect(findAllByRole('row')).resolves.toHaveLength(2);
+    await expect(findByText('line 2')).resolves.toBeInTheDocument();
+    expect(queryByRole('link', { name: /2$/ })).toBeInTheDocument();
+    expect(queryByRole('link', { name: /3$/ })).not.toBeInTheDocument();
   });
 
   it('should render download button', async () => {

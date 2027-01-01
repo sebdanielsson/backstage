@@ -13,18 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { LogViewer } from '@backstage/core-components';
-import { makeStyles } from '@material-ui/core/styles';
+import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
+import { ButtonIcon, Tooltip, TooltipTrigger } from '@backstage/ui';
+import { LogViewer } from '@backstage/ui-log-viewer';
+import { RiDownloadLine } from '@remixicon/react';
 import { useDownloadLogs } from '../../hooks/useDownloadLogs';
-
-const useStyles = makeStyles({
-  root: {
-    width: '100%',
-    height: '100%',
-    position: 'relative',
-    minHeight: 240,
-  },
-});
+import { scaffolderReactTranslationRef } from '../../../translation';
+import styles from './TaskLogStream.module.css';
 
 /**
  * The text of the event stream
@@ -32,14 +27,25 @@ const useStyles = makeStyles({
  * @alpha
  */
 export const TaskLogStream = (props: { logs: { [k: string]: string[] } }) => {
-  const styles = useStyles();
-
+  const { t } = useTranslationRef(scaffolderReactTranslationRef);
   const onDownloadLogs = useDownloadLogs(props.logs);
 
   return (
     <div className={styles.root}>
       <LogViewer
-        onDownloadLog={onDownloadLogs}
+        lineLinks
+        customActions={
+          <TooltipTrigger>
+            <ButtonIcon
+              size="small"
+              variant="tertiary"
+              aria-label={t('taskLogStream.downloadButtonTitle')}
+              icon={<RiDownloadLine />}
+              onPress={onDownloadLogs}
+            />
+            <Tooltip>{t('taskLogStream.downloadButtonTitle')}</Tooltip>
+          </TooltipTrigger>
+        }
         text={Object.values(props.logs)
           .map(l => l.join('\n'))
           .filter(Boolean)

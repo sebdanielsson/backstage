@@ -6703,6 +6703,7 @@ __metadata:
     "@backstage/types": "workspace:^"
     "@backstage/ui": "workspace:^"
     "@backstage/ui-devx": "workspace:^"
+    "@backstage/ui-log-viewer": "workspace:^"
     "@backstage/version-bridge": "workspace:^"
     "@cfworker/json-schema": "npm:^4.1.7"
     "@material-ui/core": "npm:^4.12.2"
@@ -6784,6 +6785,7 @@ __metadata:
     "@backstage/test-utils": "workspace:^"
     "@backstage/types": "workspace:^"
     "@backstage/ui": "workspace:^"
+    "@backstage/ui-log-viewer": "workspace:^"
     "@cfworker/json-schema": "npm:^4.1.7"
     "@codemirror/language": "npm:^6.0.0"
     "@codemirror/legacy-modes": "npm:^6.1.0"
@@ -7431,6 +7433,7 @@ __metadata:
     "@backstage/test-utils": "workspace:^"
     "@backstage/theme": "workspace:^"
     "@backstage/ui": "workspace:^"
+    "@backstage/ui-log-viewer": "workspace:^"
     "@material-ui/core": "npm:^4.12.2"
     "@material-ui/icons": "npm:^4.9.1"
     "@material-ui/lab": "npm:4.0.0-alpha.61"
@@ -7447,6 +7450,7 @@ __metadata:
     git-url-parse: "npm:^15.0.0"
     lodash: "npm:^4.17.21"
     react: "npm:^18.0.2"
+    react-aria-components: "npm:~1.22.0"
     react-dom: "npm:^18.0.2"
     react-helmet: "npm:6.1.0"
     react-router-dom: "npm:^6.30.2"
@@ -7729,7 +7733,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@backstage/ui-log-viewer@workspace:packages/ui-log-viewer":
+"@backstage/ui-log-viewer@workspace:^, @backstage/ui-log-viewer@workspace:packages/ui-log-viewer":
   version: 0.0.0-use.local
   resolution: "@backstage/ui-log-viewer@workspace:packages/ui-log-viewer"
   dependencies:

@@ -28,7 +28,7 @@ export const techdocsTranslationRef = createTranslationRef({
     },
     buildLogs: {
       title: 'Build Details',
-      closeDrawer: 'Close the drawer',
+      closeDrawer: 'Close',
       showBuildLogs: 'Show Build Logs',
       waitingForLogs: 'Waiting for logs...',
     },

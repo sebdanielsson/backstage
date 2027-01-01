@@ -18,7 +18,7 @@ import { entityRouteRef } from '@backstage/plugin-catalog-react';
 import { renderInTestApp, TestApiProvider } from '@backstage/test-utils';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ReactNode, useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   scaffolderApiRef,
   SecretsContextProvider,
@@ -26,14 +26,6 @@ import {
 import { DryRunProvider, useDryRun } from '../DryRunContext';
 import { DryRunResultsView } from './DryRunResultsView';
 import { formDecoratorsApiRef } from '../../../api';
-
-// The <AutoSizer> inside <LogViewer> needs mocking to render in jsdom
-jest.mock('react-virtualized-auto-sizer', () => ({
-  __esModule: true,
-  default: (props: {
-    children: (size: { width: number; height: number }) => ReactNode;
-  }) => <>{props.children({ width: 400, height: 200 })}</>,
-}));
 
 function DryRunRemote() {
   const dryRun = useDryRun();
