@@ -14,6 +14,10 @@
  * limitations under the License.
  */
 
+// The rows use native elements, so that they can contain any icon. The
+// react/forbid-elements rule predates Backstage UI.
+/* eslint-disable react/forbid-elements */
+
 import {
   Entity,
   CompoundEntityRef,
@@ -25,23 +29,11 @@ import {
   EntityRefLink,
   entityPresentationApiRef,
 } from '@backstage/plugin-catalog-react';
-import Collapse from '@material-ui/core/Collapse';
-import IconButton from '@material-ui/core/IconButton';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import ListItemText from '@material-ui/core/ListItemText';
-import { makeStyles } from '@material-ui/core/styles';
-import ExpandLessIcon from '@material-ui/icons/ExpandLess';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import { ReactElement, Fragment, useState } from 'react';
+import { ButtonIcon, Text } from '@backstage/ui';
+import { RiArrowDownSLine, RiArrowUpSLine } from '@remixicon/react';
+import { ReactElement, useState } from 'react';
 
-const useStyles = makeStyles(theme => ({
-  nested: {
-    paddingLeft: theme.spacing(4),
-  },
-}));
+import styles from './EntityListComponent.module.css';
 
 /**
  * Props for {@link EntityListComponent}.
@@ -75,7 +67,6 @@ export const EntityListComponent = (props: EntityListComponentProps) => {
     withLinks = false,
   } = props;
 
-  const classes = useStyles();
   const entityPresentationApi = useApi(entityPresentationApiRef);
   const [expandedUrls, setExpandedUrls] = useState<string[]>([]);
 
@@ -97,64 +88,73 @@ export const EntityListComponent = (props: EntityListComponentProps) => {
   }
 
   return (
-    <List>
+    <ul className={styles.list}>
       {firstListItem}
-      {locations.map(r => (
-        <Fragment key={r.target}>
-          <ListItem
-            dense
-            button={Boolean(onItemClick) as any}
-            onClick={() => onItemClick?.(r.target)}
-          >
-            <ListItemIcon>{locationListItemIcon(r.target)}</ListItemIcon>
+      {locations.map(r => {
+        const expanded = !collapsed || expandedUrls.includes(r.target);
+        const content = (
+          <>
+            <span className={styles.icon}>
+              {locationListItemIcon(r.target)}
+            </span>
+            <span className={styles.text}>
+              <Text>{r.target}</Text>
+              <Text color="secondary">{`Entities: ${r.entities.length}`}</Text>
+            </span>
+          </>
+        );
 
-            <ListItemText
-              primary={r.target}
-              secondary={`Entities: ${r.entities.length}`}
-            />
+        return (
+          <li key={r.target}>
+            <div className={styles.location}>
+              {onItemClick ? (
+                <button
+                  type="button"
+                  className={`${styles.content} ${styles.clickable}`}
+                  onClick={() => onItemClick(r.target)}
+                >
+                  {content}
+                </button>
+              ) : (
+                <div className={styles.content}>{content}</div>
+              )}
 
-            {collapsed && (
-              <ListItemSecondaryAction>
-                <IconButton edge="end" onClick={() => handleClick(r.target)}>
-                  {expandedUrls.includes(r.target) ? (
-                    <ExpandLessIcon />
-                  ) : (
-                    <ExpandMoreIcon />
-                  )}
-                </IconButton>
-              </ListItemSecondaryAction>
+              {collapsed && (
+                <ButtonIcon
+                  variant="tertiary"
+                  className={styles.expand}
+                  aria-label={r.target}
+                  aria-expanded={expanded}
+                  icon={expanded ? <RiArrowUpSLine /> : <RiArrowDownSLine />}
+                  onPress={() => handleClick(r.target)}
+                />
+              )}
+            </div>
+
+            {expanded && (
+              <ul className={styles.entities}>
+                {sortEntities(r.entities).map(entity => (
+                  <li key={stringifyEntityRef(entity)}>
+                    {withLinks ? (
+                      <EntityRefLink
+                        entityRef={entity}
+                        underline="none"
+                        className={`${styles.entity} ${styles.link}`}
+                      >
+                        <EntityDisplayName entityRef={entity} />
+                      </EntityRefLink>
+                    ) : (
+                      <Text as="div" className={styles.entity}>
+                        <EntityDisplayName entityRef={entity} />
+                      </Text>
+                    )}
+                  </li>
+                ))}
+              </ul>
             )}
-          </ListItem>
-
-          <Collapse
-            in={!collapsed || expandedUrls.includes(r.target)}
-            timeout="auto"
-            unmountOnExit
-          >
-            <List component="div" disablePadding dense>
-              {sortEntities(r.entities).map(entity => {
-                return (
-                  <ListItem
-                    key={stringifyEntityRef(entity)}
-                    className={classes.nested}
-                    {...(withLinks
-                      ? {
-                          component: EntityRefLink,
-                          entityRef: entity,
-                          button: withLinks as any,
-                        }
-                      : {})}
-                  >
-                    <ListItemText
-                      primary={<EntityDisplayName entityRef={entity} />}
-                    />
-                  </ListItem>
-                );
-              })}
-            </List>
-          </Collapse>
-        </Fragment>
-      ))}
-    </List>
+          </li>
+        );
+      })}
+    </ul>
   );
 };

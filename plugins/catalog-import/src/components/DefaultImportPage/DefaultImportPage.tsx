@@ -23,29 +23,27 @@ import {
 } from '@backstage/core-components';
 import { configApiRef, useApi } from '@backstage/core-plugin-api';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
-import Grid from '@material-ui/core/Grid';
-import { useTheme } from '@material-ui/core/styles';
-import useMediaQuery from '@material-ui/core/useMediaQuery';
+import { Grid, GridItem, useBreakpoint } from '@backstage/ui';
 
 import { catalogImportTranslationRef } from '../../translation';
 import { ImportInfoCard } from '../ImportInfoCard';
 import { ImportStepper } from '../ImportStepper';
+import styles from './DefaultImportPage.module.css';
 
 export const ImportPageContent = () => {
   const { t } = useTranslationRef(catalogImportTranslationRef);
-  const theme = useTheme();
   const configApi = useApi(configApiRef);
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isMobile = useBreakpoint().down('md');
   const appTitle = configApi.getOptionalString('app.title') || 'Backstage';
 
   const contentItems = [
-    <Grid key={0} item xs={12} md={4} lg={6} xl={8}>
+    <GridItem key={0} className={styles.info}>
       <ImportInfoCard />
-    </Grid>,
+    </GridItem>,
 
-    <Grid key={1} item xs={12} md={8} lg={6} xl={4}>
+    <GridItem key={1} className={styles.stepper}>
       <ImportStepper />
-    </Grid>,
+    </GridItem>,
   ];
 
   return (
@@ -58,7 +56,7 @@ export const ImportPageContent = () => {
         </SupportButton>
       </ContentHeader>
 
-      <Grid container spacing={2}>
+      <Grid columns="12" gap="4">
         {isMobile ? contentItems : contentItems.reverse()}
       </Grid>
     </Content>

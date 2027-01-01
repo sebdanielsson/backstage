@@ -223,6 +223,34 @@ spec:
     ]);
   });
 
+  it('should not submit again while a PR is being created', async () => {
+    catalogApi.getEntities.mockReturnValue(Promise.resolve({ items: [] }));
+    catalogImportApi.submitPullRequest.mockReturnValue(new Promise(() => {}));
+
+    await renderInTestApp(
+      <Wrapper>
+        <StepPrepareCreatePullRequest
+          analyzeResult={analyzeResult}
+          onPrepare={onPrepareFn}
+          renderFormFields={({ register }) => (
+            <TextField
+              {...asInputRef(register('owner'))}
+              id="owner"
+              label="owner"
+            />
+          )}
+        />
+      </Wrapper>,
+    );
+
+    await userEvent.type(
+      await screen.findByLabelText('owner'),
+      '-changed{Enter}{Enter}',
+    );
+
+    expect(catalogImportApi.submitPullRequest).toHaveBeenCalledTimes(1);
+  });
+
   it('should show error message', async () => {
     catalogApi.getEntities.mockResolvedValueOnce({ items: [] });
     catalogImportApi.submitPullRequest.mockRejectedValueOnce(

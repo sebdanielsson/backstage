@@ -133,6 +133,53 @@ describe('<StepInitAnalyzeUrl />', () => {
     ).toBeInTheDocument();
   });
 
+  it('should focus an invalid url and show failed requests', async () => {
+    catalogImportApi.analyzeUrl.mockRejectedValueOnce(new Error('Not found'));
+
+    await renderInTestApp(
+      <Wrapper>
+        <StepInitAnalyzeUrl onAnalysis={() => undefined} />
+      </Wrapper>,
+    );
+
+    const input = screen.getByRole('textbox', { name: /URL/i });
+    const button = screen.getByRole('button', { name: /Analyze/i });
+
+    await userEvent.type(input, 'invalid{Enter}');
+    expect(
+      await screen.findByText('Must start with http:// or https://.'),
+    ).toBeInTheDocument();
+    expect(input).toBeInvalid();
+    expect(input).toHaveFocus();
+    expect(input).toHaveAccessibleDescription(
+      /Must start with http:\/\/ or https:\/\//,
+    );
+    expect(button).toBeDisabled();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, 'https://missing{Enter}');
+    expect(await screen.findByText('Not found')).toBeInTheDocument();
+    expect(input).toBeValid();
+    expect(button).toBeEnabled();
+  });
+
+  it('should not analyze again while an analysis is running', async () => {
+    catalogImportApi.analyzeUrl.mockReturnValue(new Promise(() => {}));
+
+    await renderInTestApp(
+      <Wrapper>
+        <StepInitAnalyzeUrl onAnalysis={() => undefined} />
+      </Wrapper>,
+    );
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: /URL/i }),
+      'https://my-repository{Enter}{Enter}',
+    );
+
+    expect(catalogImportApi.analyzeUrl).toHaveBeenCalledTimes(1);
+  });
+
   it('should analyze single location', async () => {
     const onAnalysisFn = jest.fn();
 

@@ -153,7 +153,7 @@ describe('<StepPrepareSelectLocations />', () => {
 
     await act(async () => {
       await userEvent.click(
-        screen.getByRole('button', { name: /Select All/i }),
+        screen.getByRole('checkbox', { name: /Select All/i }),
       );
     });
 
@@ -162,7 +162,7 @@ describe('<StepPrepareSelectLocations />', () => {
 
     await act(async () => {
       await userEvent.click(
-        screen.getByRole('button', { name: /Select All/i }),
+        screen.getByRole('checkbox', { name: /Select All/i }),
       );
     });
 
@@ -219,6 +219,35 @@ describe('<StepPrepareSelectLocations />', () => {
     });
 
     checkboxes.forEach(c => expect(c).not.toBeChecked());
+  });
+
+  it('should show a partial selection and expand locations without selecting them', async () => {
+    await renderInTestApp(
+      <Wrapper>
+        <StepPrepareSelectLocations
+          analyzeResult={analyzeResult}
+          onPrepare={() => undefined}
+        />
+      </Wrapper>,
+    );
+
+    const all = screen.getByRole('checkbox', { name: 'Select All' });
+    const first = screen.getByRole('checkbox', { name: 'url-1' });
+    const second = screen.getByRole('checkbox', { name: 'url-2' });
+
+    await userEvent.click(first);
+    expect(all).toBePartiallyChecked();
+
+    const expand = screen.getByRole('button', { name: 'url-2' });
+    expect(expand).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(expand);
+    expect(expand).toHaveAttribute('aria-expanded', 'true');
+    expect(second).not.toBeChecked();
+
+    await userEvent.click(all);
+    expect(first).toBeChecked();
+    expect(second).toBeChecked();
+    expect(all).not.toBePartiallyChecked();
   });
 
   it('should go back', async () => {

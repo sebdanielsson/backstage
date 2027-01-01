@@ -17,12 +17,12 @@
 import { InfoCard } from '@backstage/core-components';
 import { configApiRef, useApi } from '@backstage/core-plugin-api';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
-import Chip from '@material-ui/core/Chip';
-import Typography from '@material-ui/core/Typography';
+import { Badge, Flex, Text } from '@backstage/ui';
 
 import { catalogImportApiRef } from '../../api';
 import { useCatalogFilename } from '../../hooks';
 import { catalogImportTranslationRef } from '../../translation';
+import styles from './ImportInfoCard.module.css';
 
 /**
  * Props for {@link ImportInfoCard}.
@@ -63,50 +63,51 @@ export const ImportInfoCard = (props: ImportInfoCardProps) => {
         link: 'https://backstage.io/docs/features/software-catalog/',
       }}
     >
-      <Typography variant="body2" paragraph>
-        {t('importInfoCard.linkDescription', { appTitle })}
-      </Typography>
-      <Typography component="h4" variant="h6">
-        {t('importInfoCard.fileLinkTitle')}
-      </Typography>
-      <Typography variant="subtitle2" color="textSecondary" paragraph>
-        {t('importInfoCard.examplePrefix')}
-        <code>{exampleLocationUrl}</code>
-      </Typography>
-      <Typography variant="body2" paragraph>
-        {t('importInfoCard.fileLinkDescription', { appTitle })}
-      </Typography>
-      {hasGithubIntegration && (
-        <>
-          <Typography component="h4" variant="h6">
-            {t('importInfoCard.githubIntegration.title')}
-            <Chip
-              label={t('importInfoCard.githubIntegration.label')}
-              variant="outlined"
-              size="small"
-              style={{ marginLeft: 8, marginBottom: 0 }}
-            />
-          </Typography>
-          <Typography variant="subtitle2" color="textSecondary" paragraph>
+      <Flex direction="column" gap="4">
+        <Text as="p">{t('importInfoCard.linkDescription', { appTitle })}</Text>
+        <div className={styles.section}>
+          <Text as="h4" variant="title-x-small" weight="bold">
+            {t('importInfoCard.fileLinkTitle')}
+          </Text>
+          <Text as="p" color="secondary">
             {t('importInfoCard.examplePrefix')}
-            <code>{exampleRepositoryUrl}</code>
-          </Typography>
-          <Typography variant="body2" paragraph>
-            {t('importInfoCard.exampleDescription', {
-              catalogFilename: <code>{catalogFilename}</code>,
-              appTitle,
-            })}
-          </Typography>
-          {catalogImportApi.preparePullRequest && (
-            <Typography variant="body2" paragraph>
-              {t('importInfoCard.preparePullRequestDescription', {
+            <code>{exampleLocationUrl}</code>
+          </Text>
+        </div>
+        <Text as="p">
+          {t('importInfoCard.fileLinkDescription', { appTitle })}
+        </Text>
+        {hasGithubIntegration && (
+          <>
+            <div className={styles.section}>
+              <Text as="h4" variant="title-x-small" weight="bold">
+                {t('importInfoCard.githubIntegration.title')}{' '}
+                <Badge className={styles.badge}>
+                  {t('importInfoCard.githubIntegration.label')}
+                </Badge>
+              </Text>
+              <Text as="p" color="secondary">
+                {t('importInfoCard.examplePrefix')}
+                <code>{exampleRepositoryUrl}</code>
+              </Text>
+            </div>
+            <Text as="p">
+              {t('importInfoCard.exampleDescription', {
                 catalogFilename: <code>{catalogFilename}</code>,
                 appTitle,
               })}
-            </Typography>
-          )}
-        </>
-      )}
+            </Text>
+            {catalogImportApi.preparePullRequest && (
+              <Text as="p">
+                {t('importInfoCard.preparePullRequestDescription', {
+                  catalogFilename: <code>{catalogFilename}</code>,
+                  appTitle,
+                })}
+              </Text>
+            )}
+          </>
+        )}
+      </Flex>
     </InfoCard>
   );
 };

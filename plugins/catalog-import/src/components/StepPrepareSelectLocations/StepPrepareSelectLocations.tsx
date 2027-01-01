@@ -15,21 +15,17 @@
  */
 
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
-import Checkbox from '@material-ui/core/Checkbox';
-import Grid from '@material-ui/core/Grid';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import Typography from '@material-ui/core/Typography';
-import LocationOnIcon from '@material-ui/icons/LocationOn';
+import { Checkbox, Text } from '@backstage/ui';
+import { RiMapPin2Fill } from '@remixicon/react';
 import partition from 'lodash/partition';
 import { useCallback, useState } from 'react';
 
 import { AnalyzeResult } from '../../api';
 import { catalogImportTranslationRef } from '../../translation';
-import { BackButton, NextButton } from '../Buttons';
+import { BackButton, ButtonRow, NextButton } from '../Buttons';
 import { EntityListComponent } from '../EntityListComponent';
 import { PrepareResult } from '../useImportState';
+import styles from './StepPrepareSelectLocations.module.css';
 
 type Props = {
   analyzeResult: Extract<AnalyzeResult, { type: 'locations' }>;
@@ -70,7 +66,7 @@ export const StepPrepareSelectLocations = ({
     });
   }, [locations, onPrepare, selectedUrls]);
 
-  const onItemClick = (url: string) => {
+  const toggleLocation = (url: string) => {
     setSelectedUrls(urls =>
       urls.includes(url) ? urls.filter(u => u !== url) : urls.concat(url),
     );
@@ -86,37 +82,32 @@ export const StepPrepareSelectLocations = ({
     <>
       {locations.length > 0 && (
         <>
-          <Typography>
+          <Text as="p" variant="body-large">
             {t('stepPrepareSelectLocations.locations.description')}
-          </Typography>
+          </Text>
           <EntityListComponent
             firstListItem={
-              <ListItem dense button onClick={onSelectAll}>
-                <ListItemIcon>
-                  <Checkbox
-                    edge="start"
-                    checked={selectedUrls.length === locations.length}
-                    indeterminate={
-                      selectedUrls.length > 0 &&
-                      selectedUrls.length < locations.length
-                    }
-                    tabIndex={-1}
-                    disableRipple
-                  />
-                </ListItemIcon>
-                <ListItemText
-                  primary={t('stepPrepareSelectLocations.locations.selectAll')}
-                />
-              </ListItem>
+              <li className={styles.selectAll}>
+                <Checkbox
+                  className={styles.checkbox}
+                  isSelected={selectedUrls.length === locations.length}
+                  isIndeterminate={
+                    selectedUrls.length > 0 &&
+                    selectedUrls.length < locations.length
+                  }
+                  onChange={onSelectAll}
+                >
+                  {t('stepPrepareSelectLocations.locations.selectAll')}
+                </Checkbox>
+              </li>
             }
-            onItemClick={onItemClick}
             locations={locations}
             locationListItemIcon={target => (
               <Checkbox
-                edge="start"
-                checked={selectedUrls.includes(target)}
-                tabIndex={-1}
-                disableRipple
+                className={styles.checkbox}
+                aria-label={target}
+                isSelected={selectedUrls.includes(target)}
+                onChange={() => toggleLocation(target)}
               />
             )}
             collapsed
@@ -126,24 +117,24 @@ export const StepPrepareSelectLocations = ({
 
       {existingLocations.length > 0 && (
         <>
-          <Typography>
+          <Text as="p" variant="body-large">
             {t('stepPrepareSelectLocations.existingLocations.description')}
-          </Typography>
+          </Text>
           <EntityListComponent
             locations={existingLocations}
-            locationListItemIcon={() => <LocationOnIcon />}
+            locationListItemIcon={() => <RiMapPin2Fill />}
             withLinks
             collapsed
           />
         </>
       )}
 
-      <Grid container spacing={0}>
+      <ButtonRow>
         {onGoBack && <BackButton onClick={onGoBack} />}
         <NextButton disabled={selectedUrls.length === 0} onClick={handleResult}>
           {t('stepPrepareSelectLocations.nextButtonText')}
         </NextButton>
-      </Grid>
+      </ButtonRow>
     </>
   );
 };

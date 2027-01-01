@@ -20,13 +20,11 @@ import { configApiRef, useAnalytics, useApi } from '@backstage/core-plugin-api';
 import { toError } from '@backstage/errors';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
-import FormHelperText from '@material-ui/core/FormHelperText';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import LocationOnIcon from '@material-ui/icons/LocationOn';
+import { Flex, Text } from '@backstage/ui';
+import { RiMapPin2Fill } from '@remixicon/react';
 import { useCallback, useState } from 'react';
 
-import { BackButton, NextButton } from '../Buttons';
+import { BackButton, ButtonRow, NextButton } from '../Buttons';
 import { EntityListComponent } from '../EntityListComponent';
 import { PrepareResult, ReviewResult } from '../useImportState';
 import { catalogImportTranslationRef } from '../../translation';
@@ -104,8 +102,8 @@ export const StepReviewLocation = ({
   return (
     <>
       {prepareResult.type === 'repository' && (
-        <>
-          <Typography paragraph>
+        <Flex direction="column" gap="4" mb="4">
+          <Text as="p" variant="body-large">
             {t('stepReviewLocation.prepareResult.title')}
             <Link
               to={prepareResult.pullRequest.url}
@@ -114,28 +112,32 @@ export const StepReviewLocation = ({
             >
               {prepareResult.pullRequest.url}
             </Link>
-          </Typography>
+          </Text>
 
-          <Typography paragraph>
+          <Text as="p" variant="body-large">
             {t('stepReviewLocation.prepareResult.description', { appTitle })}
-          </Typography>
-        </>
+          </Text>
+        </Flex>
       )}
 
-      <Typography>
+      <Text as="p" variant="body-large">
         {exists
           ? t('stepReviewLocation.catalog.exists')
           : t('stepReviewLocation.catalog.new')}
-      </Typography>
+      </Text>
 
       <EntityListComponent
         locations={prepareResult.locations}
-        locationListItemIcon={() => <LocationOnIcon />}
+        locationListItemIcon={() => <RiMapPin2Fill />}
       />
 
-      {error && <FormHelperText error>{error}</FormHelperText>}
+      {error && (
+        <Text as="p" variant="body-small" color="danger">
+          {error}
+        </Text>
+      )}
 
-      <Grid container spacing={0}>
+      <ButtonRow>
         {onGoBack && <BackButton onClick={onGoBack} disabled={submitted} />}
         <NextButton
           disabled={submitted}
@@ -146,7 +148,7 @@ export const StepReviewLocation = ({
             ? t('stepReviewLocation.refresh')
             : t('stepReviewLocation.import')}
         </NextButton>
-      </Grid>
+      </ButtonRow>
     </>
   );
 };

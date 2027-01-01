@@ -14,80 +14,67 @@
  * limitations under the License.
  */
 
-import { LinkButton } from '@backstage/core-components';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
-import Button from '@material-ui/core/Button';
-import CircularProgress from '@material-ui/core/CircularProgress';
-import { makeStyles } from '@material-ui/core/styles';
-import { ComponentProps } from 'react';
+import { Button, ButtonLink, Flex } from '@backstage/ui';
+import { ReactNode } from 'react';
 
 import { catalogImportTranslationRef } from '../../translation';
+import styles from './Buttons.module.css';
 
-const useStyles = makeStyles(theme => ({
-  wrapper: {
-    marginTop: theme.spacing(1),
-    marginRight: theme.spacing(1),
-    position: 'relative',
-  },
-  buttonProgress: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    marginTop: -12,
-    marginLeft: -12,
-  },
-  button: {
-    marginTop: theme.spacing(1),
-    marginRight: theme.spacing(1),
-  },
-}));
-
-export const NextButton = (
-  props: ComponentProps<typeof Button> & { loading?: boolean },
-) => {
-  const { loading, ...buttonProps } = props;
-  const classes = useStyles();
-
-  return (
-    <div className={classes.wrapper}>
-      <Button
-        color="primary"
-        variant="contained"
-        {...buttonProps}
-        disabled={props.disabled || props.loading}
-      />
-      {props.loading && (
-        <CircularProgress size="1.5rem" className={classes.buttonProgress} />
-      )}
-      {props.loading}
-    </div>
-  );
+type ButtonProps = {
+  children?: ReactNode;
+  disabled?: boolean;
+  onClick?: () => void;
 };
 
-export const BackButton = (props: ComponentProps<typeof Button>) => {
-  const { t } = useTranslationRef(catalogImportTranslationRef);
-  const classes = useStyles();
+export const ButtonRow = (props: { children: ReactNode }) => (
+  <Flex gap="0" className={styles.row}>
+    {props.children}
+  </Flex>
+);
+
+export const NextButton = (
+  props: ButtonProps & { loading?: boolean; type?: 'submit' },
+) => {
+  const { children, disabled, loading, onClick, type } = props;
 
   return (
-    <Button variant="outlined" className={classes.button} {...props}>
-      {props.children || t('buttons.back')}
+    <Button
+      variant="primary"
+      className={styles.button}
+      type={type}
+      isDisabled={disabled || loading}
+      isPending={loading}
+      onPress={onClick}
+    >
+      {children}
     </Button>
   );
 };
 
-export const ViewComponentButton = (
-  props: ComponentProps<typeof LinkButton>,
-) => {
-  const classes = useStyles();
+export const BackButton = (props: ButtonProps) => {
+  const { t } = useTranslationRef(catalogImportTranslationRef);
+  const { children, disabled, onClick } = props;
 
   return (
-    <LinkButton
-      color="primary"
-      variant="contained"
-      className={classes.button}
-      {...props}
+    <Button
+      variant="secondary"
+      className={`${styles.button} ${styles.outlined}`}
+      isDisabled={disabled}
+      onPress={onClick}
     >
+      {children || t('buttons.back')}
+    </Button>
+  );
+};
+
+export const ViewComponentButton = (props: {
+  children: ReactNode;
+  to: string;
+}) => {
+  return (
+    <ButtonLink variant="primary" className={styles.button} href={props.to}>
       {props.children}
-    </LinkButton>
+    </ButtonLink>
   );
 };

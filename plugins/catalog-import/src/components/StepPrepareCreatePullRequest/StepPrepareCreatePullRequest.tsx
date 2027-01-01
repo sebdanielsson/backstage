@@ -183,6 +183,10 @@ export const StepPrepareCreatePullRequest = (
 
   const handleResult = useCallback(
     async (data: FormData) => {
+      // A pending button is not a submit button, so Enter would submit again
+      if (submitted) {
+        return;
+      }
       setSubmitted(true);
 
       try {
@@ -235,6 +239,7 @@ export const StepPrepareCreatePullRequest = (
       analyzeResult.url,
       catalogImportApi,
       onPrepare,
+      submitted,
     ],
   );
 

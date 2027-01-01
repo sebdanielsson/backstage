@@ -19,13 +19,12 @@ import { Link } from '@backstage/core-components';
 import { useRouteRef } from '@backstage/core-plugin-api';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { entityRouteRef } from '@backstage/plugin-catalog-react';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import LocationOnIcon from '@material-ui/icons/LocationOn';
+import { Flex, Text } from '@backstage/ui';
+import { RiMapPin2Fill } from '@remixicon/react';
 import partition from 'lodash/partition';
 
 import { catalogImportTranslationRef } from '../../translation';
-import { BackButton, ViewComponentButton } from '../Buttons';
+import { BackButton, ButtonRow, ViewComponentButton } from '../Buttons';
 import { EntityListComponent } from '../EntityListComponent';
 import { PrepareResult } from '../useImportState';
 
@@ -66,24 +65,26 @@ export const StepFinishImportLocation = ({ prepareResult, onReset }: Props) => {
   if (prepareResult.type === 'repository') {
     return (
       <>
-        <Typography paragraph>
-          {t('stepFinishImportLocation.repository.title')}
-          <Link
-            to={prepareResult.pullRequest.url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {prepareResult.pullRequest.url}
-          </Link>
-        </Typography>
-        <Typography paragraph>
-          {t('stepFinishImportLocation.repository.description')}
-        </Typography>
-        <Grid container spacing={0}>
+        <Flex direction="column" gap="4" mb="4">
+          <Text as="p" variant="body-large">
+            {t('stepFinishImportLocation.repository.title')}
+            <Link
+              to={prepareResult.pullRequest.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {prepareResult.pullRequest.url}
+            </Link>
+          </Text>
+          <Text as="p" variant="body-large">
+            {t('stepFinishImportLocation.repository.description')}
+          </Text>
+        </Flex>
+        <ButtonRow>
           <BackButton onClick={onReset}>
             {t('stepFinishImportLocation.backButtonText')}
           </BackButton>
-        </Grid>
+        </ButtonRow>
       </>
     );
   }
@@ -97,29 +98,31 @@ export const StepFinishImportLocation = ({ prepareResult, onReset }: Props) => {
     <>
       {newLocations.length > 0 && (
         <>
-          <Typography>{t('stepFinishImportLocation.locations.new')}</Typography>
+          <Text as="p" variant="body-large">
+            {t('stepFinishImportLocation.locations.new')}
+          </Text>
 
           <EntityListComponent
             locations={newLocations}
-            locationListItemIcon={() => <LocationOnIcon />}
+            locationListItemIcon={() => <RiMapPin2Fill />}
             withLinks
           />
         </>
       )}
       {existingLocations.length > 0 && (
         <>
-          <Typography>
+          <Text as="p" variant="body-large">
             {t('stepFinishImportLocation.locations.existing')}
-          </Typography>
+          </Text>
 
           <EntityListComponent
             locations={existingLocations}
-            locationListItemIcon={() => <LocationOnIcon />}
+            locationListItemIcon={() => <RiMapPin2Fill />}
             withLinks
           />
         </>
       )}
-      <Grid container spacing={0}>
+      <ButtonRow>
         {newComponentEntity && (
           <ViewComponentButton to={entityRoute(newComponentEntity)}>
             {t('stepFinishImportLocation.locations.viewButtonText')}
@@ -128,7 +131,7 @@ export const StepFinishImportLocation = ({ prepareResult, onReset }: Props) => {
         <BackButton onClick={onReset}>
           {t('stepFinishImportLocation.backButtonText')}
         </BackButton>
-      </Grid>
+      </ButtonRow>
     </>
   );
 };

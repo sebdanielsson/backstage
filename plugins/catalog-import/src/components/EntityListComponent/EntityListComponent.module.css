@@ -1,0 +1,88 @@
+/*
+ * Copyright 2027 The Backstage Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@layer components {
+  .list,
+  .entities {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .list {
+    padding-block: var(--bui-space-2);
+  }
+
+  .location {
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  .content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    padding: var(--bui-space-2) var(--bui-space-4);
+  }
+
+  .clickable {
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    min-width: 56px;
+    color: var(--bui-fg-secondary);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .expand {
+    position: relative;
+    margin-right: var(--bui-space-4);
+  }
+
+  .entity {
+    display: block;
+    padding: var(--bui-space-2) var(--bui-space-4) var(--bui-space-2)
+      var(--bui-space-8);
+    overflow-wrap: anywhere;
+  }
+
+  .clickable:hover,
+  .link:hover {
+    background-color: var(--bui-bg-neutral-1-hover);
+  }
+
+  .clickable:focus-visible,
+  .link:focus-visible {
+    outline: 2px solid var(--bui-ring);
+    outline-offset: -2px;
+  }
+}

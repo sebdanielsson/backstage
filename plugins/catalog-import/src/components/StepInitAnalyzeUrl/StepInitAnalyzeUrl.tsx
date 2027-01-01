@@ -16,17 +16,15 @@
 
 import { errorApiRef, useApi } from '@backstage/core-plugin-api';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
-import FormHelperText from '@material-ui/core/FormHelperText';
-import Grid from '@material-ui/core/Grid';
-import TextField from '@material-ui/core/TextField';
+import { Text, TextField } from '@backstage/ui';
 import { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
 import { AnalyzeResult, catalogImportApiRef } from '../../api';
 import { catalogImportTranslationRef } from '../../translation';
-import { NextButton } from '../Buttons';
-import { asInputRef } from '../helpers';
+import { ButtonRow, NextButton } from '../Buttons';
 import { ImportFlows, PrepareResult } from '../useImportState';
+import styles from './StepInitAnalyzeUrl.module.css';
 
 type FormData = {
   url: string;
@@ -70,7 +68,7 @@ export const StepInitAnalyzeUrl = (props: StepInitAnalyzeUrlProps) => {
   const catalogImportApi = useApi(catalogImportApiRef);
 
   const {
-    register,
+    control,
     handleSubmit,
     formState: { errors },
     watch,
@@ -86,6 +84,10 @@ export const StepInitAnalyzeUrl = (props: StepInitAnalyzeUrlProps) => {
 
   const handleResult = useCallback(
     async ({ url }: FormData) => {
+      // A pending button is not a submit button, so Enter would submit again
+      if (submitted) {
+        return;
+      }
       setSubmitted(true);
 
       try {
@@ -134,38 +136,51 @@ export const StepInitAnalyzeUrl = (props: StepInitAnalyzeUrlProps) => {
         setSubmitted(false);
       }
     },
-    [catalogImportApi, disablePullRequest, errorApi, onAnalysis, t],
+    [catalogImportApi, disablePullRequest, errorApi, onAnalysis, submitted, t],
   );
 
   return (
     <form onSubmit={handleSubmit(handleResult)}>
-      <TextField
-        {...asInputRef(
-          register('url', {
-            required: true,
-            validate: {
-              httpsValidator: (value: any) =>
-                (typeof value === 'string' &&
-                  value.match(/^http[s]?:\/\//) !== null) ||
-                t('stepInitAnalyzeUrl.error.url'),
-            },
-          }),
+      <Controller
+        name="url"
+        control={control}
+        rules={{
+          required: true,
+          validate: {
+            httpsValidator: (value: any) =>
+              (typeof value === 'string' &&
+                value.match(/^http[s]?:\/\//) !== null) ||
+              t('stepInitAnalyzeUrl.error.url'),
+          },
+        }}
+        render={({ field: { ref, ...field } }) => (
+          <TextField
+            {...field}
+            // The form moves the focus to the input when the URL is invalid
+            ref={element => ref(element?.querySelector('input'))}
+            id="url"
+            className={styles.url}
+            label="URL"
+            placeholder={exampleLocationUrl}
+            description={t('stepInitAnalyzeUrl.urlHelperText')}
+            isInvalid={Boolean(errors.url)}
+            aria-describedby={errors.url ? 'url-error' : undefined}
+            isRequired
+            validationBehavior="aria"
+          />
         )}
-        fullWidth
-        id="url"
-        label="URL"
-        placeholder={exampleLocationUrl}
-        helperText={t('stepInitAnalyzeUrl.urlHelperText')}
-        margin="normal"
-        variant="outlined"
-        error={Boolean(errors.url)}
-        required
       />
       {errors.url && (
-        <FormHelperText error>{errors.url.message}</FormHelperText>
+        <Text as="p" id="url-error" variant="body-small" color="danger">
+          {errors.url.message}
+        </Text>
       )}
-      {error && <FormHelperText error>{error}</FormHelperText>}
-      <Grid container spacing={0}>
+      {error && (
+        <Text as="p" variant="body-small" color="danger">
+          {error}
+        </Text>
+      )}
+      <ButtonRow>
         <NextButton
           disabled={Boolean(errors.url) || !watch('url')}
           loading={submitted}
@@ -173,7 +188,7 @@ export const StepInitAnalyzeUrl = (props: StepInitAnalyzeUrlProps) => {
         >
           {t('stepInitAnalyzeUrl.nextButtonText')}
         </NextButton>
-      </Grid>
+      </ButtonRow>
     </form>
   );
 };
