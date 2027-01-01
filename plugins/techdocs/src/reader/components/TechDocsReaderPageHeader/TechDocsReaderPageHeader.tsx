@@ -17,9 +17,8 @@
 import { PropsWithChildren } from 'react';
 import Helmet from 'react-helmet';
 
-import Grid from '@material-ui/core/Grid';
-import Skeleton from '@material-ui/lab/Skeleton';
-import CodeIcon from '@material-ui/icons/Code';
+import { Box, Flex } from '@backstage/ui';
+import { RiCodeLine } from '@remixicon/react';
 
 import {
   TechDocsAddonLocations as locations,
@@ -40,8 +39,15 @@ import capitalize from 'lodash/capitalize';
 import { rootRouteRef } from '../../../routes';
 import { techdocsTranslationRef } from '../../../translation';
 import { useTechDocsReaderHeaderData } from '../../../hooks/useTechDocsReaderHeaderData';
+import styles from './TechDocsReaderPageHeader.module.css';
 
-const skeleton = <Skeleton animation="wave" variant="text" height={40} />;
+// The header renders the title inside a paragraph, where the `div` of the
+// Backstage UI skeleton isn't allowed
+const skeleton = (
+  <Box as="span" className={styles.skeleton} style={{ color: 'inherit' }}>
+    {null}
+  </Box>
+);
 
 /**
  * Props for {@link TechDocsReaderPageHeader}
@@ -123,14 +129,10 @@ export const TechDocsReaderPageHeader = (
         <HeaderLabel
           label=""
           value={
-            <Grid container direction="column" alignItems="center">
-              <Grid style={{ padding: 0 }} item>
-                <CodeIcon style={{ marginTop: '-25px' }} />
-              </Grid>
-              <Grid style={{ padding: 0 }} item>
-                {t('readerPageHeader.source')}
-              </Grid>
-            </Grid>
+            <Flex direction="column" align="center" gap="0">
+              <RiCodeLine aria-hidden className={styles.sourceIcon} />
+              {t('readerPageHeader.source')}
+            </Flex>
           }
           url={sourceLink}
         />

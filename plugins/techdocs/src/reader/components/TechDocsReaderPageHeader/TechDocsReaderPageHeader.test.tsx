@@ -129,6 +129,10 @@ describe('<TechDocsReaderPageHeader />', () => {
       'href',
       '/catalog/test-namespace/test/test-name',
     );
+    expect(rendered.getByRole('link', { name: /^Source/ })).toHaveAttribute(
+      'href',
+      'https://example.com/',
+    );
   });
 
   it('should render a techdocs page header even if metadata is not loaded', async () => {

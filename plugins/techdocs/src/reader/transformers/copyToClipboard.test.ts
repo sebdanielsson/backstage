@@ -16,8 +16,7 @@
 
 import { createTestShadowDom } from '../../test-utils';
 import { copyToClipboard } from './copyToClipboard';
-import { lightTheme } from '@backstage/theme';
-import { act, waitFor } from '@testing-library/react';
+import { act, createEvent, fireEvent, waitFor } from '@testing-library/react';
 import { default as useCopyToClipboardUnmocked } from 'react-use/esm/useCopyToClipboard';
 
 const clipboardSpy = jest.fn();
@@ -54,7 +53,7 @@ describe('copyToClipboard', () => {
     `,
         {
           preTransformers: [],
-          postTransformers: [copyToClipboard(lightTheme)],
+          postTransformers: [copyToClipboard()],
         },
       );
     });
@@ -73,6 +72,27 @@ describe('copyToClipboard', () => {
     });
 
     expect(copy).toHaveBeenCalledWith(expectedClipboard);
+
+    const button = shadowDom!.querySelector('button')!;
+    expect(button).toHaveAccessibleName('Copy to clipboard');
+    fireEvent.mouseLeave(button);
+    await waitFor(
+      () => expect(document.querySelector('[role="tooltip"]')).toBe(null),
+      { timeout: 3000 },
+    );
+
+    // After a tap, the tooltip closes without a leave event
+    const tap = createEvent.pointerDown(button);
+    Object.defineProperty(tap, 'pointerType', { value: 'touch' });
+    fireEvent(button, tap);
+    fireEvent.click(button);
+    expect(document.querySelector('[role="tooltip"]')).toHaveTextContent(
+      'Copied to clipboard',
+    );
+    await waitFor(
+      () => expect(document.querySelector('[role="tooltip"]')).toBe(null),
+      { timeout: 3000 },
+    );
   });
 
   it('only gets applied to code blocks', async () => {
@@ -88,7 +108,7 @@ describe('copyToClipboard', () => {
     `,
       {
         preTransformers: [],
-        postTransformers: [copyToClipboard(lightTheme)],
+        postTransformers: [copyToClipboard()],
       },
     );
 

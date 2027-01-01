@@ -1,0 +1,15 @@
+@layer components {
+  .skeleton {
+    display: block;
+    height: 24px;
+    margin: 8px 0;
+    border-radius: var(--bui-radius-2);
+    background-color: color-mix(in srgb, currentColor 20%, transparent);
+    animation: var(--bui-animate-pulse);
+  }
+
+  .sourceIcon {
+    margin-top: -12px;
+    margin-bottom: 2px;
+  }
+}

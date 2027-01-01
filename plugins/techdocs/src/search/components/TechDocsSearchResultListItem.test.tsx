@@ -16,6 +16,7 @@
 
 import { TechDocsSearchResultListItem } from './TechDocsSearchResultListItem';
 import { renderInTestApp } from '@backstage/test-utils';
+import { screen } from '@testing-library/react';
 
 const validResult = {
   location: 'https://backstage.io/docs',
@@ -78,5 +79,57 @@ describe('TechDocsSearchResultListItem test', () => {
     expect(
       await findByText('Documentation | Backstage App docs'),
     ).toBeInTheDocument();
+  });
+
+  it('renders valid list content with an icon and highlighted text', async () => {
+    const icon = jest.fn(() => <span>an icon</span>);
+    await renderInTestApp(
+      <ul>
+        <li>
+          <TechDocsSearchResultListItem
+            result={validResultWithTitle}
+            icon={icon}
+            highlight={{
+              preTag: '<em>',
+              postTag: '</em>',
+              fields: {
+                title: '<em>Doc</em>umentation',
+                text: 'some <em>text</em>',
+              },
+            }}
+          />
+        </li>
+      </ul>,
+    );
+
+    expect(icon).toHaveBeenCalledWith(validResultWithTitle);
+    expect(screen.getByText('an icon')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(
+      screen.getByRole('link', { name: /Documentation \| Backstage App docs/ }),
+    ).toHaveAttribute('href', validResult.location);
+    expect(screen.getByText('Doc').tagName).toBe('MARK');
+    expect(screen.getByText('text').tagName).toBe('MARK');
+  });
+
+  it('leaves out the link and the icon when asked to', async () => {
+    await renderInTestApp(
+      <TechDocsSearchResultListItem
+        result={validResult}
+        icon={<span>an icon</span>}
+        asLink={false}
+        asListItem={false}
+        lineClamp={2}
+      />,
+    );
+
+    expect(
+      screen.getByText('Documentation | Backstage docs'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByText('an icon')).not.toBeInTheDocument();
+    expect(screen.getByText(validResult.text)).toHaveStyle({
+      WebkitLineClamp: 2,
+    });
   });
 });

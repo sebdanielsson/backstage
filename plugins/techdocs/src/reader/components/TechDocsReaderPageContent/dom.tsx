@@ -239,7 +239,7 @@ export const useTechDocsReaderDom = (
       transformer(transformedElement, [
         handleMetaRedirects(navigate, entityRef.name),
         scrollIntoNavigation(),
-        copyToClipboard(theme),
+        copyToClipboard(),
         addLinkClickListener({
           baseUrl:
             configApi.getOptionalString('app.baseUrl') ||
@@ -316,7 +316,7 @@ export const useTechDocsReaderDom = (
         }),
         addNavLinkKeyboardToggle(),
       ]),
-    [theme, navigate, analytics, entityRef.name, configApi],
+    [navigate, analytics, entityRef.name, configApi],
   );
 
   useEffect(() => {

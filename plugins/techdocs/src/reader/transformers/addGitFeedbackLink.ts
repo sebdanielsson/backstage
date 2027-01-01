@@ -19,7 +19,7 @@ import {
   replaceGithubUrlType,
   ScmIntegrationRegistry,
 } from '@backstage/integration';
-import FeedbackOutlinedIcon from '@material-ui/icons/FeedbackOutlined';
+import { RiFeedbackLine } from '@remixicon/react';
 import { createElement } from 'react';
 import parseGitUrl from 'git-url-parse';
 import { renderReactElement } from './renderReactElement';
@@ -75,7 +75,10 @@ export const addGitFeedbackLink = (
       default:
         return dom;
     }
-    renderReactElement(createElement(FeedbackOutlinedIcon), feedbackLink);
+    renderReactElement(
+      createElement(RiFeedbackLine, { 'aria-hidden': true }),
+      feedbackLink,
+    );
     feedbackLink.style.paddingLeft = '5px';
     feedbackLink.title = 'Leave feedback for this page';
     feedbackLink.id = 'git-feedback-link';

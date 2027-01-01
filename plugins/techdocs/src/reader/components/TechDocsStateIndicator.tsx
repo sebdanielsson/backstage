@@ -15,10 +15,7 @@
  */
 
 import { JSX } from 'react';
-import CircularProgress from '@material-ui/core/CircularProgress';
-import Button from '@material-ui/core/Button';
-import { makeStyles } from '@material-ui/core/styles';
-import Alert from '@material-ui/lab/Alert';
+import { Alert, Button } from '@backstage/ui';
 import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
 
 import { TechDocsBuildLogs } from './TechDocsBuildLogs';
@@ -26,21 +23,8 @@ import { TechDocsNotFound } from './TechDocsNotFound';
 import { useTechDocsReader } from './TechDocsReaderProvider';
 import { techdocsTranslationRef } from '../../translation';
 
-const useStyles = makeStyles(theme => ({
-  root: {
-    marginBottom: theme.spacing(2),
-  },
-  message: {
-    // `word-break: break-word` is deprecated, but gives legacy support to browsers not supporting `overflow-wrap` yet
-    // https://developer.mozilla.org/en-US/docs/Web/CSS/word-break
-    wordBreak: 'break-word',
-    overflowWrap: 'anywhere',
-  },
-}));
-
 export const TechDocsStateIndicator = () => {
   let StateAlert: JSX.Element | null = null;
-  const classes = useStyles();
   const { t } = useTranslationRef(techdocsTranslationRef);
 
   const { state, contentReload, syncErrorMessage, buildLog } =
@@ -49,58 +33,57 @@ export const TechDocsStateIndicator = () => {
   if (state === 'INITIAL_BUILD') {
     StateAlert = (
       <Alert
-        classes={{ root: classes.root }}
-        variant="outlined"
-        severity="info"
-        icon={<CircularProgress size="24px" />}
-        action={<TechDocsBuildLogs buildLog={buildLog} />}
-      >
-        {t('stateIndicator.initialBuild.message')}
-      </Alert>
+        role="alert"
+        mb="4"
+        status="info"
+        isPending
+        customActions={<TechDocsBuildLogs buildLog={buildLog} />}
+        title={t('stateIndicator.initialBuild.message')}
+      />
     );
   }
 
   if (state === 'CONTENT_STALE_REFRESHING') {
     StateAlert = (
       <Alert
-        variant="outlined"
-        severity="info"
-        icon={<CircularProgress size="24px" />}
-        action={<TechDocsBuildLogs buildLog={buildLog} />}
-        classes={{ root: classes.root }}
-      >
-        {t('stateIndicator.contentStaleRefreshing.message')}
-      </Alert>
+        role="alert"
+        mb="4"
+        status="info"
+        isPending
+        customActions={<TechDocsBuildLogs buildLog={buildLog} />}
+        title={t('stateIndicator.contentStaleRefreshing.message')}
+      />
     );
   }
 
   if (state === 'CONTENT_STALE_READY') {
     StateAlert = (
       <Alert
-        variant="outlined"
-        severity="success"
-        action={
-          <Button color="inherit" onClick={() => contentReload()}>
+        role="alert"
+        mb="4"
+        status="success"
+        icon
+        customActions={
+          <Button variant="secondary" onPress={() => contentReload()}>
             {t('stateIndicator.contentStaleReady.refreshButton')}
           </Button>
         }
-        classes={{ root: classes.root }}
-      >
-        {t('stateIndicator.contentStaleReady.message')}
-      </Alert>
+        title={t('stateIndicator.contentStaleReady.message')}
+      />
     );
   }
 
   if (state === 'CONTENT_STALE_ERROR') {
     StateAlert = (
       <Alert
-        variant="outlined"
-        severity="error"
-        action={<TechDocsBuildLogs buildLog={buildLog} />}
-        classes={{ root: classes.root, message: classes.message }}
-      >
-        {t('stateIndicator.contentStaleError.message')} {syncErrorMessage}
-      </Alert>
+        role="alert"
+        mb="4"
+        status="danger"
+        icon
+        customActions={<TechDocsBuildLogs buildLog={buildLog} />}
+        title={t('stateIndicator.contentStaleError.message')}
+        description={syncErrorMessage}
+      />
     );
   }
 
@@ -109,13 +92,14 @@ export const TechDocsStateIndicator = () => {
       <>
         {syncErrorMessage && (
           <Alert
-            variant="outlined"
-            severity="error"
-            action={<TechDocsBuildLogs buildLog={buildLog} />}
-            classes={{ root: classes.root, message: classes.message }}
-          >
-            {t('stateIndicator.contentStaleError.message')} {syncErrorMessage}
-          </Alert>
+            role="alert"
+            mb="4"
+            status="danger"
+            icon
+            customActions={<TechDocsBuildLogs buildLog={buildLog} />}
+            title={t('stateIndicator.contentStaleError.message')}
+            description={syncErrorMessage}
+          />
         )}
         <TechDocsNotFound />
       </>
