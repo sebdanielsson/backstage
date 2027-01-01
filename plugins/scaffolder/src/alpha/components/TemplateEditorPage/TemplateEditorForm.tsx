@@ -15,9 +15,7 @@
  */
 import { useApiHolder } from '@backstage/core-plugin-api';
 import { JsonObject, JsonValue } from '@backstage/types';
-import { makeStyles } from '@material-ui/core/styles';
-import Paper from '@material-ui/core/Paper';
-import Typography from '@material-ui/core/Typography';
+import { Box, Text } from '@backstage/ui';
 import { Component, ReactNode, useMemo, useState } from 'react';
 import useDebounce from 'react-use/esm/useDebounce';
 import yaml from 'yaml';
@@ -36,12 +34,7 @@ import { useDryRun } from './DryRunContext';
 import { useDirectoryEditor } from './DirectoryEditorContext';
 
 import { scaffolderTranslationRef } from '../../../translation';
-
-const useStyles = makeStyles({
-  containerWrapper: {
-    width: '100%',
-  },
-});
+import styles from './TemplateEditorForm.module.css';
 
 interface ErrorBoundaryProps {
   invalidator: unknown;
@@ -100,7 +93,6 @@ export function TemplateEditorForm(props: TemplateEditorFormProps) {
     fieldExtensions = [],
     layouts = [],
   } = props;
-  const classes = useStyles();
   const apiHolder = useApiHolder();
   const { t } = useTranslationRef(scaffolderTranslationRef);
 
@@ -177,9 +169,9 @@ export function TemplateEditorForm(props: TemplateEditorFormProps) {
   );
 
   return (
-    <div className={classes.containerWrapper}>
+    <div className={styles.containerWrapper}>
       {steps ? (
-        <Paper variant="outlined">
+        <Box bg="neutral" className={styles.form}>
           <ErrorBoundary invalidator={steps} setErrorText={setErrorText}>
             <Stepper
               manifest={{ steps, title: 'Template Editor' }}
@@ -192,11 +184,11 @@ export function TemplateEditorForm(props: TemplateEditorFormProps) {
               formProps={props.formProps}
             />
           </ErrorBoundary>
-        </Paper>
+        </Box>
       ) : (
-        <Typography variant="body1" color="textSecondary">
+        <Text as="p" variant="body-large" color="secondary">
           {t('templateEditorForm.stepper.emptyText')}
-        </Typography>
+        </Text>
       )}
     </div>
   );

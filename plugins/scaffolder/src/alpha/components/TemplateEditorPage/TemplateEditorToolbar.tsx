@@ -17,20 +17,22 @@
 import { ReactNode, useState } from 'react';
 
 import { makeStyles } from '@material-ui/core/styles';
-import AppBar from '@material-ui/core/AppBar';
-import Toolbar from '@material-ui/core/Toolbar';
-import Tooltip from '@material-ui/core/Tooltip';
-import ButtonGroup from '@material-ui/core/ButtonGroup';
-import Button from '@material-ui/core/Button';
 import Drawer from '@material-ui/core/Drawer';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import DialogActions from '@material-ui/core/DialogActions';
-import ExtensionIcon from '@material-ui/icons/Extension';
-import DescriptionIcon from '@material-ui/icons/Description';
-import FunctionsIcon from '@material-ui/icons/Functions';
+import {
+  Box,
+  Button,
+  ButtonIcon,
+  ButtonLink,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  Flex,
+  Text,
+  Tooltip,
+  TooltipTrigger,
+} from '@backstage/ui';
+import { RiFileTextLine, RiFunctions, RiPuzzle2Line } from '@remixicon/react';
 
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { FieldExtensionOptions } from '@backstage/plugin-scaffolder-react';
@@ -39,6 +41,7 @@ import { ActionPageContent } from '../../../components/ActionsPage/ActionsPage';
 import { scaffolderTranslationRef } from '../../../translation';
 import { CustomFieldPlayground } from './CustomFieldPlayground';
 import { TemplatingExtensionsPageContent } from '../../../components/TemplatingExtensionsPage/TemplatingExtensionsPage';
+import styles from './TemplateEditorToolbar.module.css';
 
 const useStyles = makeStyles(
   theme => ({
@@ -52,25 +55,6 @@ const useStyles = makeStyles(
       [theme.breakpoints.up('md')]: {
         width: '50%',
       },
-    },
-    appbar: {
-      zIndex: 1,
-    },
-    toolbar: {
-      display: 'grid',
-      gridTemplateColumns: 'auto 1fr',
-      gridGap: theme.spacing(1),
-      padding: theme.spacing(0, 1),
-      backgroundColor: theme.palette.background.paper,
-    },
-    toolbarCustomActions: {
-      display: 'grid',
-      alignItems: 'center',
-      gridAutoFlow: 'Column',
-      gridGap: theme.spacing(1),
-    },
-    toolbarDefaultActions: {
-      justifySelf: 'end',
     },
   }),
   { name: 'ScaffolderTemplateEditorToolbar' },
@@ -89,103 +73,122 @@ export function TemplateEditorToolbar(props: {
   const [showPublishModal, setShowPublishModal] = useState(false);
 
   return (
-    <AppBar className={classes.appbar} position="relative">
-      <Toolbar className={classes.toolbar}>
-        <div className={classes.toolbarCustomActions}>{children}</div>
-        <ButtonGroup className={classes.toolbarDefaultActions} variant="text">
-          <Tooltip
-            title={t('templateEditorToolbar.customFieldExplorerTooltip')}
+    <>
+      <Box as="header" bg="neutral" className={styles.toolbar}>
+        <div className={styles.toolbarCustomActions}>{children}</div>
+        <Flex align="center" gap="1">
+          <TooltipTrigger>
+            <ButtonIcon
+              variant="tertiary"
+              size="medium"
+              icon={<RiPuzzle2Line />}
+              aria-label={t('templateEditorToolbar.customFieldExplorerTooltip')}
+              onPress={() => setShowFieldsDrawer(true)}
+            />
+            <Tooltip>
+              {t('templateEditorToolbar.customFieldExplorerTooltip')}
+            </Tooltip>
+          </TooltipTrigger>
+          <TooltipTrigger>
+            <ButtonIcon
+              variant="tertiary"
+              size="medium"
+              icon={<RiFileTextLine />}
+              aria-label={t(
+                'templateEditorToolbar.installedActionsDocumentationTooltip',
+              )}
+              onPress={() => setShowActionsDrawer(true)}
+            />
+            <Tooltip>
+              {t('templateEditorToolbar.installedActionsDocumentationTooltip')}
+            </Tooltip>
+          </TooltipTrigger>
+          <TooltipTrigger>
+            <ButtonIcon
+              variant="tertiary"
+              size="medium"
+              icon={<RiFunctions />}
+              aria-label={t(
+                'templateEditorToolbar.templatingExtensionsDocumentationTooltip',
+              )}
+              onPress={() => setShowExtensionsDrawer(true)}
+            />
+            <Tooltip>
+              {t(
+                'templateEditorToolbar.templatingExtensionsDocumentationTooltip',
+              )}
+            </Tooltip>
+          </TooltipTrigger>
+          <Button
+            variant="tertiary"
+            size="medium"
+            onPress={() => setShowPublishModal(true)}
           >
-            <Button onClick={() => setShowFieldsDrawer(true)}>
-              <ExtensionIcon />
-            </Button>
-          </Tooltip>
-          <Tooltip
-            title={t(
-              'templateEditorToolbar.installedActionsDocumentationTooltip',
-            )}
-          >
-            <Button onClick={() => setShowActionsDrawer(true)}>
-              <DescriptionIcon />
-            </Button>
-          </Tooltip>
-          <Tooltip
-            title={t(
-              'templateEditorToolbar.templatingExtensionsDocumentationTooltip',
-            )}
-          >
-            <Button onClick={() => setShowExtensionsDrawer(true)}>
-              <FunctionsIcon />
-            </Button>
-          </Tooltip>
-          <Button onClick={() => setShowPublishModal(true)}>
             {t('templateEditorToolbar.addToCatalogButton')}
           </Button>
-        </ButtonGroup>
-        <Drawer
-          classes={{ paper: classes.paper }}
-          anchor="right"
-          open={showFieldsDrawer}
-          onClose={() => setShowFieldsDrawer(false)}
-        >
-          <CustomFieldPlayground fieldExtensions={fieldExtensions} />
-        </Drawer>
-        <Drawer
-          classes={{ paper: classes.paper }}
-          anchor="right"
-          open={showActionsDrawer}
-          onClose={() => setShowActionsDrawer(false)}
-        >
-          <ActionPageContent />
-        </Drawer>
-        <Drawer
-          classes={{ paper: classes.paper }}
-          anchor="right"
-          open={showExtensionsDrawer}
-          onClose={() => setShowExtensionsDrawer(false)}
-        >
-          <TemplatingExtensionsPageContent />
-        </Drawer>
-        <Dialog
-          onClose={() => setShowPublishModal(false)}
-          open={showPublishModal}
-          aria-labelledby="publish-dialog-title"
-          aria-describedby="publish-dialog-description"
-        >
-          <DialogTitle id="publish-dialog-title">
-            {t('templateEditorToolbar.addToCatalogDialogTitle')}
-          </DialogTitle>
-          <DialogContent dividers>
-            <DialogContentText id="publish-dialog-slide-description">
-              {t(
-                'templateEditorToolbar.addToCatalogDialogContent.stepsIntroduction',
-              )}
-              <ul>
-                {t(
-                  'templateEditorToolbar.addToCatalogDialogContent.stepsListItems',
-                )
-                  .split('\n')
-                  .map((step, index) => (
-                    <li key={index}>{step}</li>
-                  ))}
-              </ul>
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              color="primary"
-              href={t(
-                'templateEditorToolbar.addToCatalogDialogActions.documentationUrl',
-              )}
-              target="_blank"
-            >
-              {t(
-                'templateEditorToolbar.addToCatalogDialogActions.documentationButton',
-              )}
-            </Button>
-          </DialogActions>
-        </Dialog>
-      </Toolbar>
-    </AppBar>
+        </Flex>
+      </Box>
+      <Drawer
+        classes={{ paper: classes.paper }}
+        anchor="right"
+        open={showFieldsDrawer}
+        onClose={() => setShowFieldsDrawer(false)}
+      >
+        <CustomFieldPlayground fieldExtensions={fieldExtensions} />
+      </Drawer>
+      <Drawer
+        classes={{ paper: classes.paper }}
+        anchor="right"
+        open={showActionsDrawer}
+        onClose={() => setShowActionsDrawer(false)}
+      >
+        <ActionPageContent />
+      </Drawer>
+      <Drawer
+        classes={{ paper: classes.paper }}
+        anchor="right"
+        open={showExtensionsDrawer}
+        onClose={() => setShowExtensionsDrawer(false)}
+      >
+        <TemplatingExtensionsPageContent />
+      </Drawer>
+      <Dialog
+        isOpen={showPublishModal}
+        onOpenChange={setShowPublishModal}
+        width={600}
+      >
+        <DialogHeader>
+          {t('templateEditorToolbar.addToCatalogDialogTitle')}
+        </DialogHeader>
+        <DialogBody>
+          <Text as="p">
+            {t(
+              'templateEditorToolbar.addToCatalogDialogContent.stepsIntroduction',
+            )}
+          </Text>
+          <ul className={styles.steps}>
+            {t('templateEditorToolbar.addToCatalogDialogContent.stepsListItems')
+              .split('\n')
+              .map((step, index) => (
+                <li key={index}>
+                  <Text>{step}</Text>
+                </li>
+              ))}
+          </ul>
+        </DialogBody>
+        <DialogFooter>
+          <ButtonLink
+            href={t(
+              'templateEditorToolbar.addToCatalogDialogActions.documentationUrl',
+            )}
+            target="_blank"
+          >
+            {t(
+              'templateEditorToolbar.addToCatalogDialogActions.documentationButton',
+            )}
+          </ButtonLink>
+        </DialogFooter>
+      </Dialog>
+    </>
   );
 }

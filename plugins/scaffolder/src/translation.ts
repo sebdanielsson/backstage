@@ -408,6 +408,9 @@ export const scaffolderTranslationRef = createTranslationRef({
           'https://backstage.io/docs/features/software-templates/adding-templates/',
       },
     },
+    fileBrowser: {
+      ariaLabel: 'Files',
+    },
     templateEditorToolbarFileMenu: {
       button: 'File',
       options: {

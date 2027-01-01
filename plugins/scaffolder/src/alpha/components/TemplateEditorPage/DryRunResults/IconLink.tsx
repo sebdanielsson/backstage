@@ -13,49 +13,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { makeStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Grid from '@material-ui/core/Grid';
-import { LinkProps } from '@material-ui/core/Link';
-import LanguageIcon from '@material-ui/icons/Language';
+import { Flex } from '@backstage/ui';
+import { RiGlobalLine } from '@remixicon/react';
 
 import { IconComponent } from '@backstage/core-plugin-api';
-import { Link } from '@backstage/core-components';
-
-const useStyles = makeStyles({
-  svgIcon: {
-    display: 'inline-block',
-    '& svg': {
-      display: 'inline-block',
-      fontSize: 'inherit',
-      verticalAlign: 'baseline',
-    },
-  },
-});
+import { Link, LinkProps } from '@backstage/core-components';
+import styles from './IconLink.module.css';
 
 export const IconLink = (
   props: {
     href: string;
     text?: string;
     Icon?: IconComponent;
-  } & LinkProps,
+  } & Omit<LinkProps, 'to'>,
 ) => {
   const { href, text, Icon, ...linkProps } = props;
 
-  const classes = useStyles();
-
   return (
-    <Grid container direction="row" spacing={1}>
-      <Grid item>
-        <Typography component="div" className={classes.svgIcon}>
-          {Icon ? <Icon /> : <LanguageIcon />}
-        </Typography>
-      </Grid>
-      <Grid item>
-        <Link to={href} {...linkProps}>
-          {text || href}
-        </Link>
-      </Grid>
-    </Grid>
+    <Flex align="center" gap="2">
+      <span className={styles.icon}>
+        {Icon ? <Icon fontSize="inherit" /> : <RiGlobalLine />}
+      </span>
+      <Link to={href} {...linkProps}>
+        {text || href}
+      </Link>
+    </Flex>
   );
 };

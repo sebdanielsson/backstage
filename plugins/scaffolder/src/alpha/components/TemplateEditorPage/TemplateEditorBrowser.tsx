@@ -13,36 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import Grid from '@material-ui/core/Grid';
-import { Separator } from '@backstage/ui';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import { makeStyles } from '@material-ui/core/styles';
-import CloseIcon from '@material-ui/icons/Close';
-import RefreshIcon from '@material-ui/icons/Refresh';
-import SaveIcon from '@material-ui/icons/Save';
+import {
+  ButtonIcon,
+  Flex,
+  Separator,
+  Tooltip,
+  TooltipTrigger,
+} from '@backstage/ui';
+import { RiCloseLine, RiRefreshLine, RiSaveLine } from '@remixicon/react';
 import { useDirectoryEditor } from './DirectoryEditorContext';
 import { FileBrowser } from '../../../components/FileBrowser';
 import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
 import { scaffolderTranslationRef } from '../../../translation';
-
-const useStyles = makeStyles(
-  theme => ({
-    grid: {
-      '& svg': {
-        margin: theme.spacing(1),
-      },
-    },
-    closeButton: {
-      marginLeft: 'auto',
-    },
-  }),
-  { name: 'ScaffolderTemplateEditorBrowser' },
-);
+import styles from './TemplateEditorBrowser.module.css';
 
 /** The local file browser for the template editor */
 export function TemplateEditorBrowser(props: { onClose?: () => void }) {
-  const classes = useStyles();
   const directoryEditor = useDirectoryEditor();
   const changedFiles = directoryEditor?.files.filter(file => file.dirty);
   const { t } = useTranslationRef(scaffolderTranslationRef);
@@ -69,39 +55,52 @@ export function TemplateEditorBrowser(props: { onClose?: () => void }) {
 
   return (
     <>
-      <Grid className={classes.grid} container spacing={0} alignItems="center">
-        <Tooltip
-          title={t('templateEditorPage.templateEditorBrowser.saveIconTooltip')}
-        >
-          <IconButton
-            size="small"
-            disabled={directoryEditor.files.every(file => !file.dirty)}
-            onClick={() => directoryEditor.save()}
-          >
-            <SaveIcon />
-          </IconButton>
-        </Tooltip>
-        <Tooltip
-          title={t(
-            'templateEditorPage.templateEditorBrowser.reloadIconTooltip',
-          )}
-        >
-          <IconButton size="small" onClick={() => directoryEditor.reload()}>
-            <RefreshIcon />
-          </IconButton>
-        </Tooltip>
-        <Tooltip
-          title={t('templateEditorPage.templateEditorBrowser.closeIconTooltip')}
-        >
-          <IconButton
-            size="small"
-            className={classes.closeButton}
-            onClick={handleClose}
-          >
-            <CloseIcon />
-          </IconButton>
-        </Tooltip>
-      </Grid>
+      <Flex align="center" gap="1" p="1">
+        <TooltipTrigger>
+          <ButtonIcon
+            variant="tertiary"
+            size="medium"
+            icon={<RiSaveLine />}
+            aria-label={t(
+              'templateEditorPage.templateEditorBrowser.saveIconTooltip',
+            )}
+            isDisabled={directoryEditor.files.every(file => !file.dirty)}
+            onPress={() => directoryEditor.save()}
+          />
+          <Tooltip>
+            {t('templateEditorPage.templateEditorBrowser.saveIconTooltip')}
+          </Tooltip>
+        </TooltipTrigger>
+        <TooltipTrigger>
+          <ButtonIcon
+            variant="tertiary"
+            size="medium"
+            icon={<RiRefreshLine />}
+            aria-label={t(
+              'templateEditorPage.templateEditorBrowser.reloadIconTooltip',
+            )}
+            onPress={() => directoryEditor.reload()}
+          />
+          <Tooltip>
+            {t('templateEditorPage.templateEditorBrowser.reloadIconTooltip')}
+          </Tooltip>
+        </TooltipTrigger>
+        <TooltipTrigger>
+          <ButtonIcon
+            className={styles.closeButton}
+            variant="tertiary"
+            size="medium"
+            icon={<RiCloseLine />}
+            aria-label={t(
+              'templateEditorPage.templateEditorBrowser.closeIconTooltip',
+            )}
+            onPress={handleClose}
+          />
+          <Tooltip>
+            {t('templateEditorPage.templateEditorBrowser.closeIconTooltip')}
+          </Tooltip>
+        </TooltipTrigger>
+      </Flex>
       <Separator />
       <FileBrowser
         selected={directoryEditor.selectedFile?.path ?? ''}

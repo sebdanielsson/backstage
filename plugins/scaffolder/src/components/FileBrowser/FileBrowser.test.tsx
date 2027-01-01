@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 
-import { FileEntry, parseFileEntries } from './FileBrowser';
+import { renderInTestApp } from '@backstage/test-utils';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { FileBrowser, FileEntry, parseFileEntries } from './FileBrowser';
 
 function dir(path: string, ...children: FileEntry[]): FileEntry {
   return {
@@ -91,5 +95,54 @@ describe('parseFileEntries', () => {
     expect(() => parseFileEntries(['a/b/c', 'a/b/c'])).toThrow(
       `Duplicate filename at 'a/b/c'`,
     );
+  });
+});
+
+describe('FileBrowser', () => {
+  it('selects files and opens directories with mouse and keyboard', async () => {
+    const onSelect = jest.fn();
+
+    function Wrapper() {
+      const [selected, setSelected] = useState('b.txt');
+      return (
+        <FileBrowser
+          filePaths={['a/a.txt', 'b.txt', 'c.txt']}
+          selected={selected}
+          onSelect={path => {
+            onSelect(path);
+            setSelected(path);
+          }}
+        />
+      );
+    }
+
+    await renderInTestApp(<Wrapper />);
+
+    const row = (name: string) => screen.getByRole('row', { name });
+    expect(row('b.txt')).toHaveAttribute('aria-selected', 'true');
+    expect(
+      screen.queryByRole('row', { name: 'a.txt' }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(row('a'));
+    expect(row('a')).toHaveAttribute('aria-expanded', 'true');
+    expect(row('b.txt')).toHaveAttribute('aria-selected', 'true');
+    expect(onSelect).not.toHaveBeenCalled();
+
+    await userEvent.click(row('a.txt'));
+    expect(onSelect).toHaveBeenLastCalledWith('a/a.txt');
+    expect(row('a.txt')).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    expect(row('c.txt')).toHaveFocus();
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenLastCalledWith('c.txt');
+
+    await userEvent.keyboard('{Home}{Enter}');
+    expect(row('a')).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{ArrowRight}');
+    expect(row('a')).toHaveAttribute('aria-expanded', 'true');
+    expect(onSelect).toHaveBeenCalledTimes(2);
   });
 });

@@ -14,29 +14,12 @@
  * limitations under the License.
  */
 
-import { makeStyles } from '@material-ui/core/styles';
 import { Separator } from '@backstage/ui';
 import { Children, ReactNode } from 'react';
 import classNames from 'classnames';
-
-const useStyles = makeStyles(theme => ({
-  root: {
-    display: 'grid',
-    gridTemplateColumns: '280px auto 3fr',
-    gridTemplateRows: '1fr',
-  },
-  child: {
-    overflowY: 'auto',
-    height: '100%',
-    minHeight: 0,
-  },
-  firstChild: {
-    background: theme.palette.background.paper,
-  },
-}));
+import styles from './DryRunResultsSplitView.module.css';
 
 export function DryRunResultsSplitView(props: { children: ReactNode }) {
-  const classes = useStyles();
   const childArray = Children.toArray(props.children);
 
   if (childArray.length !== 2) {
@@ -44,12 +27,12 @@ export function DryRunResultsSplitView(props: { children: ReactNode }) {
   }
 
   return (
-    <div className={classes.root}>
-      <div className={classNames(classes.child, classes.firstChild)}>
+    <div className={styles.root}>
+      <div className={classNames(styles.child, styles.firstChild)}>
         {childArray[0]}
       </div>
-      <Separator />
-      <div className={classes.child}>{childArray[1]}</div>
+      <Separator orientation="vertical" />
+      <div className={styles.child}>{childArray[1]}</div>
     </div>
   );
 }

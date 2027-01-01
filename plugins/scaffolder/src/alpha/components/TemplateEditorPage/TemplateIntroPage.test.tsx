@@ -87,4 +87,18 @@ describe('TemplateIntroPage', () => {
       screen.getByRole('button', { name: /Custom Field Explorer/ }),
     ).toBeInTheDocument();
   });
+
+  it('Should explain when the browser cannot load local directories', async () => {
+    await renderInTestApp(<TemplateIntroPage />, {
+      mountedRoutes: {
+        '/': rootRouteRef,
+      },
+    });
+
+    expect(
+      screen.getAllByRole('button', {
+        name: 'Only supported in some Chromium-based browsers with the page loaded over HTTPS',
+      }),
+    ).toHaveLength(2);
+  });
 });

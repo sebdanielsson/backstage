@@ -14,20 +14,19 @@
  * limitations under the License.
  */
 
-import { useMemo } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import TreeView from '@material-ui/lab/TreeView';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import TreeItem from '@material-ui/lab/TreeItem';
-
-const useStyles = makeStyles(theme => ({
-  root: {
-    whiteSpace: 'nowrap',
-    overflowY: 'auto',
-    padding: theme.spacing(1),
-  },
-}));
+import { useMemo, useState } from 'react';
+import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
+import { RiArrowDownSLine, RiArrowRightSLine } from '@remixicon/react';
+import {
+  Button,
+  Key,
+  Selection,
+  Tree,
+  TreeItem,
+  TreeItemContent,
+} from 'react-aria-components';
+import { scaffolderTranslationRef } from '../../translation';
+import styles from './FileBrowser.module.css';
 
 export type FileEntry =
   | {
@@ -94,16 +93,33 @@ export function parseFileEntries(paths: string[]): FileEntry[] {
   return root.children;
 }
 
-function FileTreeItem({ entry }: { entry: FileEntry }) {
-  if (entry.type === 'file') {
-    return <TreeItem nodeId={entry.path} label={entry.name} />;
-  }
-
+function renderFileEntry(entry: FileEntry) {
   return (
-    <TreeItem nodeId={entry.path} label={entry.name}>
-      {entry.children.map(child => (
-        <FileTreeItem key={child.path} entry={child} />
-      ))}
+    <TreeItem
+      key={entry.path}
+      id={entry.path}
+      textValue={entry.name}
+      className={styles.item}
+    >
+      <TreeItemContent>
+        {({ hasChildItems, isExpanded }) => (
+          <>
+            {hasChildItems ? (
+              <Button slot="chevron" className={styles.chevron}>
+                {isExpanded ? (
+                  <RiArrowDownSLine size={16} />
+                ) : (
+                  <RiArrowRightSLine size={16} />
+                )}
+              </Button>
+            ) : (
+              <span className={styles.chevron} />
+            )}
+            {entry.name}
+          </>
+        )}
+      </TreeItemContent>
+      {entry.type === 'directory' && entry.children.map(renderFileEntry)}
     </TreeItem>
   );
 }
@@ -119,28 +135,47 @@ interface FileBrowserProps {
 
 /** A simple file browser that allows you to select individual files */
 export function FileBrowser(props: FileBrowserProps) {
-  const classes = useStyles();
+  const { t } = useTranslationRef(scaffolderTranslationRef);
+  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(new Set());
 
-  const fileTree = useMemo(
-    () => parseFileEntries(props.filePaths),
-    [props.filePaths],
+  // The list is often a new array with the same paths, for example on every
+  // change in the template editor, and large trees are slow to build
+  const pathList = props.filePaths.join('\0');
+  const items = useMemo(
+    () =>
+      parseFileEntries(pathList ? pathList.split('\0') : []).map(
+        renderFileEntry,
+      ),
+    [pathList],
   );
 
+  const handleSelectionChange = (selection: Selection) => {
+    const [path] = selection;
+    if (props.filePaths.includes(String(path))) {
+      props.onSelect?.(String(path));
+      return;
+    }
+
+    // Directories can't be selected, instead they are opened or closed
+    const newExpandedKeys = new Set(expandedKeys);
+    if (!newExpandedKeys.delete(path)) {
+      newExpandedKeys.add(path);
+    }
+    setExpandedKeys(newExpandedKeys);
+  };
+
   return (
-    <TreeView
-      selected={props.selected}
-      className={classes.root}
-      defaultCollapseIcon={<ExpandMoreIcon />}
-      defaultExpandIcon={<ChevronRightIcon />}
-      onNodeSelect={(_e: unknown, nodeId: string) => {
-        if (props.onSelect && props.filePaths.includes(nodeId)) {
-          props.onSelect(nodeId);
-        }
-      }}
+    <Tree
+      aria-label={t('fileBrowser.ariaLabel')}
+      className={styles.root}
+      selectionMode="single"
+      disallowEmptySelection
+      selectedKeys={props.selected ? [props.selected] : []}
+      onSelectionChange={handleSelectionChange}
+      expandedKeys={expandedKeys}
+      onExpandedChange={setExpandedKeys}
     >
-      {fileTree.map(entry => (
-        <FileTreeItem key={entry.path} entry={entry} />
-      ))}
-    </TreeView>
+      {items}
+    </Tree>
   );
 }

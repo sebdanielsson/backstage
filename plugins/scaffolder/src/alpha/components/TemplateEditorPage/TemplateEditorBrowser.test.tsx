@@ -14,10 +14,13 @@
  * limitations under the License.
  */
 import { renderInTestApp } from '@backstage/test-utils';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MockFileSystemAccess } from '../../../lib/filesystem/MockFileSystemAccess';
-import { DirectoryEditorProvider } from './DirectoryEditorContext';
+import {
+  DirectoryEditorProvider,
+  useDirectoryEditor,
+} from './DirectoryEditorContext';
 import { TemplateEditorBrowser } from './TemplateEditorBrowser';
 
 describe('TemplateEditorBrowser', () => {
@@ -42,5 +45,57 @@ describe('TemplateEditorBrowser', () => {
     await userEvent.click(screen.getByText('dir'));
     expect(screen.getByText('bar.txt')).toBeInTheDocument();
     expect(screen.getByText('baz.txt')).toBeInTheDocument();
+  });
+
+  it('should save, reload and close, and ask before unsaved changes are lost', async () => {
+    const onClose = jest.fn();
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
+
+    function EditFile() {
+      const file = useDirectoryEditor()?.files[0];
+      return (
+        <button onClick={() => file?.updateContent('changed')}>
+          {`Edit ${file?.content}`}
+        </button>
+      );
+    }
+
+    await renderInTestApp(
+      <DirectoryEditorProvider
+        directory={MockFileSystemAccess.createMockDirectory({
+          'foo.txt': 'le foo',
+        })}
+      >
+        <TemplateEditorBrowser onClose={onClose} />
+        <EditFile />
+      </DirectoryEditorProvider>,
+    );
+
+    const save = await screen.findByRole('button', { name: 'Save all files' });
+    const reload = screen.getByRole('button', { name: 'Reload directory' });
+    const close = screen.getByRole('button', { name: 'Close directory' });
+    expect(save).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit le foo' }));
+    expect(save).toBeEnabled();
+
+    await userEvent.click(close);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+
+    await userEvent.click(reload);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Edit le foo' }),
+    );
+    await userEvent.click(save);
+    await waitFor(() => expect(save).toBeDisabled());
+    expect(
+      screen.getByRole('button', { name: 'Edit changed' }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(close);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    confirm.mockRestore();
   });
 });

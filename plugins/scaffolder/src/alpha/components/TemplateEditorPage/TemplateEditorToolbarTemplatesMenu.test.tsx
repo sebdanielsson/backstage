@@ -252,7 +252,7 @@ describe('TemplateEditorToolbarTemplatesMenu', () => {
 
     for (const option of options) {
       expect(
-        screen.queryByRole('menuitem', { name: option.label }),
+        screen.queryByRole('menuitemradio', { name: option.label }),
       ).not.toBeInTheDocument();
     }
 
@@ -260,7 +260,7 @@ describe('TemplateEditorToolbarTemplatesMenu', () => {
 
     for (const option of options) {
       expect(
-        screen.getByRole('menuitem', { name: option.label }),
+        screen.getByRole('menuitemradio', { name: option.label }),
       ).toBeInTheDocument();
     }
   });
@@ -275,14 +275,14 @@ describe('TemplateEditorToolbarTemplatesMenu', () => {
 
     for (const option of options) {
       expect(
-        screen.queryByRole('menuitem', { name: option.label }),
+        screen.queryByRole('menuitemradio', { name: option.label }),
       ).not.toBeInTheDocument();
     }
 
     await userEvent.click(screen.getByRole('button', { name: 'Templates' }));
 
     await userEvent.click(
-      screen.getByRole('menuitem', { name: options[0].label }),
+      screen.getByRole('menuitemradio', { name: options[0].label }),
     );
 
     expect(onSelectOption).toHaveBeenCalledTimes(1);
@@ -303,13 +303,13 @@ describe('TemplateEditorToolbarTemplatesMenu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Templates' }));
 
     expect(
-      screen.getByRole('menuitem', { name: selectedOption.label }),
-    ).toHaveAttribute('aria-selected', 'true');
+      screen.getByRole('menuitemradio', { name: selectedOption.label }),
+    ).toHaveAttribute('aria-checked', 'true');
 
     for (const option of options.splice(1)) {
       expect(
-        screen.getByRole('menuitem', { name: option.label }),
-      ).toHaveAttribute('aria-selected', 'false');
+        screen.getByRole('menuitemradio', { name: option.label }),
+      ).toHaveAttribute('aria-checked', 'false');
     }
   });
 });

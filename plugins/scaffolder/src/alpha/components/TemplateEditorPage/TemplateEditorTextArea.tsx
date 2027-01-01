@@ -17,56 +17,15 @@
 import { StreamLanguage } from '@codemirror/language';
 import { yaml as yamlSupport } from '@codemirror/legacy-modes/mode/yaml';
 import { showPanel } from '@codemirror/view';
-import IconButton from '@material-ui/core/IconButton';
-import Paper from '@material-ui/core/Paper';
-import Tooltip from '@material-ui/core/Tooltip';
-import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
-import RefreshIcon from '@material-ui/icons/Refresh';
-import SaveIcon from '@material-ui/icons/Save';
+import { Box, ButtonIcon, Text, Tooltip, TooltipTrigger } from '@backstage/ui';
 import { useKeyboardEvent } from '@react-hookz/web';
+import { RiRefreshLine, RiSaveLine } from '@remixicon/react';
 import CodeMirror from '@uiw/react-codemirror';
 import { useMemo } from 'react';
 import { useDirectoryEditor } from './DirectoryEditorContext';
 import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
 import { scaffolderTranslationRef } from '../../../translation';
-
-const useStyles = makeStyles(theme => ({
-  container: {
-    position: 'relative',
-    width: '100%',
-    height: '100%',
-  },
-  typography: {
-    padding: theme.spacing(1.5),
-  },
-  button: {
-    verticalAlign: 'top',
-  },
-  codeMirror: {
-    height: '100%',
-    [theme.breakpoints.up('md')]: {
-      position: 'absolute',
-      top: 0,
-      bottom: 0,
-      left: 0,
-      right: 0,
-    },
-  },
-  errorPanel: {
-    color: theme.palette.error.main,
-    lineHeight: 2,
-    margin: theme.spacing(0, 1),
-  },
-  floatingButtons: {
-    position: 'absolute',
-    top: theme.spacing(1),
-    right: theme.spacing(3),
-  },
-  floatingButton: {
-    padding: theme.spacing(1),
-  },
-}));
+import styles from './TemplateEditorTextArea.module.css';
 
 /** A wrapper around CodeMirror with an error panel and extra actions available */
 export function TemplateEditorTextArea(props: {
@@ -77,7 +36,6 @@ export function TemplateEditorTextArea(props: {
   onReload?: () => void;
 }) {
   const { errorText } = props;
-  const classes = useStyles();
   const { t } = useTranslationRef(scaffolderTranslationRef);
 
   const panelExtension = useMemo(() => {
@@ -86,10 +44,10 @@ export function TemplateEditorTextArea(props: {
     }
 
     const dom = document.createElement('div');
-    dom.classList.add(classes.errorPanel);
+    dom.classList.add(styles.errorPanel);
     dom.textContent = errorText;
     return showPanel.of(() => ({ dom, bottom: true }));
-  }, [classes, errorText]);
+  }, [errorText]);
 
   useKeyboardEvent(
     e => e.key === 's' && (e.ctrlKey || e.metaKey),
@@ -102,9 +60,9 @@ export function TemplateEditorTextArea(props: {
   );
 
   return (
-    <div className={classes.container}>
+    <div className={styles.container}>
       <CodeMirror
-        className={classes.codeMirror}
+        className={styles.codeMirror}
         theme="dark"
         height="100%"
         extensions={[StreamLanguage.define(yamlSupport), panelExtension]}
@@ -112,38 +70,42 @@ export function TemplateEditorTextArea(props: {
         onChange={props.onUpdate}
       />
       {(props.onSave || props.onReload) && (
-        <div className={classes.floatingButtons}>
-          <Paper>
-            {props.onSave && (
-              <Tooltip
-                title={t(
+        <Box bg="neutral" className={styles.floatingButtons}>
+          {props.onSave && (
+            <TooltipTrigger>
+              <ButtonIcon
+                variant="tertiary"
+                size="medium"
+                icon={<RiSaveLine />}
+                aria-label={t(
                   'templateEditorPage.templateEditorTextArea.saveIconTooltip',
                 )}
-              >
-                <IconButton
-                  className={classes.floatingButton}
-                  onClick={() => props.onSave?.()}
-                >
-                  <SaveIcon />
-                </IconButton>
+                onPress={() => props.onSave?.()}
+              />
+              <Tooltip>
+                {t('templateEditorPage.templateEditorTextArea.saveIconTooltip')}
               </Tooltip>
-            )}
-            {props.onReload && (
-              <Tooltip
-                title={t(
+            </TooltipTrigger>
+          )}
+          {props.onReload && (
+            <TooltipTrigger>
+              <ButtonIcon
+                variant="tertiary"
+                size="medium"
+                icon={<RiRefreshLine />}
+                aria-label={t(
                   'templateEditorPage.templateEditorTextArea.refreshIconTooltip',
                 )}
-              >
-                <IconButton
-                  className={classes.floatingButton}
-                  onClick={() => props.onReload?.()}
-                >
-                  <RefreshIcon />
-                </IconButton>
+                onPress={() => props.onReload?.()}
+              />
+              <Tooltip>
+                {t(
+                  'templateEditorPage.templateEditorTextArea.refreshIconTooltip',
+                )}
               </Tooltip>
-            )}
-          </Paper>
-        </div>
+            </TooltipTrigger>
+          )}
+        </Box>
       )}
     </div>
   );
@@ -153,19 +115,14 @@ export function TemplateEditorTextArea(props: {
 export function TemplateEditorDirectoryEditorTextArea(props: {
   errorText?: string;
 }) {
-  const classes = useStyles();
   const directoryEditor = useDirectoryEditor();
   const { t } = useTranslationRef(scaffolderTranslationRef);
 
   if (!directoryEditor) {
     return (
-      <Typography
-        className={classes.typography}
-        color="textSecondary"
-        align="center"
-      >
+      <Text as="p" color="secondary" className={styles.typography}>
         {t('templateEditorPage.templateEditorTextArea.emptyStateParagraph')}
-      </Typography>
+      </Text>
     );
   }
 

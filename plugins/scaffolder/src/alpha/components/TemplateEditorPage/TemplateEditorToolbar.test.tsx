@@ -79,6 +79,9 @@ describe('TemplateEditorToolbar', () => {
         'Follow the instructions below to create or update a template:',
       ),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Go to the documentation' }),
+    ).toHaveAttribute('target', '_blank');
   });
 
   it('should open the custom fields explorer', async () => {

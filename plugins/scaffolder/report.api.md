@@ -696,6 +696,7 @@ export const scaffolderTranslationRef: import('@backstage/frontend-plugin-api').
     readonly 'fields.repoUrlPicker.repository.description': 'The name of the repository';
     readonly 'fields.repoUrlPicker.repository.inputTitle': 'Repository';
     readonly 'fields.repoUrlPicker.repository.title': 'Repositories Available';
+    readonly 'fileBrowser.ariaLabel': 'Files';
     readonly 'listTaskPage.content.emptyState.description': 'There are no tasks or there was an issue communicating with backend.';
     readonly 'listTaskPage.content.emptyState.title': 'No information to display';
     readonly 'listTaskPage.content.tableCell.created': 'Created';

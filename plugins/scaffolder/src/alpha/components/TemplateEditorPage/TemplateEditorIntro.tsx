@@ -14,68 +14,27 @@
  * limitations under the License.
  */
 
-import { MouseEventHandler, JSX } from 'react';
-import Card from '@material-ui/core/Card';
-import CardActionArea from '@material-ui/core/CardActionArea';
-import CardContent from '@material-ui/core/CardContent';
-import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
+import { JSX } from 'react';
+import {
+  ButtonIcon,
+  Card,
+  CardBody,
+  Text,
+  Tooltip,
+  TooltipTrigger,
+} from '@backstage/ui';
+import {
+  RemixiconComponentType,
+  RiFileListLine,
+  RiFolderAddLine,
+  RiInformationLine,
+  RiListUnordered,
+  RiUploadLine,
+} from '@remixicon/react';
 import { WebFileSystemAccess } from '../../../lib/filesystem';
 import { useTranslationRef } from '@backstage/core-plugin-api/alpha';
 import { scaffolderTranslationRef } from '../../../translation';
-import CreateNewFolderIcon from '@material-ui/icons/CreateNewFolder';
-import ListAltIcon from '@material-ui/icons/ListAlt';
-import FormatListBulletedIcon from '@material-ui/icons/FormatListBulleted';
-import InfoOutlinedIcon from '@material-ui/icons/InfoOutlined';
-import CardMedia from '@material-ui/core/CardMedia';
-import PublishIcon from '@material-ui/icons/Publish';
-import SvgIcon from '@material-ui/core/SvgIcon';
-import Tooltip from '@material-ui/core/Tooltip';
-
-const useStyles = makeStyles(theme => ({
-  gridRoot: {
-    display: 'flex',
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardGrid: {
-    maxWidth: 1000,
-    display: 'grid',
-    gridGap: theme.spacing(2),
-    gridAutoFlow: 'row',
-    [theme.breakpoints.up('md')]: {
-      gridTemplateRows: '1fr 1fr',
-      gridTemplateColumns: '1fr 1fr',
-    },
-  },
-  card: {
-    display: 'grid',
-    gridTemplateColumns: 'auto 1fr',
-    gridTemplateRows: '1fr',
-    alignItems: 'center',
-    margin: theme.spacing(0, 1),
-    marginTop: theme.spacing(2),
-    padding: theme.spacing(2),
-  },
-  icon: {
-    justifySelf: 'center',
-    paddingTop: theme.spacing(1),
-    fontSize: 48,
-  },
-  introText: {
-    textAlign: 'center',
-    marginTop: theme.spacing(2),
-  },
-  infoIcon: {
-    position: 'absolute',
-    top: theme.spacing(1),
-    right: theme.spacing(1),
-  },
-  cardContent: {
-    padding: theme.spacing(1),
-  },
-}));
+import styles from './TemplateEditorIntro.module.css';
 
 interface EditorIntroProps {
   style?: JSX.IntrinsicElements['div']['style'];
@@ -87,8 +46,8 @@ interface EditorIntroProps {
 function ActionCard(props: {
   title: string;
   description: string;
-  Icon: typeof SvgIcon;
-  action?: MouseEventHandler;
+  Icon: RemixiconComponentType;
+  action?: () => void;
   requireLoad?: boolean;
 }) {
   const supportsLoad = props.requireLoad
@@ -96,63 +55,70 @@ function ActionCard(props: {
     : true;
   const { t } = useTranslationRef(scaffolderTranslationRef);
 
-  const classes = useStyles();
   const { Icon, title, description, action } = props;
   return (
-    <Card className={classes.card}>
-      {!supportsLoad && (
-        <Tooltip
-          placement="top"
-          title={t(
-            'templateEditorPage.templateEditorIntro.loadLocal.unsupportedTooltip',
-          )}
-        >
-          <InfoOutlinedIcon />
-        </Tooltip>
-      )}
-
-      <CardActionArea onClick={action}>
-        <CardMedia>
+    <Card className={styles.card} label={title} onPress={() => action?.()}>
+      <CardBody className={styles.cardBody}>
+        {!supportsLoad && (
+          <TooltipTrigger>
+            <ButtonIcon
+              variant="tertiary"
+              size="medium"
+              icon={<RiInformationLine />}
+              aria-label={t(
+                'templateEditorPage.templateEditorIntro.loadLocal.unsupportedTooltip',
+              )}
+            />
+            <Tooltip placement="top">
+              {t(
+                'templateEditorPage.templateEditorIntro.loadLocal.unsupportedTooltip',
+              )}
+            </Tooltip>
+          </TooltipTrigger>
+        )}
+        <div>
           <Icon
-            className={classes.icon}
-            color={supportsLoad ? undefined : 'disabled'}
+            size={48}
+            className={supportsLoad ? undefined : styles.disabledIcon}
           />
-        </CardMedia>
-        <CardContent className={classes.cardContent}>
-          <Typography
-            gutterBottom
-            variant="h5"
-            component="h2"
-            color={supportsLoad ? undefined : 'textSecondary'}
+          <Text
+            as="h2"
+            variant="title-small"
+            weight="bold"
+            color={supportsLoad ? undefined : 'secondary'}
           >
             {title}
-          </Typography>
-          <Typography variant="body2" color="textSecondary" component="p">
+          </Text>
+          <Text as="p" color="secondary">
             {description}
-          </Typography>
-        </CardContent>
-      </CardActionArea>
+          </Text>
+        </div>
+      </CardBody>
     </Card>
   );
 }
 export function TemplateEditorIntro(props: EditorIntroProps) {
-  const classes = useStyles();
   const { t } = useTranslationRef(scaffolderTranslationRef);
 
   return (
     <div style={props.style}>
-      <Typography variant="h4" component="h2" className={classes.introText}>
+      <Text
+        as="h2"
+        variant="title-medium"
+        weight="bold"
+        className={styles.introText}
+      >
         {t('templateEditorPage.templateEditorIntro.title')}
-      </Typography>
-      <div className={classes.gridRoot}>
-        <div className={classes.cardGrid}>
+      </Text>
+      <div className={styles.gridRoot}>
+        <div className={styles.cardGrid}>
           <ActionCard
             title={t('templateEditorPage.templateEditorIntro.loadLocal.title')}
             description={t(
               'templateEditorPage.templateEditorIntro.loadLocal.description',
             )}
             requireLoad
-            Icon={PublishIcon}
+            Icon={RiUploadLine}
             action={() => props.onSelect?.('local')}
           />
           <ActionCard
@@ -164,7 +130,7 @@ export function TemplateEditorIntro(props: EditorIntroProps) {
             )}
             requireLoad
             action={() => props.onSelect?.('create-template')}
-            Icon={CreateNewFolderIcon}
+            Icon={RiFolderAddLine}
           />
 
           <ActionCard
@@ -172,7 +138,7 @@ export function TemplateEditorIntro(props: EditorIntroProps) {
             description={t(
               'templateEditorPage.templateEditorIntro.formEditor.description',
             )}
-            Icon={ListAltIcon}
+            Icon={RiFileListLine}
             action={() => props.onSelect?.('form')}
           />
 
@@ -183,7 +149,7 @@ export function TemplateEditorIntro(props: EditorIntroProps) {
             description={t(
               'templateEditorPage.templateEditorIntro.fieldExplorer.description',
             )}
-            Icon={FormatListBulletedIcon}
+            Icon={RiListUnordered}
             action={() => props.onSelect?.('field-explorer')}
           />
         </div>

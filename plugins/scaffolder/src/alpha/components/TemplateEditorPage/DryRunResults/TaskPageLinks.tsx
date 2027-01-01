@@ -16,8 +16,7 @@
 
 import { parseEntityRef } from '@backstage/catalog-model';
 import { entityRouteRef } from '@backstage/plugin-catalog-react';
-import Box from '@material-ui/core/Box';
-import LanguageIcon from '@material-ui/icons/Language';
+import { Flex } from '@backstage/ui';
 import { ScaffolderTaskOutput } from '@backstage/plugin-scaffolder-react';
 import { IconLink } from './IconLink';
 import { IconComponent, useApp, useRouteRef } from '@backstage/core-plugin-api';
@@ -31,11 +30,11 @@ export const TaskPageLinks = ({ output }: TaskPageLinksProps) => {
   const app = useApp();
   const entityRoute = useRouteRef(entityRouteRef);
 
-  const iconResolver = (key?: string): IconComponent =>
-    key ? app.getSystemIcon(key) ?? LanguageIcon : LanguageIcon;
+  const iconResolver = (key?: string): IconComponent | undefined =>
+    key ? app.getSystemIcon(key) : undefined;
 
   return (
-    <Box px={3} pb={3}>
+    <Flex direction="column" gap="2" px="6" pb="6">
       {links
         .filter(({ url, entityRef }) => url || entityRef)
         .map(({ url, entityRef, title, icon }) => {
@@ -58,6 +57,6 @@ export const TaskPageLinks = ({ output }: TaskPageLinksProps) => {
             target="_blank"
           />
         ))}
-    </Box>
+    </Flex>
   );
 };
