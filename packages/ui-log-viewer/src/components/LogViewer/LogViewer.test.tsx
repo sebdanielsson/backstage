@@ -19,16 +19,15 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LogViewer } from './LogViewer';
 
-// jsdom has no layout, so the available size has to be given
+// jsdom has no layout, so the size has to be given. The header takes 48 pixels.
 let mockResize: (height: number) => void;
 jest.mock('react-virtualized-auto-sizer', () => ({
-  __esModule: true,
-  default: function MockAutoSizer(props: {
-    children: (size: { width: number; height: number }) => ReactNode;
+  AutoSizer: function MockAutoSizer(props: {
+    renderProp: (size: { width: number; height: number }) => ReactNode;
   }) {
     const [height, setHeight] = useState(300);
     mockResize = setHeight;
-    return <>{props.children({ width: 400, height })}</>;
+    return <>{props.renderProp({ width: 400, height: height - 48 })}</>;
   },
 }));
 

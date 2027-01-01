@@ -26,7 +26,7 @@ import {
 import { RiFileCopyLine } from '@remixicon/react';
 import { ButtonIcon, useBgConsumer } from '@backstage/ui';
 import copyToClipboard from 'copy-to-clipboard';
-import AutoSizer from 'react-virtualized-auto-sizer';
+import { AutoSizer } from 'react-virtualized-auto-sizer';
 import { type ListChildComponentProps, VariableSizeList } from 'react-window';
 import { type AnsiLine, AnsiProcessor, getPlainText } from './AnsiProcessor';
 import { LogLine } from './LogLine';
@@ -36,7 +36,6 @@ import type { LogViewerProps } from './types';
 import { useLogViewerSearch } from './useLogViewerSearch';
 import { useLogViewerSelection } from './useLogViewerSelection';
 
-const HEADER_HEIGHT = 48;
 const LINE_HEIGHT = 20;
 // How close to the end the log has to be scrolled to follow new lines
 const FOLLOW_DISTANCE = 2 * LINE_HEIGHT;
@@ -281,7 +280,8 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(
     ]);
 
     useEffect(() => {
-      if (!list || !log.current) {
+      // Not available in some environments, such as Jest with jsdom
+      if (!list || !log.current || typeof ResizeObserver === 'undefined') {
         return undefined;
       }
       // The browser only keeps the distance to the start of the log when the
@@ -464,43 +464,49 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(
             customActions={customActions}
           />
         </div>
-        <AutoSizer>
-          {(size: { height?: number; width?: number }) => (
-            <VariableSizeList<LogRowData>
-              ref={setList}
-              outerRef={log}
-              onScroll={({ scrollOffset, scrollUpdateWasRequested }) => {
-                if (scrollUpdateWasRequested) {
-                  // The browser limits the offset to the end of the log
-                  requestedScrollTop.current =
-                    log.current?.scrollTop ?? scrollOffset;
-                } else if (
-                  scrollTarget.current &&
-                  log.current &&
-                  getDistanceToEnd(log.current) > 1
-                ) {
-                  // A scroll event for an earlier position can replace a
-                  // requested scroll, if lines are measured in between
-                  scrollToTarget(list, scrollTarget.current);
+        <div className={getClassName('content')}>
+          <AutoSizer
+            // The other boxes give the scaled size while a dialog is opening
+            box="device-pixel-content-box"
+            // Without this the log itself stretches a container without a height
+            style={{ height: 0, width: 0, overflow: 'visible' }}
+            renderProp={size => (
+              <VariableSizeList<LogRowData>
+                ref={setList}
+                outerRef={log}
+                onScroll={({ scrollOffset, scrollUpdateWasRequested }) => {
+                  if (scrollUpdateWasRequested) {
+                    // The browser limits the offset to the end of the log
+                    requestedScrollTop.current =
+                      log.current?.scrollTop ?? scrollOffset;
+                  } else if (
+                    scrollTarget.current &&
+                    log.current &&
+                    getDistanceToEnd(log.current) > 1
+                  ) {
+                    // A scroll event for an earlier position can replace a
+                    // requested scroll, if lines are measured in between
+                    scrollToTarget(list, scrollTarget.current);
+                  }
+                }}
+                className={getClassName('log')}
+                height={size.height ?? 480}
+                width={size.width ?? 640}
+                itemCount={visibleLines.length}
+                itemData={itemData}
+                itemKey={(index, data) => data.lines[index].lineNumber}
+                estimatedItemSize={LINE_HEIGHT}
+                itemSize={index =>
+                  (shouldWrap &&
+                    heights.current.get(visibleLines[index].lineNumber)) ||
+                  LINE_HEIGHT
                 }
-              }}
-              className={getClassName('log')}
-              height={Math.max((size.height ?? 480) - HEADER_HEIGHT, 0)}
-              width={size.width ?? 640}
-              itemCount={visibleLines.length}
-              itemData={itemData}
-              itemKey={(index, data) => data.lines[index].lineNumber}
-              estimatedItemSize={LINE_HEIGHT}
-              itemSize={index =>
-                (shouldWrap &&
-                  heights.current.get(visibleLines[index].lineNumber)) ||
-                LINE_HEIGHT
-              }
-            >
-              {LogRow}
-            </VariableSizeList>
-          )}
-        </AutoSizer>
+              >
+                {LogRow}
+              </VariableSizeList>
+            )}
+          />
+        </div>
       </div>
     );
   },
