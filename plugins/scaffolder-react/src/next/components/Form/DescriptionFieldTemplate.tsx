@@ -14,26 +14,14 @@
  * limitations under the License.
  */
 import { MarkdownContent } from '@backstage/core-components';
-import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
+import { Text } from '@backstage/ui';
 import {
   DescriptionFieldProps,
   FormContextType,
   RJSFSchema,
   StrictRJSFSchema,
 } from '@rjsf/utils';
-
-const useStyles = makeStyles(theme => ({
-  markdownDescription: {
-    fontSize: theme.typography.caption.fontSize,
-    margin: 0,
-    color: theme.palette.text.secondary,
-    '& :first-child': {
-      margin: 0,
-      marginTop: '3px', // to keep the standard browser padding
-    },
-  },
-}));
+import styles from './DescriptionFieldTemplate.module.css';
 
 /** The `DescriptionField` is the template to use to render the description of a field
  * @alpha
@@ -47,7 +35,6 @@ export const DescriptionFieldTemplate = <
   props: DescriptionFieldProps<T, S, F>,
 ) => {
   const { id, description } = props;
-  const classes = useStyles();
 
   if (description) {
     if (typeof description === 'string') {
@@ -55,15 +42,21 @@ export const DescriptionFieldTemplate = <
         <MarkdownContent
           content={description}
           linkTarget="_blank"
-          className={classes.markdownDescription}
+          className={styles.markdownDescription}
         />
       );
     }
 
     return (
-      <Typography id={id} variant="subtitle2" style={{ marginTop: '5px' }}>
+      <Text
+        as="h6"
+        id={id}
+        variant="body-medium"
+        weight="bold"
+        style={{ marginTop: '5px' }}
+      >
         {description}
-      </Typography>
+      </Text>
     );
   }
 

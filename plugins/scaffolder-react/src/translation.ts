@@ -50,6 +50,7 @@ export const scaffolderReactTranslationRef = createTranslationRef({
     },
     templateOutputs: {
       title: 'Text Output',
+      newWindowHint: 'Opens in a new window',
     },
     workflow: {
       noDescription: 'No description',

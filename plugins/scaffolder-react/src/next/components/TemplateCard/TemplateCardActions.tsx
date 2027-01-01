@@ -17,26 +17,10 @@
 import { UserIcon } from '@backstage/core-components';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { EntityRefLinks } from '@backstage/plugin-catalog-react';
-import Button from '@material-ui/core/Button';
-import { makeStyles, Theme } from '@material-ui/core/styles';
+import { Button } from '@backstage/ui';
 
 import { scaffolderReactTranslationRef } from '../../../translation';
-
-const useStyles = makeStyles<Theme>(theme => ({
-  footer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    flex: 1,
-    alignItems: 'center',
-  },
-  ownedBy: {
-    display: 'flex',
-    alignItems: 'center',
-    flex: 1,
-    color: theme.palette.link,
-  },
-  actionContainer: { padding: '16px', flex: 1, alignItems: 'flex-end' },
-}));
+import styles from './TemplateCard.module.css';
 
 /**
  * The Props for the {@link TemplateCardActions} component
@@ -53,7 +37,6 @@ export const TemplateCardActions = ({
   ownedByRelations,
 }: TemplateCardActionsProps) => {
   const { t } = useTranslationRef(scaffolderReactTranslationRef);
-  const styles = useStyles();
 
   return (
     <div className={styles.footer} data-testid="template-card-actions--footer">
@@ -65,7 +48,6 @@ export const TemplateCardActions = ({
           <>
             <UserIcon fontSize="small" />
             <EntityRefLinks
-              style={{ marginLeft: '8px' }}
               entityRefs={ownedByRelations}
               defaultKind="Group"
               hideIcons
@@ -76,10 +58,9 @@ export const TemplateCardActions = ({
       {canCreateTask ? (
         <Button
           size="small"
-          variant="outlined"
-          color="primary"
+          variant="secondary"
           data-testid="template-card-actions--create"
-          onClick={handleChoose}
+          onPress={handleChoose}
         >
           {t('templateCard.chooseButtonText')}
         </Button>

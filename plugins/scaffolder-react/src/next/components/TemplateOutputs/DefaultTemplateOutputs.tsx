@@ -19,13 +19,13 @@ import {
   ScaffolderOutputText,
   ScaffolderTaskOutput,
 } from '@backstage/plugin-scaffolder-react';
-import Box from '@material-ui/core/Box';
-import Paper from '@material-ui/core/Paper';
+import { Box, Flex } from '@backstage/ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { scaffolderReactTranslationRef } from '../../../translation';
 import { LinkOutputs } from './LinkOutputs';
 import { TextOutputs } from './TextOutputs';
+import styles from './DefaultTemplateOutputs.module.css';
 
 /**
  * The DefaultOutputs renderer for the scaffolder task output
@@ -66,36 +66,34 @@ export const DefaultTemplateOutputs = (props: {
   return (
     <>
       {!emptyOutput ? (
-        <Box paddingBottom={2} data-testid="output-box">
-          <Paper>
-            <Box
-              padding={2}
-              justifyContent="center"
-              display="flex"
-              gridGap={16}
-              flexWrap="wrap"
-            >
-              {displayTextButtons && (
-                <TextOutputs
-                  data-testid="text-outputs"
-                  output={output}
-                  index={textOutputIndex}
-                  setIndex={setTextOutputIndex}
-                />
-              )}
-              <LinkOutputs output={output} />
-            </Box>
-          </Paper>
+        <Box pb="4" data-testid="output-box">
+          <Flex
+            bg="neutral"
+            p="4"
+            justify="center"
+            gap="4"
+            className={styles.buttons}
+          >
+            {displayTextButtons && (
+              <TextOutputs
+                data-testid="text-outputs"
+                output={output}
+                index={textOutputIndex}
+                setIndex={setTextOutputIndex}
+              />
+            )}
+            <LinkOutputs output={output} />
+          </Flex>
         </Box>
       ) : null}
       {textOutput ? (
-        <Box paddingBottom={2} data-testid="text-output-box">
+        <Box pb="4" data-testid="text-output-box">
           <InfoCard
             title={textOutput.title ?? t('templateOutputs.title')}
             noPadding
             titleTypographyProps={{ component: 'h2' }}
           >
-            <Box padding={2} height="100%">
+            <Box p="4" className={styles.text}>
               <MarkdownContent content={textOutput.content ?? ''} />
             </Box>
           </InfoCard>

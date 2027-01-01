@@ -15,9 +15,8 @@
  */
 
 import type { TemplateEntityV1beta3 } from '@backstage/plugin-scaffolder-common';
-import Chip from '@material-ui/core/Chip';
-import { Separator } from '@backstage/ui';
-import Grid from '@material-ui/core/Grid';
+import { Badge, Separator, Text } from '@backstage/ui';
+import styles from './TemplateCard.module.css';
 
 /**
  * The Props for the {@link TemplateCardTags} component
@@ -28,27 +27,25 @@ export interface TemplateCardTagsProps {
 }
 export const TemplateCardTags = ({ template }: TemplateCardTagsProps) => (
   <>
-    <Grid item xs={12}>
-      <Separator data-testid="template-card-separator--tags" />
-    </Grid>
-    <Grid item xs={12}>
-      <Grid container spacing={2} data-testid="template-card-tags">
-        {template.metadata.tags?.map(tag => (
-          <Grid
-            key={`grid-${tag}`}
-            item
-            data-testid={`template-card-tag-item-${tag}`}
+    <Separator data-testid="template-card-separator--tags" />
+    <div className={styles.tags} data-testid="template-card-tags">
+      {template.metadata.tags?.map(tag => (
+        <div
+          key={tag}
+          className={styles.tag}
+          data-testid={`template-card-tag-item-${tag}`}
+        >
+          <Badge
+            size="small"
+            className={styles.badge}
+            data-testid={`template-card-tag-chip-${tag}`}
           >
-            <Chip
-              style={{ margin: 0 }}
-              size="small"
-              data-testid={`template-card-tag-chip-${tag}`}
-              label={tag}
-              key={tag}
-            />
-          </Grid>
-        ))}
-      </Grid>
-    </Grid>
+            <Text as="span" variant="body-x-small" title={tag} truncate>
+              {tag}
+            </Text>
+          </Badge>
+        </div>
+      ))}
+    </div>
   </>
 );

@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import Typography from '@material-ui/core/Typography';
-import DescriptionIcon from '@material-ui/icons/Description';
-import { Link } from '@backstage/core-components';
+import { Link, Tooltip, TooltipTrigger } from '@backstage/ui';
+import classnames from 'classnames';
+import { RiFileTextLine } from '@remixicon/react';
 import {
   entityRouteParams,
   entityRouteRef,
@@ -26,6 +24,7 @@ import { useApp, useRouteRef } from '@backstage/core-plugin-api';
 import { Entity, stringifyEntityRef } from '@backstage/catalog-model';
 import { scaffolderReactTranslationRef } from '../../../translation';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
+import styles from './TemplateCard.module.css';
 
 export interface TemplateDetailButtonProps {
   template: Entity;
@@ -41,24 +40,19 @@ export const TemplateDetailButton = ({
   const entityRef = stringifyEntityRef(template);
 
   const app = useApp();
-  const TemplateIcon = app.getSystemIcon('kind:template') || DescriptionIcon;
+  const TemplateIcon = app.getSystemIcon('kind:template') || RiFileTextLine;
 
   return (
-    <Tooltip id={`tooltip-${entityRef}`} title={t('cardHeader.detailBtnTitle')}>
-      <IconButton
+    <TooltipTrigger>
+      <Link
         aria-label={t('cardHeader.detailBtnTitle')}
         id={`viewDetail-${entityRef}`}
-        style={{ padding: 0 }}
+        href={catalogEntityRoute(entityRouteParams(template))}
+        className={classnames(styles.detailLink, className)}
       >
-        <Typography component="span">
-          <Link
-            to={catalogEntityRoute(entityRouteParams(template))}
-            style={{ display: 'flex', alignItems: 'center' }}
-          >
-            <TemplateIcon className={className} />
-          </Link>
-        </Typography>
-      </IconButton>
-    </Tooltip>
+        <TemplateIcon />
+      </Link>
+      <Tooltip>{t('cardHeader.detailBtnTitle')}</Tooltip>
+    </TooltipTrigger>
   );
 };

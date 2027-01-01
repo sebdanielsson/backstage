@@ -14,32 +14,15 @@
  * limitations under the License.
  */
 import { ErrorListProps, RJSFValidationError } from '@rjsf/utils';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import Paper from '@material-ui/core/Paper';
-import { Theme, createStyles, makeStyles } from '@material-ui/core/styles';
-import ErrorIcon from '@material-ui/icons/Error';
+import { Text } from '@backstage/ui';
+import { RiErrorWarningFill } from '@remixicon/react';
 import startCase from 'lodash/startCase';
-
-const useStyles = makeStyles((_theme: Theme) =>
-  createStyles({
-    list: {
-      width: '100%',
-    },
-    text: {
-      textWrap: 'wrap',
-    },
-  }),
-);
+import styles from './errorListTemplate.module.css';
 
 /**
  * Shows a list of errors found in the form
  */
 export const ErrorListTemplate = ({ errors, schema }: ErrorListProps) => {
-  const classes = useStyles();
-
   function formatErrorMessage(error: RJSFValidationError) {
     if (error.property && error.message) {
       const propertyName = error.property.startsWith('.')
@@ -60,20 +43,15 @@ export const ErrorListTemplate = ({ errors, schema }: ErrorListProps) => {
   }
 
   return (
-    <Paper>
-      <List dense className={classes.list}>
-        {errors.map((error, index) => (
-          <ListItem key={index}>
-            <ListItemIcon>
-              <ErrorIcon color="error" />
-            </ListItemIcon>
-            <ListItemText
-              classes={{ primary: classes.text }}
-              primary={formatErrorMessage(error)}
-            />
-          </ListItem>
-        ))}
-      </List>
-    </Paper>
+    <ul className={styles.list}>
+      {errors.map((error, index) => (
+        <li key={index} className={styles.item}>
+          <RiErrorWarningFill className={styles.icon} />
+          <Text variant="body-medium" className={styles.text}>
+            {formatErrorMessage(error)}
+          </Text>
+        </li>
+      ))}
+    </ul>
   );
 };

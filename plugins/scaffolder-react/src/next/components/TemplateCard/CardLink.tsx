@@ -16,7 +16,7 @@
 
 import { IconComponent } from '@backstage/core-plugin-api';
 import { Link } from '@backstage/core-components';
-import { makeStyles } from '@material-ui/core/styles';
+import styles from './TemplateCard.module.css';
 
 export interface CardLinkProps {
   icon: IconComponent;
@@ -24,22 +24,9 @@ export interface CardLinkProps {
   url: string;
 }
 
-const useStyles = makeStyles(() => ({
-  linkText: {
-    display: 'inline-flex',
-    alignItems: 'center',
-  },
-}));
-
-export const CardLink = ({ icon: Icon, text, url }: CardLinkProps) => {
-  const styles = useStyles();
-
-  return (
-    <div className={styles.linkText}>
-      <Icon fontSize="small" />
-      <Link style={{ marginLeft: '8px' }} to={url}>
-        {text || url}
-      </Link>
-    </div>
-  );
-};
+export const CardLink = ({ icon: Icon, text, url }: CardLinkProps) => (
+  <div className={styles.link}>
+    <Icon fontSize="small" />
+    <Link to={url}>{text || url}</Link>
+  </div>
+);

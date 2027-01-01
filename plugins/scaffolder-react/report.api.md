@@ -223,6 +223,7 @@ export const scaffolderReactTranslationRef: import('@backstage/frontend-plugin-a
     readonly 'templateCard.chooseButtonText': 'Choose';
     readonly 'templateCard.noDescription': 'No description';
     readonly 'templateCategoryPicker.title': 'Categories';
+    readonly 'templateOutputs.newWindowHint': 'Opens in a new window';
     readonly 'templateOutputs.title': 'Text Output';
     readonly 'workflow.noDescription': 'No description';
   }

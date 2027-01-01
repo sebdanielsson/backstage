@@ -18,12 +18,7 @@ import { RELATION_OWNED_BY } from '@backstage/catalog-model';
 import { IconComponent, useAnalytics } from '@backstage/core-plugin-api';
 import { getEntityRelations } from '@backstage/plugin-catalog-react';
 import { TemplateEntityV1beta3 } from '@backstage/plugin-scaffolder-common';
-import Card from '@material-ui/core/Card';
-import CardActions from '@material-ui/core/CardActions';
-import CardContent from '@material-ui/core/CardContent';
-import { Separator } from '@backstage/ui';
-import Grid from '@material-ui/core/Grid';
-import { makeStyles, Theme } from '@material-ui/core/styles';
+import { Card, CardFooter, Flex, Separator } from '@backstage/ui';
 import { useCallback } from 'react';
 import { CardHeader } from './CardHeader';
 import { usePermission } from '@backstage/plugin-permission-react';
@@ -32,10 +27,7 @@ import { TemplateCardContent } from './TemplateCardContent';
 import { TemplateCardTags } from './TemplateCardTags';
 import { TemplateCardLinks } from './TemplateCardLinks';
 import { TemplateCardActions } from './TemplateCardActions';
-
-const useStyles = makeStyles<Theme>(() => ({
-  actionContainer: { padding: '16px', flex: 1, alignItems: 'flex-end' },
-}));
+import styles from './TemplateCard.module.css';
 
 /**
  * The legacy Props for the `CardComponent` slot in {@link TemplateGroupsProps}.
@@ -73,7 +65,6 @@ export interface TemplateCardComponentProps {
  */
 export const TemplateCardImpl = (props: TemplateCardComponentProps) => {
   const { additionalLinks, onSelected, template } = props;
-  const styles = useStyles();
   const analytics = useAnalytics();
   const ownedByRelations = getEntityRelations(template, RELATION_OWNED_BY);
   const hasTags = !!template.metadata.tags?.length;
@@ -90,27 +81,30 @@ export const TemplateCardImpl = (props: TemplateCardComponentProps) => {
   }, [analytics, onSelected]);
 
   return (
-    <Card>
+    // Keep the line height of the page instead of the tighter one of the BUI card
+    <Card className={styles.card} style={{ lineHeight: 'inherit' }}>
       <CardHeader template={template} data-testid="template-card-header" />
-      <CardContent>
-        <Grid container spacing={2} data-testid="template-card-content">
-          <TemplateCardContent template={template} />
-          {displayDefaultDivider && (
-            <Grid item xs={12}>
-              <Separator data-testid="template-card-separator" />
-            </Grid>
-          )}
-          {hasTags && <TemplateCardTags template={template} />}
-          {hasLinks && (
-            <TemplateCardLinks
-              template={template}
-              additionalLinks={additionalLinks}
-            />
-          )}
-        </Grid>
-      </CardContent>
-      <CardActions
-        className={styles.actionContainer}
+      <Flex
+        direction="column"
+        gap="4"
+        p="4"
+        className={styles.content}
+        data-testid="template-card-content"
+      >
+        <TemplateCardContent template={template} />
+        {displayDefaultDivider && (
+          <Separator data-testid="template-card-separator" />
+        )}
+        {hasTags && <TemplateCardTags template={template} />}
+        {hasLinks && (
+          <TemplateCardLinks
+            template={template}
+            additionalLinks={additionalLinks}
+          />
+        )}
+      </Flex>
+      <CardFooter
+        className={styles.actions}
         data-testid="template-card-actions"
       >
         <TemplateCardActions
@@ -118,7 +112,7 @@ export const TemplateCardImpl = (props: TemplateCardComponentProps) => {
           handleChoose={handleChoose}
           ownedByRelations={ownedByRelations}
         />
-      </CardActions>
+      </CardFooter>
     </Card>
   );
 };

@@ -14,9 +14,13 @@
  * limitations under the License.
  */
 import { IconComponent, useApp } from '@backstage/core-plugin-api';
-import Button from '@material-ui/core/Button';
-import DescriptionIcon from '@material-ui/icons/Description';
+import { Button, Text } from '@backstage/ui';
+import classnames from 'classnames';
+import { RiFileTextLine } from '@remixicon/react';
 import { ScaffolderTaskOutput } from '../../../api';
+import styles from './DefaultTemplateOutputs.module.css';
+
+const DefaultIcon: IconComponent = () => <RiFileTextLine />;
 
 export const TextOutputs = (props: {
   output: ScaffolderTaskOutput;
@@ -32,7 +36,7 @@ export const TextOutputs = (props: {
   const app = useApp();
 
   const iconResolver = (key?: string): IconComponent =>
-    app.getSystemIcon(key!) ?? DescriptionIcon;
+    app.getSystemIcon(key!) ?? DefaultIcon;
 
   return (
     <>
@@ -43,17 +47,27 @@ export const TextOutputs = (props: {
           return (
             <Button
               key={i}
-              startIcon={<Icon />}
-              component="div"
-              color="primary"
-              onClick={() => {
+              className={classnames(styles.button, {
+                [styles.selected]: index === i,
+              })}
+              aria-pressed={index === i}
+              iconStart={<Icon fontSize="small" />}
+              onPress={() => {
                 if (index !== i) {
                   setIndex?.(i);
                 }
               }}
-              variant={index === i ? 'outlined' : undefined}
+              variant={index === i ? 'secondary' : 'tertiary'}
             >
-              {title}
+              <Text
+                as="span"
+                variant="body-medium"
+                weight="bold"
+                title={title}
+                truncate
+              >
+                {title}
+              </Text>
             </Button>
           );
         })}

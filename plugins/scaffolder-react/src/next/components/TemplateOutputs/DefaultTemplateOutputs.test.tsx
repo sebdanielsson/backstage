@@ -15,8 +15,13 @@
  */
 
 import { entityRouteRef } from '@backstage/plugin-catalog-react';
-import { renderInTestApp } from '@backstage/test-utils';
-import { fireEvent } from '@testing-library/react';
+import { analyticsApiRef } from '@backstage/core-plugin-api';
+import {
+  MockAnalyticsApi,
+  renderInTestApp,
+  TestApiProvider,
+} from '@backstage/test-utils';
+import { fireEvent, screen } from '@testing-library/react';
 import { act } from 'react-dom/test-utils';
 import { DefaultTemplateOutputs } from '.';
 
@@ -46,11 +51,10 @@ describe('<DefaultTemplateOutputs />', () => {
     );
 
     // test link outputs
-    for (const link of output.links ?? []) {
-      expect(
-        getByRole('button', { name: link.title }).closest('a'),
-      ).toHaveAttribute('href', link.url);
-    }
+    const link = getByRole('link', { name: 'Link 1 , Opens in a new window' });
+    expect(link).toHaveAttribute('href', 'https://backstage.io/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener');
 
     // test text outputs
     for (const text of output.text ?? []) {
@@ -58,6 +62,10 @@ describe('<DefaultTemplateOutputs />', () => {
         fireEvent.click(getByRole('button', { name: text.title }));
       });
 
+      expect(getByRole('button', { name: text.title })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
       expect(getByRole('heading', { level: 2 }).innerHTML).toBe(text.title);
     }
   });
@@ -113,5 +121,46 @@ describe('<DefaultTemplateOutputs />', () => {
     );
 
     expect(queryByTestId('text-outputs')).toBeNull();
+  });
+
+  it('should link to entities inside the app and skip unusable links', async () => {
+    const analyticsApi = new MockAnalyticsApi();
+    await renderInTestApp(
+      <TestApiProvider apis={[[analyticsApiRef, analyticsApi]]}>
+        <DefaultTemplateOutputs
+          output={{
+            links: [
+              { title: 'Entity', entityRef: 'component:default/my-app' },
+              { title: 'Docs', url: 'https://backstage.io/' },
+              { title: 'Nowhere' },
+            ],
+          }}
+        />
+      </TestApiProvider>,
+      {
+        mountedRoutes: {
+          '/catalog/:namespace/:kind/:name': entityRouteRef,
+        },
+      },
+    );
+
+    const entityLink = screen.getByRole('link', { name: 'Entity' });
+    expect(entityLink).toHaveAttribute(
+      'href',
+      '/catalog/default/component/my-app',
+    );
+    expect(entityLink).not.toHaveAttribute('target');
+    expect(screen.queryByText('Nowhere')).not.toBeInTheDocument();
+    // long titles are cut off, so the full text has to be available on hover
+    expect(screen.getByText('Entity')).toHaveAttribute('title', 'Entity');
+
+    fireEvent.click(screen.getByRole('link', { name: /^Docs/ }));
+    expect(analyticsApi.getEvents()).toContainEqual(
+      expect.objectContaining({
+        action: 'click',
+        subject: 'Docs',
+        attributes: { to: 'https://backstage.io/' },
+      }),
+    );
   });
 });

@@ -17,12 +17,11 @@
 import { IconComponent, useApp } from '@backstage/core-plugin-api';
 import { TemplateEntityV1beta3 } from '@backstage/plugin-scaffolder-common';
 import { Separator } from '@backstage/ui';
-import Grid from '@material-ui/core/Grid';
-import { makeStyles, Theme } from '@material-ui/core/styles';
-import LanguageIcon from '@material-ui/icons/Language';
+import { RiGlobalLine } from '@remixicon/react';
 import { CardLink } from './CardLink';
+import styles from './TemplateCard.module.css';
 
-const useStyles = makeStyles<Theme>({});
+const DefaultLinkIcon: IconComponent = () => <RiGlobalLine size={20} />;
 
 /**
  * The Props for the {@link TemplateCardLinks} component
@@ -40,45 +39,24 @@ export const TemplateCardLinks = ({
   template,
   additionalLinks,
 }: TemplateCardLinksProps) => {
-  const styles = useStyles();
   const app = useApp();
   const iconResolver = (key?: string): IconComponent =>
-    key ? app.getSystemIcon(key) ?? LanguageIcon : LanguageIcon;
+    key ? app.getSystemIcon(key) ?? DefaultLinkIcon : DefaultLinkIcon;
   return (
     <>
-      <Grid item xs={12}>
-        <Separator data-testid="template-card-separator--links" />
-      </Grid>
-      <Grid item xs={12}>
-        <Grid container spacing={2} data-testid="template-card-links">
-          {additionalLinks?.map(({ icon, text, url }, index) => (
-            <Grid
-              className={styles.linkText}
-              item
-              xs={6}
-              key={index}
-              data-testid="template-card-links--item"
-            >
-              <CardLink icon={icon} text={text} url={url} />
-            </Grid>
-          ))}
-          {template.metadata.links?.map(({ url, icon, title }, index) => (
-            <Grid
-              className={styles.linkText}
-              item
-              xs={6}
-              key={index}
-              data-testid="template-card-links--metalink"
-            >
-              <CardLink
-                icon={iconResolver(icon)}
-                text={title || url}
-                url={url}
-              />
-            </Grid>
-          ))}
-        </Grid>
-      </Grid>
+      <Separator data-testid="template-card-separator--links" />
+      <div className={styles.links} data-testid="template-card-links">
+        {additionalLinks?.map(({ icon, text, url }, index) => (
+          <div key={index} data-testid="template-card-links--item">
+            <CardLink icon={icon} text={text} url={url} />
+          </div>
+        ))}
+        {template.metadata.links?.map(({ url, icon, title }, index) => (
+          <div key={index} data-testid="template-card-links--metalink">
+            <CardLink icon={iconResolver(icon)} text={title || url} url={url} />
+          </div>
+        ))}
+      </div>
     </>
   );
 };

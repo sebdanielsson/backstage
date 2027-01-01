@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { CardHeader } from './CardHeader';
 import { ThemeProvider } from '@material-ui/core/styles';
 import { lightTheme } from '@backstage/theme';
@@ -141,7 +141,7 @@ describe('CardHeader', () => {
   });
 
   it('renders TemplateDetailButton with link to entity page', async () => {
-    const { getByTitle } = await renderInTestApp(
+    await renderInTestApp(
       <TestApiProvider
         apis={[
           [
@@ -167,9 +167,9 @@ describe('CardHeader', () => {
       mountedRoutes,
     );
 
-    const detailButton = getByTitle('Show template entity details');
-    const link = detailButton.querySelector('a');
-    expect(link).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Show template entity details' }),
+    ).toHaveAttribute('href', '/catalog/default/template/test-template');
   });
 
   it('should render the name of the entity', async () => {

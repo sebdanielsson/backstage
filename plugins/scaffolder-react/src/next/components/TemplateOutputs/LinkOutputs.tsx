@@ -15,29 +15,30 @@
  */
 import { IconComponent, useApp, useRouteRef } from '@backstage/core-plugin-api';
 import { entityRouteRef } from '@backstage/plugin-catalog-react';
-import Button from '@material-ui/core/Button';
-import { makeStyles } from '@material-ui/core/styles';
-import LinkIcon from '@material-ui/icons/Link';
+import { ButtonLink, Text, VisuallyHidden } from '@backstage/ui';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
+import { RiLink } from '@remixicon/react';
 import { parseEntityRef } from '@backstage/catalog-model';
-import { Link } from '@backstage/core-components';
 import { ScaffolderTaskOutput } from '../../../api';
+import { scaffolderReactTranslationRef } from '../../../translation';
+import styles from './DefaultTemplateOutputs.module.css';
 
-const useStyles = makeStyles({
-  root: {
-    '&:hover': {
-      textDecoration: 'none',
-    },
-  },
-});
+const DefaultIcon: IconComponent = () => <RiLink />;
+
+const NewWindowHint = () => {
+  const { t } = useTranslationRef(scaffolderReactTranslationRef);
+  return (
+    <VisuallyHidden>, {t('templateOutputs.newWindowHint')}</VisuallyHidden>
+  );
+};
 
 export const LinkOutputs = (props: { output: ScaffolderTaskOutput }) => {
   const { links = [] } = props.output;
-  const classes = useStyles();
   const app = useApp();
   const entityRoute = useRouteRef(entityRouteRef);
 
   const iconResolver = (key?: string): IconComponent =>
-    app.getSystemIcon(key!) ?? LinkIcon;
+    app.getSystemIcon(key!) ?? DefaultIcon;
 
   return (
     <>
@@ -53,12 +54,27 @@ export const LinkOutputs = (props: { output: ScaffolderTaskOutput }) => {
         })
         .map(({ url, title, icon }, i) => {
           const Icon = iconResolver(icon);
+          const newWindow = /^https?:/i.test(url);
           return (
-            <Link to={url} key={i} classes={{ root: classes.root }}>
-              <Button startIcon={<Icon />} component="div" color="primary">
+            <ButtonLink
+              key={i}
+              className={styles.button}
+              href={url}
+              variant="tertiary"
+              iconStart={<Icon fontSize="small" />}
+              {...(newWindow ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              <Text
+                as="span"
+                variant="body-medium"
+                weight="bold"
+                title={title}
+                truncate
+              >
                 {title}
-              </Button>
-            </Link>
+              </Text>
+              {newWindow && <NewWindowHint />}
+            </ButtonLink>
           );
         })}
     </>
