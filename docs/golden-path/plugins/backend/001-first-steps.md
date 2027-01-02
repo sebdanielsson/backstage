@@ -35,7 +35,7 @@ Once the commands complete, you should see a new folder `plugins/todo-backend` w
         /todo-backend/
             package.json
             README.md
-            eslintrc.js
+            eslint.config.js
             /dev/
                 index.ts
             /src/

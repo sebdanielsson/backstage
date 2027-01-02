@@ -37,7 +37,7 @@ new-plugin/
         plugin.ts
         routes.ts
         setupTests.ts
-    .eslintrc.js
+    eslint.config.js
     package.json
     README.md
 ```

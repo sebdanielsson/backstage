@@ -36,7 +36,7 @@ This guide also assumes a basic understanding of working on a Linux based operat
   [Windows Subsystem for Linux](https://docs.microsoft.com/en-us/windows/wsl/)
 - A GNU-like build environment available at the command line.
   For example, on Debian/Ubuntu you will want to have the `make` and `build-essential` packages installed.
-  On macOS, you will want to have run `xcode-select --install` to get the XCode command line build tooling in place.
+  On macOS, you will want to have run `xcode-select --install` to get the Xcode command line build tooling in place.
 - An account with elevated rights to install the dependencies
 - `curl` or `wget` installed
 - A [supported Node.js release](../../overview/versioning-policy.md#nodejs-releases) installed using one of these
@@ -76,8 +76,7 @@ Creating a temporary app directory:
 
 Preparing files:
 copying       .dockerignore ✔
-copying       .eslintignore ✔
-templating    .eslintrc.js.hbs ✔
+templating    .gitignore.hbs ✔
 ...
 Moving to final location:
 moving        my-backstage-app ✔

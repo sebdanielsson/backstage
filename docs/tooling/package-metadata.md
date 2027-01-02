@@ -270,14 +270,11 @@ In addition, you should also add a check to your CI pipeline that ensures that t
   run: yarn fix --check
 ```
 
-Finally, if you are using Husky or any other pre-commit hook, you can also set up a hook to run the fix command before committing:
+Finally, if you are using Husky or any other pre-commit hook, you can also set up a hook to run the fix command before committing. With `lint-staged`, add this entry to the `lint-staged.config.js` file in your project root, or to the `lint-staged` field in your root `package.json` if you don't have that file:
 
-```js
-{
-  "lint-staged": {
-    "package.json": [
-      "yarn fix"
-    ]
-  }
-}
+```js title="lint-staged.config.js"
+module.exports = {
+  // ...
+  'package.json': () => 'yarn fix',
+};
 ```

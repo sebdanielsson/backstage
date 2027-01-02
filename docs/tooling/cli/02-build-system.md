@@ -142,11 +142,12 @@ rules are derived from the configurations in
 [@spotify/web-scripts](https://github.com/spotify/web-scripts).
 
 In a standard Backstage setup, each individual package has its own lint
-configuration, along with a root configuration that applies to the entire
-project. The configuration in each package starts out as a standard configuration
+configuration. The configuration in each package starts out as a standard configuration
 that is determined based on the package role, but it can be customized to fit the needs of each package.
 
-A minimal `.eslintrc.js` configuration now looks like this:
+New apps use the ESLint flat config format, with an `eslint.config.js` file in each package. See [Flat config](#flat-config) for how to customize it. The rest of this section describes the `.eslintrc.js` format, which most existing apps use.
+
+A minimal `.eslintrc.js` configuration looks like this:
 
 ```js
 module.exports = require('@backstage/cli-module-eslint/config/factory')(
