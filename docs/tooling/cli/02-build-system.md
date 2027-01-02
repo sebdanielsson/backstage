@@ -219,13 +219,72 @@ module.exports = [
 Flat config behaves differently from `.eslintrc` in a few ways:
 
 - Flat config files are not combined with the configuration in parent directories or subdirectories. Move the rules and plugins from your root `.eslintrc.js` file into the configuration of each package, and turn the configuration from subdirectories into flat config objects with `files`.
-- ESLint 8 and 9 look for the flat config file from the current directory, not from the linted file. If you run `eslint` directly in the project root, for example with `lint-staged`, it doesn't find the flat config of the package. Run `backstage-cli package lint` in the package instead.
+- ESLint 8 and 9 look for the flat config file from the current directory, not from the linted file. If you run `eslint` directly in the project root, it doesn't find the flat config of the package. Run `backstage-cli package lint` in the package instead. Editors need to run ESLint from the package directory too. In Visual Studio Code, set `"eslint.workingDirectories": [{ "mode": "auto" }]`. For `lint-staged`, see [Lint staged files](#lint-staged-files).
 - Flat config doesn't read `.eslintignore` files. Move those patterns into the `ignorePatterns` option, which accepts the same pattern format. The patterns can be case-sensitive in flat config, so make sure that they match the case of your files.
 - Flat config doesn't support `/* eslint-env */` comments. Replace them with `/* global */` comments, or set `languageOptions.globals` for those files in a flat config object.
 - The factory only lints files with the `js`, `jsx`, `ts`, `tsx`, `mjs`, and `cjs` extensions. To lint other files, add your own flat config object to the array, with the plugins and rules that you need. TypeScript files such as `.mts` also need `@typescript-eslint/parser` in `languageOptions.parser`.
 - To use a shareable config that only supports the `.eslintrc` format, convert it with [`FlatCompat`](https://eslint.org/docs/latest/use/configure/migration-guide#using-eslintrc-configs-in-flat-config).
 - The factory doesn't include `eslint-plugin-import`. ESLint's own `padding-line-between-statements` rule replaces `import/newline-after-import`. It doesn't check `require()` calls, and it also asks for a blank line before a comment that follows the imports. To use other rules from the plugin, add it in your own flat config object. Otherwise, remove `eslint-disable` comments for `import/` rules, since ESLint reports an error when a comment names a rule that it can't find.
 - Plugins that the factory already includes can't be registered again from another copy. Use their rules without adding them to `plugins`.
+
+#### Migrate to flat config
+
+To migrate all packages in your project, run the following command from the project root:
+
+```shell
+yarn backstage-cli migrate flat-lint-configs
+```
+
+The command replaces each `.eslintrc.js` file that uses the configuration factory with an `eslint.config.js` file, and keeps the rest of its code. It also moves the patterns from the `.eslintignore` file of the package into the `ignorePatterns` option. Packages that need manual changes are left as they are, and the command prints the reason. You can use both formats in the same project, so you can migrate those packages later.
+
+After the migration:
+
+1. Move the rules and plugins from the `.eslintrc.js` file in your project root to the packages, if you have any. To share them between packages, put them in a separate file that each `eslint.config.js` file imports.
+2. Update your `lint-staged` configuration if it runs `eslint`, see [Lint staged files](#lint-staged-files).
+3. Update your editor settings, so that ESLint runs from the package directory.
+4. Run `yarn backstage-cli repo lint`, and check that it reports the same problems as before.
+
+When all packages use flat config, `backstage-cli new` creates new packages with flat config too. The exception is your own templates that customize the configuration in `.eslintrc.js` or include an `.eslintignore` file, which you need to change to `eslint.config.js` yourself. You can then remove the `.eslintrc.js` and `.eslintignore` files in the project root.
+
+#### Lint staged files
+
+With ESLint 8, running `eslint --fix` with `lint-staged` from the project root fails with parsing errors for packages that use flat config. Lint the files of each package from its own directory instead. To do that, replace the `lint-staged` field in your root `package.json` with a `lint-staged.config.js` file. If the field has other entries, move them to the new file too:
+
+```js title="lint-staged.config.js"
+const path = require('node:path');
+
+const quote = files => files.map(file => JSON.stringify(file)).join(' ');
+
+// Lints the files of each package from the directory of the package
+function lintPackages(files) {
+  const packages = new Map();
+  for (const file of files) {
+    const [parent, name, ...rest] = path
+      .relative(__dirname, file)
+      .split(path.sep);
+    if (['packages', 'plugins'].includes(parent) && rest.length > 0) {
+      const dir = path.join(__dirname, parent, name);
+      packages.set(dir, [...(packages.get(dir) ?? []), file]);
+    }
+  }
+  return [...packages].map(
+    ([dir, packageFiles]) =>
+      `yarn --cwd ${quote([
+        dir,
+      ])} run -T backstage-cli package lint --fix ${quote(packageFiles)}`,
+  );
+}
+
+module.exports = {
+  '*.{js,jsx,ts,tsx,mjs,cjs}': files => [
+    ...lintPackages(files),
+    `prettier --write ${quote(files)}`,
+  ],
+  '*.{json,md}': 'prettier --write',
+};
+```
+
+This works for both formats, so you can also use it before the migration. If you have packages in other directories than `packages/*` and `plugins/*`, change `lintPackages` to match them.
 
 ### Oxlint (experimental)
 

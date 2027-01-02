@@ -12,6 +12,7 @@ CLI module that provides migration and version management commands for the Backs
 | `migrate package-scripts`      | Set package scripts according to each package role                       |
 | `migrate package-exports`      | Synchronize package subpath export definitions                           |
 | `migrate package-lint-configs` | Migrates all packages to use @backstage/cli-module-eslint/config/factory |
+| `migrate flat-lint-configs`    | Migrates .eslintrc.js files to the ESLint flat config format             |
 | `migrate react-router-deps`    | Migrates the react-router dependencies to be peer dependencies           |
 
 ## Documentation

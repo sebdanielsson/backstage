@@ -15,13 +15,37 @@
  */
 
 import fs from 'fs-extra';
+import { readdir } from 'node:fs/promises';
 import { dirname, resolve as resolvePath } from 'node:path';
 
 import { PortableTemplate, PortableTemplateInput } from '../types';
 import { ForwardedError, InputError } from '@backstage/errors';
-import { isMonoRepo as getIsMonoRepo } from '@backstage/cli-node';
+import { PackageGraph, isMonoRepo as getIsMonoRepo } from '@backstage/cli-node';
 import { PortableTemplater } from './PortableTemplater';
 import { isChildPath, targetPaths } from '@backstage/cli-common';
+
+// A config that only calls the factory. The flat config factory doesn't support
+// all options, so customized configs in templates stay in the .eslintrc format.
+const DEFAULT_LINT_CONFIG =
+  /^\s*module\.exports\s*=\s*require\('@backstage\/(cli-module-eslint\/config\/factory|cli\/config\/eslint-factory)'\)\(\s*__dirname,?\s*\);?\s*$/;
+const FLAT_LINT_CONFIG = `module.exports = require('@backstage/cli-module-eslint/config/flat-factory')(
+  __dirname,
+);
+`;
+
+// New packages only use flat config once all existing ones do, since other
+// projects can still depend on .eslintrc files, for example for shared rules
+async function usesFlatLintConfig(): Promise<boolean> {
+  // Listing the packages fails if one of them doesn't have a name
+  const packages = await PackageGraph.listTargetPackages().catch(() => []);
+  const files = (
+    await Promise.all(packages.map(({ dir }) => readdir(dir)))
+  ).flat();
+  return (
+    files.some(file => /^eslint\.config\.[cm]?js$/.test(file)) &&
+    !files.some(file => /^\.eslintrc(\.(js|cjs|json|ya?ml))?$/.test(file))
+  );
+}
 
 export async function writeTemplateContents(
   template: PortableTemplate,
@@ -35,6 +59,9 @@ export async function writeTemplateContents(
 
   try {
     const isMonoRepo = await getIsMonoRepo();
+    const isFlatLintConfig =
+      !template.files.some(file => file.path === '.eslintignore') &&
+      (await usesFlatLintConfig());
 
     const { role, ...roleValues } = input.roleParams;
 
@@ -63,7 +90,7 @@ export async function writeTemplateContents(
     }
 
     for (const file of template.files) {
-      const destPath = resolvePath(targetDir, templater.template(file.path));
+      let destPath = resolvePath(targetDir, templater.template(file.path));
       if (!isChildPath(targetDir, destPath)) {
         throw new Error(
           `Path ${destPath} is outside of target directory ${targetDir}`,
@@ -88,6 +115,15 @@ export async function writeTemplateContents(
             error,
           );
         }
+      }
+
+      if (
+        isFlatLintConfig &&
+        file.path === '.eslintrc.js' &&
+        DEFAULT_LINT_CONFIG.test(content)
+      ) {
+        destPath = resolvePath(targetDir, 'eslint.config.js');
+        content = FLAT_LINT_CONFIG;
       }
 
       await fs.writeFile(destPath, content).catch(error => {

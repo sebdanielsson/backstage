@@ -66,6 +66,15 @@ export default createCliModule({
     });
 
     reg.addCommand({
+      path: ['migrate', 'flat-lint-configs'],
+      description:
+        'Migrates the .eslintrc.js files of all packages to the ESLint flat config format',
+      execute: {
+        loader: () => import('./commands/flatLintConfigs'),
+      },
+    });
+
+    reg.addCommand({
       path: ['migrate', 'react-router-deps'],
       description:
         'Migrates the react-router dependencies for all packages to be peer dependencies',

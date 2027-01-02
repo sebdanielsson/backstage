@@ -110,6 +110,16 @@ Usage: backstage-cli migrate package-lint-configs
 Migrates all packages to use @backstage/cli-module-eslint/config/factory
 ```
 
+## migrate flat-lint-configs
+
+Migrate the `.eslintrc.js` files of all packages that use the ESLint configuration factory to the ESLint flat config format. Packages that need manual changes are left as they are. See [Migrate to flat config](./02-build-system.md#migrate-to-flat-config) for the full guide.
+
+```text
+Usage: backstage-cli migrate flat-lint-configs
+
+Migrates the .eslintrc.js files of all packages to the ESLint flat config format
+```
+
 ## migrate react-router-deps
 
 Migrate the `react-router` dependencies for all packages to be peer

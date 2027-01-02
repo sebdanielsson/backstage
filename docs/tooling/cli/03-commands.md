@@ -154,6 +154,7 @@ help [command]                                 display help for command
 | `migrate package-scripts`      | Set package scripts according to each package role     |
 | `migrate package-exports`      | Synchronize package subpath export definitions         |
 | `migrate package-lint-configs` | Migrate to @backstage/cli-module-eslint/config/factory |
+| `migrate flat-lint-configs`    | Migrate .eslintrc.js files to ESLint flat config       |
 | `migrate react-router-deps`    | Migrate react-router dependencies to peer dependencies |
 
 ### [New Module](./module-new.md)

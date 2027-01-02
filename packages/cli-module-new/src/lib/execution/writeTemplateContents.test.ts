@@ -80,6 +80,86 @@ describe('writeTemplateContents', () => {
     });
   });
 
+  it('should use the lint config format of the existing packages', async () => {
+    const defaultConfig = `module.exports = require('@backstage/cli-module-eslint/config/factory')(__dirname);`;
+    const writeLintConfig = async (
+      packages: Record<string, any>,
+      files = [{ path: '.eslintrc.js', content: defaultConfig }],
+    ) => {
+      mockDir.setContent({
+        'package.json': JSON.stringify({ workspaces: ['packages/*'] }),
+        packages,
+      });
+      await writeTemplateContents(
+        {
+          name: 'test',
+          files,
+          role: 'frontend-plugin',
+          values: {},
+        },
+        {
+          ...baseConfig,
+          roleParams: { role: 'frontend-plugin', pluginId: 'test' },
+          packageName: '@internal/plugin-test',
+          packagePath: 'packages/plugin-test',
+        },
+      );
+      return mockDir.content({ path: 'packages/plugin-test' });
+    };
+    const eslintrcPackage = {
+      'package.json': JSON.stringify({ name: 'a' }),
+      '.eslintrc.js': '',
+    };
+    const flatPackage = {
+      'package.json': JSON.stringify({ name: 'b' }),
+      'eslint.config.js': '',
+    };
+    const eslintrc = { '.eslintrc.js': defaultConfig };
+
+    await expect(writeLintConfig({})).resolves.toEqual(eslintrc);
+    await expect(writeLintConfig({ a: eslintrcPackage })).resolves.toEqual(
+      eslintrc,
+    );
+    await expect(
+      writeLintConfig({ a: eslintrcPackage, b: flatPackage }),
+    ).resolves.toEqual(eslintrc);
+    await expect(
+      writeLintConfig({
+        a: {
+          'package.json': JSON.stringify({ name: 'a' }),
+          '.eslintrc.yml': '',
+        },
+        b: flatPackage,
+      }),
+    ).resolves.toEqual(eslintrc);
+    await expect(
+      writeLintConfig({ a: { 'package.json': '{}' }, b: flatPackage }),
+    ).resolves.toEqual(eslintrc);
+    await expect(writeLintConfig({ b: flatPackage })).resolves.toEqual({
+      'eslint.config.js': `module.exports = require('@backstage/cli-module-eslint/config/flat-factory')(\n  __dirname,\n);\n`,
+    });
+
+    // Customized configs might not work with the flat config factory
+    const customConfig = defaultConfig.replace(
+      ')(__dirname',
+      ')(__dirname, {}',
+    );
+    await expect(
+      writeLintConfig({ b: flatPackage }, [
+        { path: '.eslintrc.js', content: customConfig },
+      ]),
+    ).resolves.toEqual({ '.eslintrc.js': customConfig });
+    await expect(
+      writeLintConfig({ b: flatPackage }, [
+        { path: '.eslintrc.js', content: defaultConfig },
+        { path: '.eslintignore', content: 'a' },
+      ]),
+    ).resolves.toEqual({
+      '.eslintrc.js': defaultConfig,
+      '.eslintignore': expect.anything(),
+    });
+  });
+
   it('should write template with various files', async () => {
     await writeTemplateContents(
       {

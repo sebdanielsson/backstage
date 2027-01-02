@@ -28,12 +28,22 @@ Options:
   -h, --help
 
 Commands:
+  flat-lint-configs
   help
   package-exports
   package-lint-configs
   package-roles
   package-scripts
   react-router-deps
+```
+
+### `backstage-cli-module-migrate migrate flat-lint-configs`
+
+```
+Usage: @backstage/cli-module-migrate migrate flat-lint-configs [flags...]
+
+Options:
+  -h, --help
 ```
 
 ### `backstage-cli-module-migrate migrate package-exports`
